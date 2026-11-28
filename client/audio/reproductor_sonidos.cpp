@@ -56,8 +56,8 @@ void ReproductorSonidos::reproducir(Sonido sonido) {
 }
 
 void ReproductorSonidos::cargar_musicas() {
-    std::set<std::string> rutas = {MUSICA_POR_DEFECTO, MUSICA_DE_MINA};
-    for (const auto& [area, ruta]: MUSICA_DE_AREAS) {
+    std::set<std::string> rutas = {MUSICA_POR_DEFECTO};
+    for (const auto& [tipo, ruta]: MUSICA_DE_AREAS) {
         rutas.insert(ruta);
     }
     for (const std::string& ruta: rutas) {

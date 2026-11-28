@@ -75,6 +75,7 @@ std::map<std::string, Mapa::Area> Mapa::cargar_areas(const stardew::maps::MapDef
 void Mapa::agregar_areas(stardew::maps::MapDefinition definicion,
                          std::map<std::string, Area>& cargadas) const {
     for (stardew::maps::MapArea& area: definicion.areas) {
+        cargadas[area.id].tipo = area.type;
         cargadas[area.id].tiles = std::move(area.tiles);
     }
     for (const stardew::maps::MapElement& elemento: definicion.elements) {
@@ -113,6 +114,13 @@ void Mapa::elegir_area(const std::string& area_id) {
     if (areas.contains(area_id)) {
         area_actual = &areas.at(area_id);
     }
+}
+
+std::optional<stardew::maps::AreaType> Mapa::tipo_de(const std::string& area_id) const {
+    if (!areas.contains(area_id)) {
+        return std::nullopt;
+    }
+    return areas.at(area_id).tipo;
 }
 
 void Mapa::dibujar_tile(SDL2pp::Renderer& renderer, TileType tipo, int columna, int fila,

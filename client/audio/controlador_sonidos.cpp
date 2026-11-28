@@ -8,10 +8,11 @@
 #include "client/constants.h"
 
 void ControladorSonidos::actualizar(const EstadoJuego& estado, const PlayerState& propio,
+                                    std::optional<stardew::maps::AreaType> tipo_area,
                                     std::chrono::steady_clock::time_point ahora) {
     sonar_recibidos(estado.inventario);
     sonar_granja(estado.granja, propio.areaId);
-    reproductor.poner_musica(musica_de(propio.areaId, estado.mina.contains(propio.areaId)));
+    reproductor.poner_musica(musica_de(tipo_area));
     sonar_movimiento(propio, estado.tick, ahora);
 }
 

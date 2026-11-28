@@ -11,10 +11,12 @@
 #include "client/game/estado_juego.h"
 #include "common/farm_dto.h"
 #include "common/game_dto.h"
+#include "common/map/MapDefinition.h"
 
 class ControladorSonidos {
 public:
     void actualizar(const EstadoJuego& estado, const PlayerState& propio,
+                    std::optional<stardew::maps::AreaType> tipo_area,
                     std::chrono::steady_clock::time_point ahora);
     void alternar_musica();
     bool musica_apagada() const;

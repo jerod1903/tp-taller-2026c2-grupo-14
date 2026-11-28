@@ -34,6 +34,7 @@ public:
     Mapa(Mapa&&) = delete;
     Mapa& operator=(Mapa&&) = delete;
     void elegir_area(const std::string& area_id);
+    std::optional<stardew::maps::AreaType> tipo_de(const std::string& area_id) const;
     void dibujar_suelo(SDL2pp::Renderer& renderer, const SDL2pp::Rect& camara);
     void dibujar_tile(SDL2pp::Renderer& renderer, stardew::maps::TileType tipo, int columna,
                       int fila, const SDL2pp::Rect& camara);
@@ -46,6 +47,7 @@ public:
 private:
     using Tiles = std::vector<std::vector<stardew::maps::TileType>>;
     struct Area {
+        std::optional<stardew::maps::AreaType> tipo;
         Tiles tiles;
         std::vector<Sprite> suelo;
         std::vector<Sprite> elementos;

@@ -202,7 +202,11 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         }
     }
     if (jugador_propio) {
-        controlador_sonidos.actualizar(estado, *jugador_propio, ahora);
+        std::optional<stardew::maps::AreaType> tipo_area;
+        if (mapa) {
+            tipo_area = mapa->tipo_de(jugador_propio->areaId);
+        }
+        controlador_sonidos.actualizar(estado, *jugador_propio, tipo_area, ahora);
     }
     auto it_jugador = entidades.find({EntityType::Player, estado.id_propio});
     if (it_jugador != entidades.end() && it_jugador->second.area() != area_anterior) {
@@ -257,7 +261,7 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
     panel_chat.dibujar(renderer, estado.chat, borrador, tamano_ventana, nombre_propio, ahora);
     if (jugador_propio) {
         hud.dibujar(renderer, estado, *jugador_propio, escala_interfaz);
-    }
+    } 
     if (minimapa && jugador_propio) {
         minimapa->dibujar(renderer, estado.jugadores, *jugador_propio,
                           escala_del_hud(escala_interfaz));
