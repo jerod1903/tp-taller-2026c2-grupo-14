@@ -45,9 +45,10 @@ Interfaz::Interfaz():
         panel_chat(fuente),
         menu_pausa(renderer, fuente, fuente_titulo),
         pantalla_fin_del_dia(renderer, fuente, fuente_titulo),
+        pantalla_juego_completado(renderer, fuente, fuente_titulo),
         hud(renderer),
-        lector(ventana, renderer, controlador_sonidos, menu_pausa, pantalla_fin_del_dia, panel_cofre,
-               mapa_general),
+        lector(ventana, renderer, controlador_sonidos, menu_pausa, pantalla_fin_del_dia,
+               pantalla_juego_completado, panel_cofre, mapa_general),
         globo(renderer),
         transicion(DURACION_TRANSICION) {
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
@@ -102,7 +103,9 @@ bool esta_mas_atras(const Sprite& a, const Sprite& b) {
 }  // namespace
 
 Entrada Interfaz::leer_entrada() {
-    return lector.leer(Vista{escala, escala_interfaz, camara, fin_del_dia_abierto, cofre_abierto});
+    Vista vista{escala, escala_interfaz, camara, fin_del_dia_abierto, juego_completado_abierto,
+                cofre_abierto};
+    return lector.leer(vista);
 }
 
 bool Interfaz::mapa_general_abierto() const { return mapa_general && mapa_general->abierto(); }
@@ -246,11 +249,11 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         }
     }
     fin_del_dia_abierto = estado.fin_del_dia.has_value();
+    juego_completado_abierto = estado.juego_completado;
     cofre_abierto = estado.cofre.has_value();
-    // con el mapa general abierto el fin del día va encima del mapa
-    if (estado.fin_del_dia && !mapa_general_abierto()) {
-        pantalla_fin_del_dia.dibujar(renderer, renderer.GetOutputSize(), *estado.fin_del_dia,
-                                     estado.listo_para_manana);
+    // con el mapa general abierto el fin del día y la felicitación van encima del mapa
+    if (!mapa_general_abierto()) {
+        dibujar_pantallas(estado);
     }
     std::string nombre_propio;
     if (estado.info_jugadores.contains(estado.id_propio)) {
@@ -261,23 +264,41 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
     panel_chat.dibujar(renderer, estado.chat, borrador, tamano_ventana, nombre_propio, ahora);
     if (jugador_propio) {
         hud.dibujar(renderer, estado, *jugador_propio, escala_interfaz);
-    } 
+    }
     if (minimapa && jugador_propio) {
-        minimapa->dibujar(renderer, estado.jugadores, *jugador_propio,
+        minimapa->dibujar(renderer, estado, *jugador_propio, constructor_capas,
                           escala_del_hud(escala_interfaz));
     }
     if (mapa_general_abierto()) {
-        mapa_general->dibujar(renderer, renderer.GetOutputSize(), estado.jugadores,
-                              estado.id_propio);
-        if (estado.fin_del_dia) {
-            pantalla_fin_del_dia.dibujar(renderer, renderer.GetOutputSize(), *estado.fin_del_dia,
-                                         estado.listo_para_manana);
-        }
+        mapa_general->dibujar(renderer, renderer.GetOutputSize(), estado, constructor_capas,
+                              controlador_nombres.carteles());
+        dibujar_pantallas(estado);
     }
     if (menu_pausa.abierto()) {
         menu_pausa.dibujar(renderer, renderer.GetOutputSize(), controlador_sonidos.musica_apagada());
     }
     renderer.Present();
+}
+
+std::vector<std::string> Interfaz::nombres_jugadores(const EstadoJuego& estado) const {
+    std::vector<std::string> nombres;
+    for (const auto& [id, info]: estado.info_jugadores) {
+        if (!info.characterName.empty()) {
+            nombres.push_back(info.characterName);
+        }
+    }
+    return nombres;
+}
+
+void Interfaz::dibujar_pantallas(const EstadoJuego& estado) {
+    if (estado.fin_del_dia) {
+        pantalla_fin_del_dia.dibujar(renderer, renderer.GetOutputSize(), *estado.fin_del_dia,
+                                     estado.listo_para_manana);
+    }
+    if (estado.juego_completado) {
+        pantalla_juego_completado.dibujar(renderer, renderer.GetOutputSize(), estado.dia,
+                                          nombres_jugadores(estado));
+    }
 }
 
 void Interfaz::dibujar_inventario(const EstadoJuego& estado) {
@@ -353,10 +374,10 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
         return std::nullopt;
     }
     SDL2pp::Point pies = entidad.pies();
-    Sprite sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
-                  SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x,
-                               tamano.y),
-                  herramienta->espejada};
+    Sprite sprite{
+            &textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+            SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x, tamano.y),
+            herramienta->espejada};
     sprite.apoyo = herramienta->detras ? pies.y - 1 : pies.y + 1;
     return sprite;
 }

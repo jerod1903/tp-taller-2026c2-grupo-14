@@ -22,6 +22,7 @@
 #include "client/gui/hud/hud.h"
 #include "client/gui/inventario/barra_inventario.h"
 #include "client/gui/inventario/panel_cofre.h"
+#include "client/gui/juego-completado/pantalla_juego_completado.h"
 #include "client/gui/lector_entrada.h"
 #include "client/gui/mapa-general/mapa_general.h"
 #include "client/gui/mapa-general/minimapa.h"
@@ -49,6 +50,8 @@ private:
     void vestir(EntidadGrafica& jugador, uint32_t player_id, const EstadoJuego& estado,
                 bool recien_creado);
     void ajustar_lienzo(int ancho_area, int alto_area);
+    std::vector<std::string> nombres_jugadores(const EstadoJuego& estado) const;
+    void dibujar_pantallas(const EstadoJuego& estado);
     bool mapa_general_abierto() const;
     static Capa capa_animal(SDL2pp::Texture& hoja, const FormatoAnimacion& formato);
     void dibujar_area(const EstadoJuego& estado, const EntidadGrafica& propio,
@@ -114,6 +117,9 @@ private:
     PantallaFinDelDia pantalla_fin_del_dia;
     // Si se está mostrando (se decide al dibujar, con el estado)
     bool fin_del_dia_abierto = false;
+    PantallaJuegoCompletado pantalla_juego_completado;
+    // Si se está mostrando (se decide al dibujar, con el estado)
+    bool juego_completado_abierto = false;
     Hud hud;
     LectorEntrada lector;
     Globo globo;

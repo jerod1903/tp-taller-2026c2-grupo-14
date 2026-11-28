@@ -49,6 +49,11 @@ private:
     // Sus botones entran al grupo junto con las tarjetas del panel.
     QVBoxLayout* createTiles(QButtonGroup* group);
     QHBoxLayout* createTools(QButtonGroup* group);
+    // Un botón de la barra de arriba
+    QToolButton* createButton(const QString& text, const QString& tip);
+    // Uno que elige una herramienta: queda marcado (una sola a la vez, con `group`)
+    QToolButton* createToolButton(const QString& text, const QString& tip, QButtonGroup* group,
+                                  Tool* tool);
     // Cambia la herramienta del lienzo; lo que estaba seleccionado deja de estarlo y el fantasma
     // del elemento por colocar se saca
     void useTool(Tool* tool);

@@ -16,8 +16,8 @@ Minimapa::Minimapa(SDL2pp::Renderer& renderer, GrillaMapa grilla):
         textura(textura_de_grilla(renderer, this->grilla)),
         marco(renderer, RUTA_MARCO_HUD) {}
 
-void Minimapa::dibujar(SDL2pp::Renderer& renderer, const std::vector<PlayerState>& jugadores,
-                       const PlayerState& propio, int escala_hud) {
+void Minimapa::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado,
+                       const PlayerState& propio, ConstructorCapas& caras, int escala_hud) {
     auto lugar = grilla.areas.find(propio.areaId);
     if (lugar == grilla.areas.end()) {
         return;
@@ -36,15 +36,19 @@ void Minimapa::dibujar(SDL2pp::Renderer& renderer, const std::vector<PlayerState
                   SDL2pp::Rect(margen, margen, adentro.w + 2 * borde, adentro.h + 2 * borde),
                   escala_hud);
     renderer.Copy(textura, SDL2pp::Rect(area.x, area.y, area.ancho, area.alto), adentro);
-    recorrer_jugadores(jugadores, propio.playerId, [&](const PlayerState& jugador, bool es_propio) {
+    // Una cara en el borde del área no se sale del marco
+    renderer.SetClipRect(adentro);
+    recorrer_jugadores(estado.jugadores, propio.playerId,
+                       [&](const PlayerState& jugador, bool es_propio) {
         std::optional<SDL_FPoint> casilla = jugador_en_grilla(grilla, jugador);
         if (jugador.areaId != propio.areaId || !casilla) {
             return;
         }
-        dibujar_punto_jugador(
-                renderer,
+        dibujar_jugador_en_mapa(
+                renderer, caras, estado.info_jugadores, jugador.playerId,
                 SDL_FPoint{adentro.x + (casilla->x - area.x) * escala,
                            adentro.y + (casilla->y - area.y) * escala},
-                (es_propio ? RADIO_PUNTO_PROPIO_MINIMAPA : RADIO_PUNTO_MINIMAPA) * escala_hud);
+                (es_propio ? LADO_CARA_PROPIA_MINIMAPA : LADO_CARA_MINIMAPA) * escala_hud);
     });
+    renderer.SetClipRect();
 }

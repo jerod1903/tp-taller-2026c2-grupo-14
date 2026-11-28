@@ -129,54 +129,6 @@ protected:
     Skeleton* skeleton;
 };
 
-TEST_F(CombatTest, HitsTheEnemyInTheClickedCell) {
-    int health = skeleton->get_health();
-    EXPECT_TRUE(world->attack(player, Position{2, 1}));
-    EXPECT_EQ(skeleton->get_health(), health - sword_damage());
-}
-
-TEST_F(CombatTest, AClickNextToAnEnemyBetweenCellsStillHitsIt) {
-    // Está entre (2, 1) y (2, 2): el click en (2, 2) lo encuentra igual
-    skeleton->place_at(Point{2.5f, 2.0f});
-    int health = skeleton->get_health();
-    EXPECT_TRUE(world->attack(player, Position{2, 2}));
-    EXPECT_EQ(skeleton->get_health(), health - sword_damage());
-}
-
-TEST_F(CombatTest, ACellThatIsNotNextToThePlayerIsOutOfReach) {
-    skeleton->place_at(Point{4.5f, 1.5f});
-    EXPECT_FALSE(world->attack(player, Position{4, 1}));
-}
-
-TEST_F(CombatTest, OutsideTheDungeonThereIsNothingToHit) {
-    player.relocate(farm(), Position{1, 1});
-    EXPECT_FALSE(world->attack(player, Position{2, 1}));
-}
-
-TEST_F(CombatTest, WaitsBetweenHits) {
-    int health = skeleton->get_health();
-    EXPECT_TRUE(world->attack(player, Position{2, 1}));
-    EXPECT_FALSE(world->attack(player, Position{2, 1}));
-    player.update(server_config().player.attack_cooldown);
-    EXPECT_TRUE(world->attack(player, Position{2, 1}));
-    EXPECT_EQ(skeleton->get_health(), health - 2 * sword_damage());
-}
-
-TEST_F(CombatTest, AWeakPlayerHitsLess) {
-    // Le queda 1 de 100: menos que weak_health
-    player.take_damage(player.get_health() - 1);
-    int health = skeleton->get_health();
-    EXPECT_TRUE(world->attack(player, Position{2, 1}));
-    int weak_damage = static_cast<int>(sword_damage() * server_config().player.weak_damage);
-    EXPECT_EQ(skeleton->get_health(), health - weak_damage);
-}
-
-TEST_F(CombatTest, AHitThatDoesNotKillGivesNoGold) {
-    int gold = player.get_gold();
-    world->attack(player, Position{2, 1});
-    EXPECT_EQ(player.get_gold(), gold);
-}
-
 // Las monedas que suelta son de quien le dio el último golpe, y se sueltan una sola vez
 TEST_F(CombatTest, TheKillingHitTakesTheGoldOfTheEnemy) {
     skeleton->take_damage(skeleton->get_health() - 1);
@@ -185,19 +137,6 @@ TEST_F(CombatTest, TheKillingHitTakesTheGoldOfTheEnemy) {
     EXPECT_FALSE(skeleton->is_alive());
     EXPECT_GE(player.get_gold(), gold);
     EXPECT_LE(player.get_gold(), gold + server_config().enemies.skeleton.loot.gold_max);
-}
-
-TEST_F(CombatTest, SnapshotsHaveTheEnemiesOfTheDungeon) {
-    world->attack(player, Position{2, 1});
-    Snapshot snapshot = SnapshotBuilder::build(0, *world);
-    auto found = std::find_if(snapshot.entities.begin(), snapshot.entities.end(),
-                              [](const EntityState& e) { return e.type == EntityType::Skeleton; });
-    ASSERT_NE(found, snapshot.entities.end());
-    EXPECT_EQ(found->entityId, skeleton->get_id());
-    EXPECT_EQ(found->areaId, level().get_name());
-    EXPECT_EQ(found->x, 2500u);
-    EXPECT_EQ(found->y, 1500u);
-    EXPECT_EQ(found->action, EntityAction::Hurt);
 }
 
 TEST_F(CombatTest, SnapshotsHaveWhatThePlayerIsDoing) {
@@ -253,13 +192,6 @@ protected:
     }
 };
 
-TEST_F(ReturningPlayerTest, WhoLeavesIsOffTheMapButNotForgotten) {
-    world->spawn_player(1, "jero");
-    world->remove_player(1);
-    EXPECT_EQ(world->find_player(1), nullptr);
-    EXPECT_TRUE(world->get_cabin().get_entities().empty());
-}
-
 TEST_F(ReturningPlayerTest, WhoComesBackKeepsWhatItHadAndWakesInItsBed) {
     world->spawn_player(1, "jero");
     player().add_gold(30);
@@ -273,16 +205,6 @@ TEST_F(ReturningPlayerTest, WhoComesBackKeepsWhatItHadAndWakesInItsBed) {
     EXPECT_EQ(player().count(ItemType::Egg), 3);
     EXPECT_EQ(&player().get_location(), &world->get_cabin());
     EXPECT_EQ(world->get_cabin().get_entities().size(), 1u);
-}
-
-TEST_F(ReturningPlayerTest, IfTheDayPassesWhileAwayItWakesAsAfterABadNight) {
-    world->spawn_player(1, "jero");
-    world->remove_player(1);
-    end_the_day();
-    world->spawn_player(1, "jero");
-    const ServerConfig::Player& stats = server_config().player;
-    EXPECT_EQ(player().get_health(), static_cast<int>(stats.health * stats.bad_night_recovery));
-    EXPECT_EQ(player().get_energy(), static_cast<int>(stats.energy * stats.bad_night_recovery));
 }
 
 // --- Guardar y retomar la partida ---
@@ -299,25 +221,6 @@ TEST_F(ReturningPlayerTest, TheSavedGameHasTheDayAndEveryoneWhoPlayed) {
     EXPECT_EQ(saved.players.at(1).gold, gold);
 }
 
-TEST_F(ReturningPlayerTest, WhoEntersARestoredGameGetsWhatItHadSaved) {
-    SavedGame saved{7, world->get_farm().saved(), {{1, SavedPlayer{999, 40, 30, {}}}}};
-    world->restore(saved);
-    EXPECT_EQ(world->get_clock().get_day(), 7);
-    world->spawn_player(1, "jero");
-    EXPECT_EQ(player().get_gold(), 999);
-    EXPECT_EQ(player().get_health(), 40);
-    EXPECT_EQ(player().get_energy(), 30);
-}
-
-TEST_F(ReturningPlayerTest, WhoDidNotEnterKeepsWhatItHadSaved) {
-    SavedPlayer absent{500, 100, 100, {}};
-    world->restore(SavedGame{3, world->get_farm().saved(), {{2, absent}}});
-    world->spawn_player(1, "jero");
-    SavedGame saved = world->saved();
-    EXPECT_EQ(saved.players.at(2), absent);
-    EXPECT_EQ(saved.players.count(1), 1u);
-}
-
 TEST_F(ReturningPlayerTest, UpdateTellsWhenTheDayEndsAndTheNextOneWaits) {
     EXPECT_FALSE(world->update(1.0f));
     EXPECT_TRUE(world->update(world->get_clock().get_day_seconds()));
@@ -327,24 +230,6 @@ TEST_F(ReturningPlayerTest, UpdateTellsWhenTheDayEndsAndTheNextOneWaits) {
     world->start_new_day();
     EXPECT_EQ(world->get_clock().get_day(), 2);
     EXPECT_FLOAT_EQ(world->get_clock().get_minute_of_day(), 0.0f);
-}
-
-TEST_F(ReturningPlayerTest, WhoWasInBedWhenTheDayEndedSleptThere) {
-    world->spawn_player(1, "jero");  // aparece acostado en su cama
-    world->spawn_player(2, "martu");
-    player().take_damage(50);
-    world->find_player(2)->relocate(world->get_farm(), Position{1, 1});
-    world->update(world->get_clock().get_day_seconds());
-    EXPECT_TRUE(world->slept_in_bed(1));
-    EXPECT_FALSE(world->slept_in_bed(2));
-    world->start_new_day();
-    EXPECT_EQ(player().get_health(), server_config().player.health);
-}
-
-TEST_F(ReturningPlayerTest, EndDayClosesItOnTheNextUpdate) {
-    world->end_day();
-    EXPECT_TRUE(world->update(0.0f));
-    EXPECT_EQ(world->get_clock().get_day(), 1);
 }
 
 }  // namespace

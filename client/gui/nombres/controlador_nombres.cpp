@@ -28,7 +28,7 @@ bool ControladorNombres::ya_tiene_cartel(uint32_t id, const std::string& nombre)
     return nombres.contains(id) && nombres.at(id).texto == nombre;
 }
 
-ControladorNombres::CartelNombre ControladorNombres::crear_cartel(const std::string& nombre) {
+CartelNombre ControladorNombres::crear_cartel(const std::string& nombre) {
     SDL2pp::Texture letras = fuente.renderizar(renderer, nombre, COLOR_NOMBRE);
     SDL2pp::Texture sombra = fuente.renderizar(renderer, nombre, COLOR_SOMBRA_NOMBRE);
     return CartelNombre{nombre, std::move(letras), std::move(sombra)};
@@ -43,12 +43,9 @@ void ControladorNombres::dibujar(
             continue;
         }
         SDL2pp::Point cabeza = entidad->second.cabeza();
-        SDL2pp::Point tamano = cartel.letras.GetSize();
         SDL2pp::Point punta((cabeza.x - camara.x) * escala,
                             (cabeza.y - SEPARACION_NOMBRE - camara.y) * escala);
-        SDL2pp::Rect destino(punta.x - tamano.x / 2, punta.y - tamano.y, tamano.x, tamano.y);
-        renderer.Copy(cartel.sombra, SDL2pp::NullOpt, destino + SDL2pp::Point(1, 1));
-        renderer.Copy(cartel.letras, SDL2pp::NullOpt, destino);
+        dibujar_cartel(renderer, cartel, punta.x, punta.y - cartel.letras.GetHeight());
     }
 }
 
@@ -58,4 +55,8 @@ bool ControladorNombres::tiene_nombre(uint32_t player_id) const {
 
 int ControladorNombres::alto(int escala) const {
     return (fuente.alto_linea() + escala - 1) / escala + SEPARACION_NOMBRE;
+}
+
+std::map<uint32_t, CartelNombre>& ControladorNombres::carteles() {
+    return nombres;
 }

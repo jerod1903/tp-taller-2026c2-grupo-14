@@ -1,8 +1,48 @@
-include(menu/menu_sources.cmake)
 target_sources(taller_client
     PRIVATE
-    # Menu en Qt: lista compartida con taller_menu (ver menu/menu_sources.cmake)
-    ${TALLER_MENU_SOURCES}
+    # Menu en Qt
+    menu/MainWindow.cpp
+    menu/components/CharacterPreview.cpp
+    menu/components/CharacterSprites.cpp
+    menu/components/ColorPicker.cpp
+    menu/components/MenuButton.cpp
+    menu/components/OptionStepper.cpp
+    menu/components/SavedGameRow.cpp
+    menu/components/WorldPreview.cpp
+    mapa-general/grilla_mapa.cpp
+    mapa-general/mundo.cpp
+    menu/navigation/ScreenManager.cpp
+    menu/screens/BaseScreen.cpp
+    menu/screens/CharacterScreen.cpp
+    menu/screens/JoinGameScreen.cpp
+    menu/screens/LoginScreen.cpp
+    menu/screens/MainMenuScreen.cpp
+    menu/screens/MyGamesScreen.cpp
+    menu/screens/NewGameScreen.cpp
+    menu/styles/StyleManager.cpp
+    menu/resources/menu.qrc
+    menu/MainWindow.h
+    menu/backend/ILobbyProtocol.h
+    menu/components/CharacterPreview.h
+    menu/components/CharacterSprites.h
+    menu/components/ColorPicker.h
+    menu/components/MenuButton.h
+    menu/components/OptionStepper.h
+    menu/components/SavedGameRow.h
+    menu/components/WorldPreview.h
+    mapa-general/colores_mapa.h
+    mapa-general/grilla_mapa.h
+    mapa-general/mundo.h
+    menu/navigation/ScreenManager.h
+    menu/screens/BaseScreen.h
+    menu/screens/CharacterScreen.h
+    menu/screens/JoinGameScreen.h
+    menu/screens/LoginScreen.h
+    menu/screens/MainMenuScreen.h
+    menu/screens/MyGamesScreen.h
+    menu/screens/NewGameScreen.h
+    menu/styles/CharacterColors.h
+    menu/styles/StyleManager.h
     # .cpp files
     main.cpp
     app/ClientApp.cpp
@@ -22,6 +62,7 @@ target_sources(taller_client
     gui/sprites/herramienta_en_mano.cpp
     gui/sprites/globo.cpp
     gui/sprites/constructor_capas.cpp
+    gui/sprites/cartel_nombre.cpp
     gui/calculadores/calculador_camara.cpp
     gui/mapa/mapa.cpp
     gui/mapa/transicion_area.cpp
@@ -32,6 +73,7 @@ target_sources(taller_client
     gui/fondo/oscurecer_ventana.cpp
     gui/menu-pausa/menu_pausa.cpp
     gui/fin-del-dia/pantalla_fin_del_dia.cpp
+    gui/juego-completado/pantalla_juego_completado.cpp
     gui/inventario/barra_inventario.cpp
     gui/inventario/panel_cofre.cpp
     gui/chat/fuente.cpp
@@ -70,6 +112,7 @@ target_sources(taller_client
     gui/sprites/globo.h
     gui/sprites/capa.h
     gui/sprites/constructor_capas.h
+    gui/sprites/cartel_nombre.h
     gui/calculadores/calculador_camara.h
     gui/mapa/mapa.h
     gui/mapa/transicion_area.h
@@ -81,6 +124,7 @@ target_sources(taller_client
     gui/menu-pausa/menu_pausa.h
     gui/nombres/controlador_nombres.h
     gui/fin-del-dia/pantalla_fin_del_dia.h
+    gui/juego-completado/pantalla_juego_completado.h
     gui/inventario/barra_inventario.h
     gui/inventario/panel_cofre.h
     gui/chat/fuente.h

@@ -34,8 +34,6 @@ private:
                                         const SDL2pp::Point& tamano_ventana) const;
     void mover(bool hacia_abajo);
     std::optional<OpcionPausa> elegir();
-    void dibujar_texto(SDL2pp::Renderer& renderer, Fuente& fuente, const std::string& texto,
-                       const SDL_Color& color, const SDL2pp::Point& centro);
     SDL2pp::Texture textura_boton;
     SDL2pp::Texture textura_deshabilitado;
     Fuente& fuente_botones;

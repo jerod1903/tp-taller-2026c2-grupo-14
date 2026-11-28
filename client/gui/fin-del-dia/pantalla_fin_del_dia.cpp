@@ -22,34 +22,25 @@ void PantallaFinDelDia::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point&
     oscurecer_ventana(renderer, tamano_ventana);
     SDL2pp::Rect rect = boton(tamano_ventana);
     int centro_x = tamano_ventana.x / 2;
-    dibujar_texto(renderer, fuente_titulo, TITULO_FIN_DEL_DIA + std::to_string(fin.day),
-                  COLOR_TITULO_PAUSA,
-                  SDL2pp::Point(centro_x, rect.y - 2 * SEPARACION_TEXTOS_FIN_DEL_DIA));
-    dibujar_texto(renderer, fuente, fin.slept ? TEXTO_DURMIO : TEXTO_NO_DURMIO, COLOR_TEXTO_BOTON,
-                  SDL2pp::Point(centro_x, rect.y - SEPARACION_TEXTOS_FIN_DEL_DIA));
+    fuente_titulo.dibujar_centrado(
+            renderer, TITULO_FIN_DEL_DIA + std::to_string(fin.day), COLOR_TITULO_PAUSA,
+            SDL2pp::Point(centro_x, rect.y - 2 * SEPARACION_TEXTOS_FIN_DEL_DIA));
+    fuente.dibujar_centrado(renderer, fin.slept ? TEXTO_DURMIO : TEXTO_NO_DURMIO, COLOR_TEXTO_BOTON,
+                            SDL2pp::Point(centro_x, rect.y - SEPARACION_TEXTOS_FIN_DEL_DIA));
     SDL2pp::Point centro_boton(centro_x, rect.y + rect.h / 2);
     if (listo) {
-        dibujar_texto(renderer, fuente,
-                      TEXTO_ESPERANDO + std::string(" (") + std::to_string(fin.ready) + "/" +
-                              std::to_string(fin.total) + ")",
-                      COLOR_TEXTO_BOTON, centro_boton);
+        fuente.dibujar_centrado(renderer,
+                                TEXTO_ESPERANDO + std::string(" (") + std::to_string(fin.ready) +
+                                        "/" + std::to_string(fin.total) + ")",
+                                COLOR_TEXTO_BOTON, centro_boton);
         return;
     }
     renderer.Copy(textura_boton, SDL2pp::NullOpt, rect);
-    dibujar_texto(renderer, fuente, TEXTO_OK, COLOR_TEXTO_BOTON, centro_boton);
+    fuente.dibujar_centrado(renderer, TEXTO_OK, COLOR_TEXTO_BOTON, centro_boton);
 }
 
 SDL2pp::Rect PantallaFinDelDia::boton(const SDL2pp::Point& tamano_ventana) const {
     int ancho = textura_boton.GetWidth();
     int alto = textura_boton.GetHeight();
     return SDL2pp::Rect((tamano_ventana.x - ancho) / 2, (tamano_ventana.y - alto) / 2, ancho, alto);
-}
-
-void PantallaFinDelDia::dibujar_texto(SDL2pp::Renderer& renderer, Fuente& fuente,
-                                      const std::string& texto, const SDL_Color& color,
-                                      const SDL2pp::Point& centro) {
-    SDL2pp::Texture textura = fuente.renderizar(renderer, texto, color);
-    SDL2pp::Point tamano = textura.GetSize();
-    SDL2pp::Point esquina(centro.x - tamano.x / 2, centro.y - tamano.y / 2);
-    renderer.Copy(textura, SDL2pp::NullOpt, SDL2pp::Rect(esquina, tamano));
 }

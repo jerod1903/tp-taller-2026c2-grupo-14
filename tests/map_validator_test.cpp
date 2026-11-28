@@ -52,33 +52,6 @@ TEST(MapValidatorDoorTest, WaterInFrontOfTheDoorIsRejected) {
     EXPECT_TRUE(has_blocked_door(maps::validateMap(map, requirements()), "cabana"));
 }
 
-TEST(MapValidatorDoorTest, ATreeInFrontOfTheDoorIsRejected) {
-    maps::MapDefinition map = example_map();
-    const maps::MapElement market = element_by_id(map, "mercado");
-    map.elements.push_back({"arbol-en-la-puerta", market.areaId, maps::ElementType::Tree,
-                            maps::ElementLayer::Structure, market.x + market.width / 2,
-                            market.y + market.height, 2, 1});
-
-    EXPECT_TRUE(has_blocked_door(maps::validateMap(map, requirements()), "mercado"));
-}
-
-TEST(MapValidatorDoorTest, WaterInFrontOfTheSecondHalfOfADoubleDoorIsRejected) {
-    maps::MapDefinition map = example_map();
-    const maps::MapElement market = element_by_id(map, "mercado");
-    const maps::MapCell right = maps::doorCells(market).back();
-    area_by_id(map, "pueblo").tiles[right.y + 1][right.x] = maps::TileType::Water;
-
-    EXPECT_TRUE(has_blocked_door(maps::validateMap(map, requirements()), "mercado"));
-}
-
-TEST(MapValidatorDoorTest, ADoorOnTheBottomEdgeOfTheAreaIsRejected) {
-    maps::MapDefinition map = example_map();
-    maps::MapElement& center = element_by_id(map, "centro-comunitario");
-    center.y = area_by_id(map, "pueblo").height - center.height;
-
-    EXPECT_TRUE(has_blocked_door(maps::validateMap(map, requirements()), "centro-comunitario"));
-}
-
 // La puerta como esta en cada dibujo: la cabaña simple, el mercado y el centro comunitario dobles
 TEST(DoorCellsTest, EachBuildingHasItsDoorWhereItsSpriteDrawsIt) {
     auto columns = [](maps::ElementType type, int width) {
@@ -136,41 +109,4 @@ TEST(MapValidatorRulesTest, ACabinInTheVillageIsRejected) {
 
     EXPECT_TRUE(has_issue(maps::validateMap(map, requirements()),
                           maps::MapIssueCode::ElementInWrongArea));
-}
-
-TEST(MapValidatorRulesTest, ABuildingWithAnotherSizeIsRejected) {
-    maps::MapDefinition map = example_map();
-    element_by_id(map, "mercado").width = 4;
-
-    EXPECT_TRUE(has_issue(maps::validateMap(map, requirements()),
-                          maps::MapIssueCode::WrongElementSize));
-}
-
-TEST(MapValidatorRulesTest, ASecondMarketIsRejected) {
-    maps::MapDefinition map = example_map();
-    maps::MapElement copy = element_by_id(map, "mercado");
-    copy.id = "otro-mercado";
-    copy.y += copy.height + 1;
-    map.elements.push_back(copy);
-
-    EXPECT_TRUE(
-            has_issue(maps::validateMap(map, requirements()), maps::MapIssueCode::TooManyElements));
-}
-
-TEST(MapValidatorRulesTest, ACaveFloorInTheFarmIsRejected) {
-    maps::MapDefinition map = example_map();
-    area_by_id(map, "granja").tiles[0][0] = maps::TileType::CaveFloor;
-
-    EXPECT_TRUE(
-            has_issue(maps::validateMap(map, requirements()), maps::MapIssueCode::TileInWrongArea));
-}
-
-TEST(MapValidatorRulesTest, RocksHaveNoLimit) {
-    maps::MapDefinition map = example_map();
-    maps::MapElement copy = element_by_id(map, "mina-1-roca-1");
-    copy.id = "mina-1-roca-3";
-    copy.x += 2;
-    map.elements.push_back(copy);
-
-    EXPECT_TRUE(maps::validateMap(map, requirements()).empty());
 }

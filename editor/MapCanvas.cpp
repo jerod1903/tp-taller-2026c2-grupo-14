@@ -56,9 +56,7 @@ const QColor NAME_BACKGROUND(45, 27, 16, 190);
 const QColor BACKGROUND(45, 27, 16);
 // Las barras de scroll las pone la pantalla, para todo el editor
 const char* const CANVAS_STYLE = R"(
-    QGraphicsView {
-        border: none;
-    }
+    QGraphicsView { border: none; }
 )";
 const QColor AREA_BORDER(255, 235, 173, 160);
 }  // namespace

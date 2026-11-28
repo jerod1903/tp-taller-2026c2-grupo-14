@@ -20,13 +20,15 @@ void borrar_ultima_letra(std::string& texto) {
 
 LectorEntrada::LectorEntrada(SDL2pp::Window& ventana, SDL2pp::Renderer& renderer,
                              ControladorSonidos& controlador_sonidos, MenuPausa& menu_pausa,
-                             PantallaFinDelDia& pantalla_fin_del_dia, PanelCofre& panel_cofre,
-                             std::optional<MapaGeneral>& mapa_general):
+                             PantallaFinDelDia& pantalla_fin_del_dia,
+                             PantallaJuegoCompletado& pantalla_juego_completado,
+                             PanelCofre& panel_cofre, std::optional<MapaGeneral>& mapa_general):
         ventana(ventana),
         renderer(renderer),
         controlador_sonidos(controlador_sonidos),
         menu_pausa(menu_pausa),
         pantalla_fin_del_dia(pantalla_fin_del_dia),
+        pantalla_juego_completado(pantalla_juego_completado),
         panel_cofre(panel_cofre),
         mapa_general(mapa_general) {}
 
@@ -55,6 +57,8 @@ void LectorEntrada::leer_evento(const SDL_Event& evento, Entrada& entrada) {
         leer_pausa(evento, entrada);
     } else if (borrador) {
         leer_chat(evento, entrada);
+    } else if (vista.juego_completado_abierto) {
+        leer_juego_completado(evento, entrada);
     } else if (vista.fin_del_dia_abierto) {
         leer_fin_del_dia(evento, entrada);
     } else if (mapa_general_abierto()) {
@@ -109,7 +113,7 @@ void LectorEntrada::leer_direccion(Entrada& entrada) const {
 
 bool LectorEntrada::hay_modo_abierto() const {
     return borrador || menu_pausa.abierto() || vista.fin_del_dia_abierto ||
-           mapa_general_abierto() || vista.cofre_abierto;
+           vista.juego_completado_abierto || mapa_general_abierto() || vista.cofre_abierto;
 }
 
 void LectorEntrada::leer_pausa(const SDL_Event& evento, Entrada& entrada) {
@@ -128,6 +132,18 @@ void LectorEntrada::leer_fin_del_dia(const SDL_Event& evento, Entrada& entrada) 
         entrada.listo_para_manana = true;
         return;
     }
+    leer_teclas_de_aviso(evento, entrada);
+}
+
+void LectorEntrada::leer_juego_completado(const SDL_Event& evento, Entrada& entrada) {
+    if (pantalla_juego_completado.leer(evento, renderer.GetOutputSize())) {
+        entrada.cerrar_juego_completado = true;
+        return;
+    }
+    leer_teclas_de_aviso(evento, entrada);
+}
+
+void LectorEntrada::leer_teclas_de_aviso(const SDL_Event& evento, Entrada& entrada) {
     if (evento.type != SDL_KEYDOWN || evento.key.repeat) {
         return;
     }

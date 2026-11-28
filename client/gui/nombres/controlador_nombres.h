@@ -10,6 +10,7 @@
 
 #include "client/game/estado_juego.h"
 #include "client/gui/chat/fuente.h"
+#include "client/gui/sprites/cartel_nombre.h"
 #include "client/gui/sprites/entidad_grafica.h"
 #include "common/game_dto.h"
 
@@ -21,13 +22,9 @@ public:
                  const std::string& area, const SDL2pp::Rect& camara, int escala);
     bool tiene_nombre(uint32_t player_id) const;
     int alto(int escala) const;
+    std::map<uint32_t, CartelNombre>& carteles();
 
 private:
-    struct CartelNombre {
-        std::string texto;
-        SDL2pp::Texture letras;
-        SDL2pp::Texture sombra;
-    };
     bool ya_tiene_cartel(uint32_t id, const std::string& nombre) const;
     CartelNombre crear_cartel(const std::string& nombre);
     SDL2pp::Renderer& renderer;

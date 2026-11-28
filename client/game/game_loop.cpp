@@ -98,6 +98,9 @@ void GameLoop::procesar_entrada(const Entrada& entrada) {
         enviador.cerrar_cofre();
         estado.cofre.reset();
     }
+    if (entrada.cerrar_juego_completado) {
+        estado.juego_completado = false;
+    }
 }
 
 void GameLoop::procesar_mensajes() {
@@ -111,6 +114,7 @@ void GameLoop::procesar_mensajes() {
             {indice<DungeonState>(), &GameLoop::aplicar_mina},
             {indice<DayEnded>(), &GameLoop::aplicar_fin_del_dia},
             {indice<ChestState>(), &GameLoop::aplicar_cofre},
+            {indice<GameCompleted>(), &GameLoop::aplicar_juego_completado},
             {indice<GameEnded>(), &GameLoop::aplicar_fin_partida},
     };
     const bool recibidor_vivo = recibidor.is_alive();
@@ -180,6 +184,10 @@ void GameLoop::aplicar_fin_del_dia(const ServerGameMessage& mensaje) {
 void GameLoop::aplicar_cofre(const ServerGameMessage& mensaje) {
     const ChestState& cofre = std::get<ChestState>(mensaje);
     estado.cofre = cofre.open ? std::optional(cofre.slots) : std::nullopt;
+}
+
+void GameLoop::aplicar_juego_completado(const ServerGameMessage&) {
+    estado.juego_completado = true;
 }
 
 void GameLoop::aplicar_fin_partida(const ServerGameMessage& mensaje) {

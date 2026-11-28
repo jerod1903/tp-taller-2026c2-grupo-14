@@ -125,9 +125,10 @@ TEST(ChatCommandTest, TheSleepCheatEndsTheDayWithoutSayingAnything) {
     EXPECT_TRUE(context.broadcasted.empty());
 }
 
-TEST(ChatCommandTest, TheSleepCheatTakesNoPayload) {
+TEST(ChatCommandTest, TheFinishCheatTellsEveryoneTheGameIsCompleted) {
     FakeGameContext context;
-    say(context, "$sleep 3");
-    EXPECT_EQ(context.days_ended, 0);
-    EXPECT_EQ(context.sent.size(), 1u);
+    say(context, "$finish");
+    ASSERT_EQ(context.broadcasted.size(), 1u);
+    EXPECT_TRUE(std::holds_alternative<GameCompleted>(context.broadcasted[0]));
+    EXPECT_TRUE(context.sent.empty());
 }
