@@ -1,8 +1,48 @@
-include(menu/menu_sources.cmake)
 target_sources(taller_client
     PRIVATE
-    # Menu en Qt: lista compartida con taller_menu (ver menu/menu_sources.cmake)
-    ${TALLER_MENU_SOURCES}
+    # Menu en Qt
+    menu/MainWindow.cpp
+    menu/components/CharacterPreview.cpp
+    menu/components/CharacterSprites.cpp
+    menu/components/ColorPicker.cpp
+    menu/components/MenuButton.cpp
+    menu/components/OptionStepper.cpp
+    menu/components/SavedGameRow.cpp
+    menu/components/WorldPreview.cpp
+    mapa-general/grilla_mapa.cpp
+    mapa-general/mundo.cpp
+    menu/navigation/ScreenManager.cpp
+    menu/screens/BaseScreen.cpp
+    menu/screens/CharacterScreen.cpp
+    menu/screens/JoinGameScreen.cpp
+    menu/screens/LoginScreen.cpp
+    menu/screens/MainMenuScreen.cpp
+    menu/screens/MyGamesScreen.cpp
+    menu/screens/NewGameScreen.cpp
+    menu/styles/StyleManager.cpp
+    menu/resources/menu.qrc
+    menu/MainWindow.h
+    menu/backend/ILobbyProtocol.h
+    menu/components/CharacterPreview.h
+    menu/components/CharacterSprites.h
+    menu/components/ColorPicker.h
+    menu/components/MenuButton.h
+    menu/components/OptionStepper.h
+    menu/components/SavedGameRow.h
+    menu/components/WorldPreview.h
+    mapa-general/colores_mapa.h
+    mapa-general/grilla_mapa.h
+    mapa-general/mundo.h
+    menu/navigation/ScreenManager.h
+    menu/screens/BaseScreen.h
+    menu/screens/CharacterScreen.h
+    menu/screens/JoinGameScreen.h
+    menu/screens/LoginScreen.h
+    menu/screens/MainMenuScreen.h
+    menu/screens/MyGamesScreen.h
+    menu/screens/NewGameScreen.h
+    menu/styles/CharacterColors.h
+    menu/styles/StyleManager.h
     # .cpp files
     main.cpp
     app/ClientApp.cpp

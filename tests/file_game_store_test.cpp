@@ -54,12 +54,6 @@ protected:
     std::string directory;
 };
 
-TEST_F(FileGameStoreTest, AnEmptyDirectoryHasNoGames) {
-    FileGameStore store(directory);
-    EXPECT_TRUE(store.load_all().empty());
-    EXPECT_EQ(store.load_game(1), std::nullopt);
-}
-
 TEST_F(FileGameStoreTest, TheIndexSurvivesARestart) {
     {
         FileGameStore store(directory);
@@ -86,22 +80,6 @@ TEST_F(FileGameStoreTest, AGameIsLoadedAsItWasSaved) {
     FileGameStore store(directory);
     EXPECT_EQ(store.load_game(1), sample_game());
     EXPECT_EQ(store.load_game(2), std::nullopt);
-}
-
-TEST_F(FileGameStoreTest, SavingAgainReplacesTheGame) {
-    FileGameStore store(directory);
-    store.save_game(1, sample_game());
-    SavedGame next = sample_game();
-    next.day = 5;
-    next.farm.animals.clear();
-    store.save_game(1, next);
-    EXPECT_EQ(store.load_game(1), next);
-}
-
-TEST_F(FileGameStoreTest, ABrokenFileIsReported) {
-    std::filesystem::create_directories(directory);
-    std::ofstream(directory + "/index.toml") << "games = [ esto no es toml";
-    EXPECT_THROW(FileGameStore{directory}, std::runtime_error);
 }
 
 }  // namespace

@@ -201,18 +201,7 @@ void Interfaz::leer_fin_del_dia(const SDL_Event& evento, Entrada& entrada) {
         entrada.listo_para_manana = true;
         return;
     }
-    if (evento.type != SDL_KEYDOWN || evento.key.repeat) {
-        return;
-    }
-    SDL_Keycode tecla = evento.key.keysym.sym;
-    if (tecla == SDLK_ESCAPE) {
-        menu_pausa.abrir();
-    } else if (tecla == SDLK_RETURN) {
-        borrador = "";
-        entrada.escribiendo = true;
-    } else if (tecla == SDLK_F11) {
-        alternar_pantalla_completa();
-    }
+    leer_teclas_de_aviso(evento, entrada);
 }
 
 void Interfaz::leer_juego_completado(const SDL_Event& evento, Entrada& entrada) {
@@ -220,6 +209,10 @@ void Interfaz::leer_juego_completado(const SDL_Event& evento, Entrada& entrada) 
         entrada.cerrar_juego_completado = true;
         return;
     }
+    leer_teclas_de_aviso(evento, entrada);
+}
+
+void Interfaz::leer_teclas_de_aviso(const SDL_Event& evento, Entrada& entrada) {
     if (evento.type != SDL_KEYDOWN || evento.key.repeat) {
         return;
     }
@@ -253,8 +246,8 @@ void Interfaz::leer_mapa_general(const SDL_Event& evento) {
 
 void Interfaz::leer_cofre(const SDL_Event& evento, Entrada& entrada) {
     if (evento.type == SDL_MOUSEBUTTONDOWN) {
-        std::optional<ChestSlotRequest> casillero = panel_cofre.casillero_en(
-                SDL2pp::Point(evento.button.x / escala_interfaz, evento.button.y / escala_interfaz));
+        std::optional<ChestSlotRequest> casillero = panel_cofre.casillero_en(SDL2pp::Point(
+                evento.button.x / escala_interfaz, evento.button.y / escala_interfaz));
         if (casillero && evento.button.button == SDL_BUTTON_LEFT) {
             entrada.transferencia = casillero;
         } else if (casillero && evento.button.button == SDL_BUTTON_RIGHT) {
@@ -543,11 +536,11 @@ void Interfaz::actualizar_nombres(const EstadoJuego& estado) {
             continue;
         }
         nombres.insert_or_assign(
-                id, CartelNombre{info.characterName,
-                                 fuente_nombres.renderizar(renderer, info.characterName,
-                                                           COLOR_NOMBRE),
-                                 fuente_nombres.renderizar(renderer, info.characterName,
-                                                           COLOR_SOMBRA_NOMBRE)});
+                id,
+                CartelNombre{info.characterName,
+                             fuente_nombres.renderizar(renderer, info.characterName, COLOR_NOMBRE),
+                             fuente_nombres.renderizar(renderer, info.characterName,
+                                                       COLOR_SOMBRA_NOMBRE)});
     }
 }
 
@@ -633,10 +626,10 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
         return std::nullopt;
     }
     SDL2pp::Point pies = entidad.pies();
-    Sprite sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
-                  SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x,
-                               tamano.y),
-                  herramienta->espejada};
+    Sprite sprite{
+            &textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+            SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x, tamano.y),
+            herramienta->espejada};
     sprite.apoyo = herramienta->detras ? pies.y - 1 : pies.y + 1;
     return sprite;
 }

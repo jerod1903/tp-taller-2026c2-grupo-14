@@ -157,12 +157,6 @@ if(TALLER_CLIENT)
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
     target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt6::Widgets)
-
-    # Solo el menu en Qt, sin SDL: para ver las pantallas sin compilar el juego.
-    include(client/menu/menu_sources.cmake)
-    add_executable(taller_menu client/menu/main.cpp ${TALLER_MENU_SOURCES})
-    set_target_properties(taller_menu PROPERTIES AUTOMOC ON AUTORCC ON)
-    target_link_libraries(taller_menu taller_common Qt6::Widgets)
 endif()
 
 if(TALLER_SERVER)

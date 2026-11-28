@@ -55,6 +55,8 @@ private:
     void leer_fin_del_dia(const SDL_Event& evento, Entrada& entrada);
     // Con la felicitación: Seguir jugando, la pausa, el chat y pantalla completa
     void leer_juego_completado(const SDL_Event& evento, Entrada& entrada);
+    // Con un aviso abierto (fin del día, felicitación): la pausa, el chat y pantalla completa
+    void leer_teclas_de_aviso(const SDL_Event& evento, Entrada& entrada);
     // Los nombres de los jugadores de la partida, para la felicitación
     std::vector<std::string> nombres_jugadores(const EstadoJuego& estado) const;
     // El fin del día y la felicitación, si están abiertos (la felicitación encima)

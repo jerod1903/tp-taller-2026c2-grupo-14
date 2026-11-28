@@ -64,33 +64,14 @@ const SizeRequest AREA_SIZE{"",
 // Barras finas del color de los botones de madera, sin las flechas de los extremos. Se ponen en la
 // pantalla para que valgan en el lienzo y en el panel de elementos.
 const char* const SCROLLBARS_STYLE = R"(
-    QScrollBar:horizontal {
-        height: 12px;
-        background: #2D1B10;
-    }
-    QScrollBar:vertical {
-        width: 12px;
-        background: #2D1B10;
-    }
-    QScrollBar::handle {
-        background: #8E4E46;
-        border-radius: 5px;
-        min-width: 40px;
-        min-height: 40px;
-    }
-    QScrollBar::handle:hover {
-        background: #A65D52;
-    }
-    QScrollBar::add-line, QScrollBar::sub-line {
-        width: 0;
-        height: 0;
-    }
-    QScrollBar::add-page, QScrollBar::sub-page {
-        background: none;
-    }
-    QAbstractScrollArea::corner {
-        background: #2D1B10;
-    }
+    QScrollBar:horizontal { height: 12px; background: #2D1B10; }
+    QScrollBar:vertical { width: 12px; background: #2D1B10; }
+    QScrollBar::handle { background: #8E4E46; border-radius: 5px; min-width: 40px;
+        min-height: 40px; }
+    QScrollBar::handle:hover { background: #A65D52; }
+    QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+    QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+    QAbstractScrollArea::corner { background: #2D1B10; }
 )";
 
 constexpr int MAX_ROW_WIDTH = 100;
@@ -261,48 +242,46 @@ QVBoxLayout* MapEditorScreen::createTiles(QButtonGroup* group) {
     return tiles;
 }
 
+QToolButton* MapEditorScreen::createButton(const QString& text, const QString& tip) {
+    auto* button = new QToolButton(this);
+    button->setText(text);
+    button->setToolTip(tip);
+    button->setMinimumHeight(PALETTE_ICON_SIZE + PALETTE_BUTTON_PADDING);
+    return button;
+}
+
+QToolButton* MapEditorScreen::createToolButton(const QString& text, const QString& tip,
+                                               QButtonGroup* group, Tool* tool) {
+    QToolButton* button = createButton(text, tip);
+    button->setCheckable(true);
+    group->addButton(button);
+    connect(button, &QToolButton::clicked, this, [this, tool]() { useTool(tool); });
+    return button;
+}
+
 QHBoxLayout* MapEditorScreen::createTools(QButtonGroup* group) {
-    auto* palette = new QHBoxLayout();
-    // Centradas: un estiramiento de cada lado
-    palette->addStretch();
-    // Un click en el borde entre dos areas pone (o quita) un porton de cada lado
-    auto* passageButton = new QToolButton(this);
-    passageButton->setText("Editar pasajes");
-    passageButton->setToolTip("Click en el borde entre dos áreas: pone o quita un pasaje");
-    passageButton->setCheckable(true);
-    passageButton->setMinimumHeight(PALETTE_ICON_SIZE + PALETTE_BUTTON_PADDING);
-    group->addButton(passageButton);
-    palette->addWidget(passageButton);
-    connect(passageButton, &QToolButton::clicked, this, [this]() { useTool(&passageTool); });
-
-    auto* areaButton = new QToolButton(this);
-    areaButton->setText("Editar áreas");
-    areaButton->setToolTip("Click en un área para seleccionarla (Borrar la quita); arrastrarla la "
-                           "mueve con todo. Los pisos de la mina se mueven juntos.");
-    areaButton->setCheckable(true);
-    areaButton->setMinimumHeight(PALETTE_ICON_SIZE + PALETTE_BUTTON_PADDING);
-    group->addButton(areaButton);
-    palette->addWidget(areaButton);
-    connect(areaButton, &QToolButton::clicked, this, [this]() { useTool(&areaTool); });
-
-    selectButton = new QToolButton(this);
-    selectButton->setText("Seleccionar elemento");
-    selectButton->setToolTip(
-            "Click en la base de un elemento para seleccionarlo; arrastrarlo lo mueve");
-    selectButton->setCheckable(true);
-    selectButton->setMinimumHeight(PALETTE_ICON_SIZE + PALETTE_BUTTON_PADDING);
-    group->addButton(selectButton);
-    palette->addWidget(selectButton);
-    connect(selectButton, &QToolButton::clicked, this, [this]() { useTool(&selectTool); });
-
-    // No es una herramienta: borra lo seleccionado. Sin seleccion no se puede apretar.
-    removeButton = new QToolButton(this);
-    removeButton->setText("Borrar");
-    removeButton->setToolTip("Borra el elemento o el área seleccionada");
+    selectButton = createToolButton(
+            "Seleccionar elemento",
+            "Click en la base de un elemento para seleccionarlo; arrastrarlo lo mueve", group,
+            &selectTool);
+    // No es una herramienta: borra lo seleccionado. Sin selección no se puede apretar.
+    removeButton = createButton("Borrar", "Borra el elemento o el área seleccionada");
     removeButton->setEnabled(false);
-    removeButton->setMinimumHeight(PALETTE_ICON_SIZE + PALETTE_BUTTON_PADDING);
-    palette->addWidget(removeButton);
     connect(removeButton, &QToolButton::clicked, this, &MapEditorScreen::removeSelected);
+
+    // Centradas: un estiramiento de cada lado
+    auto* palette = new QHBoxLayout();
+    palette->addStretch();
+    palette->addWidget(createToolButton("Editar pasajes",
+                                        "Click en el borde entre dos áreas: pone o quita un pasaje",
+                                        group, &passageTool));
+    palette->addWidget(createToolButton("Editar áreas",
+                                        "Click en un área para seleccionarla (Borrar la quita); "
+                                        "arrastrarla la mueve con todo. Los pisos de la mina se "
+                                        "mueven juntos.",
+                                        group, &areaTool));
+    palette->addWidget(selectButton);
+    palette->addWidget(removeButton);
     palette->addStretch();
     return palette;
 }

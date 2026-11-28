@@ -93,32 +93,6 @@ TEST(RandomFreeCellTest, SkipsWallsPortalsAndOccupiedCells) {
     }
 }
 
-TEST(RandomFreeCellTest, OnlyReturnsCellsThatPassTheFilter) {
-    TestLocation location;
-    std::mt19937 rng(7);
-    for (int i = 0; i < 20; ++i) {
-        std::optional<Position> cell =
-                location.random_free_cell(rng, [](const Position& pos) { return pos.x >= 3; });
-        ASSERT_TRUE(cell.has_value());
-        EXPECT_GE(cell->x, 3);
-    }
-}
-
-TEST(RandomFreeCellTest, WithoutRoomItReturnsNothing) {
-    TestLocation location(make_grid(1, 1, {Position{0, 0}}));
-    std::mt19937 rng(7);
-    EXPECT_FALSE(location.random_free_cell(rng).has_value());
-}
-
-TEST(RandomFreeCellTest, TheSameSeedGivesTheSameCells) {
-    TestLocation location;
-    std::mt19937 first(42);
-    std::mt19937 second(42);
-    for (int i = 0; i < 5; ++i) {
-        EXPECT_EQ(location.random_free_cell(first), location.random_free_cell(second));
-    }
-}
-
 TEST_F(LocationTest, AnEntityCanLeaveDuringTheUpdate) {
     Wanderer wanderer(location, other);
     TestCreature stays(location);

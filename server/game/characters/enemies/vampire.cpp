@@ -36,8 +36,6 @@ void Vampire::pair_with(Vampire& other) {
     other.partner = this;
 }
 
-bool Vampire::is_in_frenzy() const { return frenzy; }
-
 void Vampire::partner_died() { frenzy = is_alive(); }
 
 void Vampire::partner_revived() { frenzy = false; }

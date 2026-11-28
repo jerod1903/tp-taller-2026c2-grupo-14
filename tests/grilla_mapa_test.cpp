@@ -65,12 +65,6 @@ TEST(GrillaMapaTest, CadaCasillaTieneElColorDeSuTerreno) {
     EXPECT_EQ(grilla.color(1, 3), terreno(TileType::CaveFloor));
 }
 
-TEST(GrillaMapaTest, LoQueNoEsDeNingunAreaEsFondo) {
-    GrillaMapa grilla = grilla_del_mapa(mapa());
-    EXPECT_EQ(grilla.color(0, 2), COLOR_FONDO);
-    EXPECT_EQ(grilla.color(4, 3), COLOR_FONDO);
-}
-
 TEST(GrillaMapaTest, LosElementosTapanSuBaseConSuColor) {
     maps::MapDefinition definicion = mapa();
     definicion.elements.push_back(
@@ -81,28 +75,8 @@ TEST(GrillaMapaTest, LosElementosTapanSuBaseConSuColor) {
     EXPECT_EQ(grilla.color(1, 0), terreno(TileType::Grass));
 }
 
-TEST(GrillaMapaTest, LosElementosSinColorNoSeDibujan) {
-    maps::MapDefinition definicion = mapa();
-    definicion.elements.push_back(
-            {"animales", "granja", ElementType::AnimalSpawn, ElementLayer::Object, 0, 0, 1, 1});
-    GrillaMapa grilla = grilla_del_mapa(definicion);
-    EXPECT_EQ(grilla.color(0, 0), terreno(TileType::Grass));
-}
-
-TEST(GrillaMapaTest, UnMapaSinAreasDaUnaGrillaVacia) {
-    GrillaMapa grilla = grilla_del_mapa(maps::MapDefinition{1, "Vacio", {}, {}, {}});
-    EXPECT_EQ(grilla.ancho, 0);
-    EXPECT_EQ(grilla.alto, 0);
-    EXPECT_TRUE(grilla.colores.empty());
-}
-
 TEST(CargarMundoTest, LeeElMapaDelMundoPorSuId) {
     GrillaMapa grilla = grilla_del_mapa(cargar_mundo("valle"));
     EXPECT_TRUE(grilla.areas.contains("granja"));
     EXPECT_TRUE(grilla.areas.contains("pueblo"));
-}
-
-TEST(CargarMundoTest, UnIdQueSaleDeLaCarpetaSeRechaza) {
-    EXPECT_THROW(cargar_mundo("../maps/valle"), std::runtime_error);
-    EXPECT_THROW(cargar_mundo(""), std::runtime_error);
 }

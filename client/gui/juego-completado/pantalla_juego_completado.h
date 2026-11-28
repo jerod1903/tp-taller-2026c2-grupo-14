@@ -21,8 +21,6 @@ public:
 
 private:
     SDL2pp::Rect boton(const SDL2pp::Point& tamano_ventana) const;
-    void dibujar_texto(SDL2pp::Renderer& renderer, Fuente& fuente, const std::string& texto,
-                       const SDL_Color& color, const SDL2pp::Point& centro);
     SDL2pp::Texture textura_boton;
     Fuente& fuente;
     Fuente& fuente_titulo;

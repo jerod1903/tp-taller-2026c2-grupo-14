@@ -2,6 +2,8 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 
 #include "common/map/MapDefinition.h"
 
@@ -51,93 +53,51 @@ enum class MapIssueCode {
     TileInWrongArea,
 };
 
-inline std::string_view toString(MapIssueCode code) {
-    switch (code) {
-        case MapIssueCode::MissingFormatVersion:
-            return "MissingFormatVersion";
-        case MapIssueCode::UnsupportedFormatVersion:
-            return "UnsupportedFormatVersion";
-        case MapIssueCode::MissingMapName:
-            return "MissingMapName";
-        case MapIssueCode::EmptyAreaId:
-            return "EmptyAreaId";
-        case MapIssueCode::DuplicateAreaId:
-            return "DuplicateAreaId";
-        case MapIssueCode::MissingAreaType:
-            return "MissingAreaType";
-        case MapIssueCode::InvalidAreaDimensions:
-            return "InvalidAreaDimensions";
-        case MapIssueCode::TileGridHeightMismatch:
-            return "TileGridHeightMismatch";
-        case MapIssueCode::TileGridWidthMismatch:
-            return "TileGridWidthMismatch";
-        case MapIssueCode::MissingAreaLevelNumber:
-            return "MissingAreaLevelNumber";
-        case MapIssueCode::UnexpectedAreaLevelNumber:
-            return "UnexpectedAreaLevelNumber";
-        case MapIssueCode::DuplicateLevelNumber:
-            return "DuplicateLevelNumber";
-        case MapIssueCode::AreaCountMismatch:
-            return "AreaCountMismatch";
-        case MapIssueCode::MissingRequiredLevelNumber:
-            return "MissingRequiredLevelNumber";
-        case MapIssueCode::EmptyElementId:
-            return "EmptyElementId";
-        case MapIssueCode::DuplicateElementId:
-            return "DuplicateElementId";
-        case MapIssueCode::MissingElementType:
-            return "MissingElementType";
-        case MapIssueCode::MissingElementLayer:
-            return "MissingElementLayer";
-        case MapIssueCode::UnknownElementArea:
-            return "UnknownElementArea";
-        case MapIssueCode::InvalidElementDimensions:
-            return "InvalidElementDimensions";
-        case MapIssueCode::ElementOutsideAreaBounds:
-            return "ElementOutsideAreaBounds";
-        case MapIssueCode::EmptyTransitionId:
-            return "EmptyTransitionId";
-        case MapIssueCode::DuplicateTransitionId:
-            return "DuplicateTransitionId";
-        case MapIssueCode::UnknownTransitionSourceArea:
-            return "UnknownTransitionSourceArea";
-        case MapIssueCode::UnknownTransitionTargetArea:
-            return "UnknownTransitionTargetArea";
-        case MapIssueCode::UnknownTransitionTriggerElement:
-            return "UnknownTransitionTriggerElement";
-        case MapIssueCode::TriggerNotInSourceArea:
-            return "TriggerNotInSourceArea";
-        case MapIssueCode::InvalidTransitionTrigger:
-            return "InvalidTransitionTrigger";
-        case MapIssueCode::TransitionArrivalOutsideArea:
-            return "TransitionArrivalOutsideArea";
-        case MapIssueCode::AreaWithoutOutgoingTransition:
-            return "AreaWithoutOutgoingTransition";
-        case MapIssueCode::MissingRequiredTransition:
-            return "MissingRequiredTransition";
-        case MapIssueCode::StructureOverlap:
-            return "StructureOverlap";
-        case MapIssueCode::MissingRequiredElement:
-            return "MissingRequiredElement";
-        case MapIssueCode::RequiredElementWrongLayer:
-            return "RequiredElementWrongLayer";
-        case MapIssueCode::BlockedDoor:
-            return "BlockedDoor";
-        case MapIssueCode::SpriteOutsideArea:
-            return "SpriteOutsideArea";
-        case MapIssueCode::AreasOverlap:
-            return "AreasOverlap";
-        case MapIssueCode::ElementInWrongArea:
-            return "ElementInWrongArea";
-        case MapIssueCode::WrongElementSize:
-            return "WrongElementSize";
-        case MapIssueCode::TooManyElements:
-            return "TooManyElements";
-        case MapIssueCode::TileInWrongArea:
-            return "TileInWrongArea";
-    }
-    return "UnknownMapIssue";
-}
+// El nombre de cada código, para mostrarlo en el editor
+inline constexpr std::pair<MapIssueCode, std::string_view> ISSUE_NAMES[] = {
+        {MapIssueCode::MissingFormatVersion, "MissingFormatVersion"},
+        {MapIssueCode::UnsupportedFormatVersion, "UnsupportedFormatVersion"},
+        {MapIssueCode::MissingMapName, "MissingMapName"},
+        {MapIssueCode::EmptyAreaId, "EmptyAreaId"},
+        {MapIssueCode::DuplicateAreaId, "DuplicateAreaId"},
+        {MapIssueCode::MissingAreaType, "MissingAreaType"},
+        {MapIssueCode::InvalidAreaDimensions, "InvalidAreaDimensions"},
+        {MapIssueCode::TileGridHeightMismatch, "TileGridHeightMismatch"},
+        {MapIssueCode::TileGridWidthMismatch, "TileGridWidthMismatch"},
+        {MapIssueCode::MissingAreaLevelNumber, "MissingAreaLevelNumber"},
+        {MapIssueCode::UnexpectedAreaLevelNumber, "UnexpectedAreaLevelNumber"},
+        {MapIssueCode::DuplicateLevelNumber, "DuplicateLevelNumber"},
+        {MapIssueCode::AreaCountMismatch, "AreaCountMismatch"},
+        {MapIssueCode::MissingRequiredLevelNumber, "MissingRequiredLevelNumber"},
+        {MapIssueCode::EmptyElementId, "EmptyElementId"},
+        {MapIssueCode::DuplicateElementId, "DuplicateElementId"},
+        {MapIssueCode::MissingElementType, "MissingElementType"},
+        {MapIssueCode::MissingElementLayer, "MissingElementLayer"},
+        {MapIssueCode::UnknownElementArea, "UnknownElementArea"},
+        {MapIssueCode::InvalidElementDimensions, "InvalidElementDimensions"},
+        {MapIssueCode::ElementOutsideAreaBounds, "ElementOutsideAreaBounds"},
+        {MapIssueCode::EmptyTransitionId, "EmptyTransitionId"},
+        {MapIssueCode::DuplicateTransitionId, "DuplicateTransitionId"},
+        {MapIssueCode::UnknownTransitionSourceArea, "UnknownTransitionSourceArea"},
+        {MapIssueCode::UnknownTransitionTargetArea, "UnknownTransitionTargetArea"},
+        {MapIssueCode::UnknownTransitionTriggerElement, "UnknownTransitionTriggerElement"},
+        {MapIssueCode::TriggerNotInSourceArea, "TriggerNotInSourceArea"},
+        {MapIssueCode::InvalidTransitionTrigger, "InvalidTransitionTrigger"},
+        {MapIssueCode::TransitionArrivalOutsideArea, "TransitionArrivalOutsideArea"},
+        {MapIssueCode::AreaWithoutOutgoingTransition, "AreaWithoutOutgoingTransition"},
+        {MapIssueCode::MissingRequiredTransition, "MissingRequiredTransition"},
+        {MapIssueCode::StructureOverlap, "StructureOverlap"},
+        {MapIssueCode::MissingRequiredElement, "MissingRequiredElement"},
+        {MapIssueCode::RequiredElementWrongLayer, "RequiredElementWrongLayer"},
+        {MapIssueCode::BlockedDoor, "BlockedDoor"},
+        {MapIssueCode::SpriteOutsideArea, "SpriteOutsideArea"},
+        {MapIssueCode::AreasOverlap, "AreasOverlap"},
+        {MapIssueCode::ElementInWrongArea, "ElementInWrongArea"},
+        {MapIssueCode::WrongElementSize, "WrongElementSize"},
+        {MapIssueCode::TooManyElements, "TooManyElements"},
+        {MapIssueCode::TileInWrongArea, "TileInWrongArea"}};
+
+inline std::string_view toString(MapIssueCode code) { return nameOf(ISSUE_NAMES, code); }
 
 struct MapValidationIssue {
     MapIssueCode code{};

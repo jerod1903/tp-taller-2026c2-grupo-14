@@ -11,6 +11,9 @@ public:
     Fuente(const char* ruta, int tamano);
     SDL2pp::Texture renderizar(SDL2pp::Renderer& renderer, const std::string& texto,
                                const SDL_Color& color);
+    // El texto centrado en `centro`
+    void dibujar_centrado(SDL2pp::Renderer& renderer, const std::string& texto,
+                          const SDL_Color& color, const SDL2pp::Point& centro);
     int ancho(const std::string& texto) const;
     int alto_linea() const;
 

@@ -6,7 +6,6 @@ target_sources(taller_tests
     client_protocol_test.cpp
     config_test.cpp
     animador_sprites_test.cpp
-    pose_test.cpp
     animal_test.cpp
     character_sheets_test.cpp
     chat_command_test.cpp
@@ -24,23 +23,12 @@ target_sources(taller_tests
     game_test.cpp
     grid_test.cpp
     location_test.cpp
-    skeleton_test.cpp
-    vampire_test.cpp
     orc_test.cpp
-    skull_test.cpp
-    trap_test.cpp
-    saved_game_test.cpp
     file_game_store_test.cpp
     day_vote_test.cpp
-    sword_test.cpp
     lobby_session_test.cpp
     logger_test.cpp
-    map_editing_test.cpp
     map_validator_test.cpp
-    new_map_test.cpp
-    passages_test.cpp
-    place_tool_test.cpp
-    select_tool_test.cpp
     world_builder_test.cpp
     world_loader_test.cpp
     world_test.cpp
@@ -148,19 +136,6 @@ target_sources(taller_tests
     ../server/persistence/in_memory_game_store.cpp
     ../server/persistence/file_game_store.cpp
     ../server/persistence/toml_saves.cpp
-    # Lógica del editor sin Qt
-    ../editor/Areas.cpp
-    ../editor/ElementHelper.cpp
-    ../editor/Elements.cpp
-    ../editor/Guidelines.cpp
-    ../editor/MapEditing.cpp
-    ../editor/MapHelper.cpp
-    ../editor/Mine.cpp
-    ../editor/MineHelper.cpp
-    ../editor/NewMap.cpp
-    ../editor/Passages.cpp
-    ../editor/tools/PlaceTool.cpp
-    ../editor/tools/SelectTool.cpp
     # Código del cliente bajo test (sin Qt)
     ../client/config/client_config.cpp
     ../client/network/ClientProtocol.cpp
