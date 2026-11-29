@@ -187,6 +187,7 @@ inline const std::map<EntityType, SDL_Color> TINTES = {
         {EntityType::GreenSkull, {110, 255, 140, 255}},
         {EntityType::GreenFlame, {110, 255, 140, 255}},
 };
+inline constexpr SDL_Color TINTE_HERIDO = {255, 90, 90, 255};
 
 inline constexpr std::size_t MAX_MENSAJES_GUARDADOS = 50;
 

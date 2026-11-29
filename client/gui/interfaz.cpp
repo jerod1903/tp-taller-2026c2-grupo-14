@@ -368,16 +368,17 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
         return std::nullopt;
     }
     SDL2pp::Point tamano = textura->second.GetSize();
+    int ancho = static_cast<int>(tamano.x * ESCALA_HERRAMIENTA);
+    int alto = static_cast<int>(tamano.y * ESCALA_HERRAMIENTA);
     std::optional<HerramientaEnMano> herramienta =
-            herramienta_en_mano_de(*item, entidad.mirando(), tamano.x);
+            herramienta_en_mano_de(*item, entidad.mirando(), ancho, ESCALA_HERRAMIENTA);
     if (!herramienta) {
         return std::nullopt;
     }
     SDL2pp::Point pies = entidad.pies();
-    Sprite sprite{
-            &textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
-            SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x, tamano.y),
-            herramienta->espejada};
+    Sprite sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+                  SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, ancho, alto),
+                  herramienta->espejada};
     sprite.apoyo = herramienta->detras ? pies.y - 1 : pies.y + 1;
     return sprite;
 }
