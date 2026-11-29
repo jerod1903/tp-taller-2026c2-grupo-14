@@ -4,6 +4,7 @@
 #include <cmath>
 #include <optional>
 #include <utility>
+#include <vector>
 
 #include "client/constants.h"
 #include "client/gui/hud/marco.h"
@@ -16,15 +17,8 @@ Minimapa::Minimapa(SDL2pp::Renderer& renderer, GrillaMapa grilla):
         marco(renderer, RUTA_MARCO_HUD) {}
 
 void Minimapa::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado,
-                       ConstructorCapas& caras, int escala_hud) {
-    const std::vector<PlayerState>& jugadores = estado.jugadores;
-    const uint32_t id_propio = estado.id_propio;
-    auto propio = std::find_if(jugadores.begin(), jugadores.end(),
-                               [id_propio](const auto& j) { return j.playerId == id_propio; });
-    if (propio == jugadores.end()) {
-        return;
-    }
-    auto lugar = grilla.areas.find(propio->areaId);
+                       const PlayerState& propio, ConstructorCapas& caras, int escala_hud) {
+    auto lugar = grilla.areas.find(propio.areaId);
     if (lugar == grilla.areas.end()) {
         return;
     }
@@ -44,9 +38,10 @@ void Minimapa::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado,
     renderer.Copy(textura, SDL2pp::Rect(area.x, area.y, area.ancho, area.alto), adentro);
     // Una cara en el borde del área no se sale del marco
     renderer.SetClipRect(adentro);
-    recorrer_jugadores(jugadores, id_propio, [&](const PlayerState& jugador, bool es_propio) {
+    recorrer_jugadores(estado.jugadores, propio.playerId,
+                       [&](const PlayerState& jugador, bool es_propio) {
         std::optional<SDL_FPoint> casilla = jugador_en_grilla(grilla, jugador);
-        if (jugador.areaId != propio->areaId || !casilla) {
+        if (jugador.areaId != propio.areaId || !casilla) {
             return;
         }
         dibujar_jugador_en_mapa(

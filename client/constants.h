@@ -24,11 +24,6 @@
 #include "common/lobby_dto.h"
 #include "common/map/MapSprites.h"
 
-inline constexpr int CANTIDAD_ARGUMENTOS = 4;
-inline const char* const MUNDO_PRUEBA = "valle";
-inline const char* const NOMBRE_PARTIDA_PRUEBA = "prueba";
-inline constexpr CharacterAppearance APARIENCIA_PRUEBA{0, 0, 0, 0, 0};
-
 inline const char* const MENSAJE_SIN_SONIDO = "Sin sonido: ";
 inline const char* const MENSAJE_SIN_MUSICA = "Sin musica: ";
 inline const std::chrono::milliseconds FUNDIDO_MUSICA(1000);
@@ -352,10 +347,11 @@ inline const int TAMANO_TILE = stardew::maps::TILE_SIZE;
 
 inline constexpr int TAMANO_FUENTE_TITULO = 36;
 inline const char* const TITULO_PAUSA = "Pausa";
-inline const std::vector<BotonPausa> BOTONES_PAUSA = {{OpcionPausa::Reanudar, "Reanudar", true},
-                                                      {OpcionPausa::Musica, "Apagar musica", true},
-                                                      {OpcionPausa::Invitar, "Invitar", true},
-                                                      {OpcionPausa::Salir, "Salir", true}};
+inline const std::vector<BotonPausa> BOTONES_PAUSA = {
+        {OpcionPausa::Reanudar, "Reanudar", true, true},
+        {OpcionPausa::Musica, "Apagar musica", true, false},
+        {OpcionPausa::Invitar, "Invitar", true, true},
+        {OpcionPausa::Salir, "Salir", true, true}};
 inline const char* const TEXTO_PRENDER_MUSICA = "Prender musica";
 inline constexpr int SEPARACION_BOTONES = 12;
 inline constexpr int SEPARACION_TITULO_PAUSA = 40;
