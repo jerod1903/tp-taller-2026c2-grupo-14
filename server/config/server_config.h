@@ -134,6 +134,9 @@ struct ServerConfig {
         // Sin nadie a la vista deambulan como los animales: cambian de dirección cada tanto
         float min_walk;  // segundos
         float max_walk;
+        // Al repoblar un nivel aparece un grupo de enemigos más cada levels_per_group niveles: con
+        // 3, uno en los niveles 1 a 3, dos en los 4 a 6, tres en los 7 a 9 y cuatro en el 10.
+        int levels_per_group;
         Skeleton skeleton;
         Vampire vampire;
         Orc orc;
@@ -165,6 +168,7 @@ struct ServerConfig {
         // Lo que paga Marnie por un animal que le vendés; no puede superar su price.
         int cow_buyback;
         int chicken_buyback;
+        int chest_price;  // lo que cobra Robin por un cofre
     };
 
     struct CropSpec {
@@ -244,7 +248,8 @@ struct ServerConfig {
     Crops crops;
     struct Cheats {
         int seeds;  // cuántas de cada tipo da "$seeds" sin cantidad
-        int gold;   // cuánto da "$gold" sin cantidad
+        int add_gold;   // cuánto da "$add_gold" sin cantidad
+        int lose_gold;  // cuánto quita "$lose_gold" sin cantidad
     } cheats;
     Market market;
     Mining mining;

@@ -1,6 +1,7 @@
 #include "server/game/characters/player.h"
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -35,7 +36,7 @@ int Player::get_gold() const { return gold; }
 
 int Player::get_energy() const { return energy; }
 
-void Player::add_gold(int amount) { gold += amount; }
+void Player::add_gold(int amount) { gold = std::max(0, gold + amount); }
 
 void Player::spend_energy(int amount) { energy = std::max(0, energy - amount); }
 
@@ -147,7 +148,9 @@ int Player::count(ItemType item) const { return inventory.count(item); }
 
 int Player::room_for(ItemType item) const { return inventory.room_for(item); }
 
-void Player::take(ItemType item, int quantity) { inventory.remove(item, quantity); }
+std::map<ItemQuality, int> Player::take(ItemType item, int quantity) {
+    return inventory.remove(item, quantity);
+}
 
 uint8_t Player::give_slot(uint8_t slot, Inventory& target) {
     return inventory.move_slot(slot, target);

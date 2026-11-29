@@ -3,14 +3,13 @@
 
 #include <map>
 
-#include "client/audio/musica.h"
 #include "client/audio/sonido.h"
 #include "common/game_dto.h"
 
 // TALLER_ASSETS_DIR: la carpeta Assets del repo o la instalada (ver CMakeLists.txt)
 inline const char* const CARPETA_ASSETS = TALLER_ASSETS_DIR "/";
 
-inline const char* const RUTA_FUENTE = TALLER_ASSETS_DIR "/Fonts/PixelifySans.ttf";
+inline const char* const RUTA_FUENTE = TALLER_ASSETS_DIR "/Fonts/m6x11plus.ttf";
 
 inline const char* const RUTA_GLOBO_ESCRIBIENDO = TALLER_ASSETS_DIR "/Misc/expression_chat.png";
 inline const char* const RUTA_ICONO_LECHE = TALLER_ASSETS_DIR "/Farm/Animals/milk.png";
@@ -110,10 +109,8 @@ inline const std::map<Sonido, const char*> RUTAS_SONIDOS = {
         {Sonido::Gallina, TALLER_ASSETS_DIR "/Sounds/Animals/hen_cluck_02.ogg"},
 };
 
-inline const std::map<Musica, const char*> RUTAS_MUSICAS = {
-        {Musica::GranjaYPueblo, TALLER_ASSETS_DIR "/Music/granja_pueblo.ogg"},
-        {Musica::Mercado, TALLER_ASSETS_DIR "/Music/mercado.ogg"},
-        {Musica::Caverna, TALLER_ASSETS_DIR "/Music/caverna.ogg"},
-};
+inline const char* const RUTA_MUSICA_GRANJA_PUEBLO = TALLER_ASSETS_DIR "/Music/granja_pueblo.ogg";
+inline const char* const RUTA_MUSICA_MERCADO = TALLER_ASSETS_DIR "/Music/mercado.ogg";
+inline const char* const RUTA_MUSICA_CAVERNA = TALLER_ASSETS_DIR "/Music/caverna.ogg";
 
 #endif

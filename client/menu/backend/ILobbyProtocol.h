@@ -14,8 +14,7 @@ public:
 };
 
 // Lo que el menu necesita del servidor, un metodo por mensaje del lobby.
-// Las pantallas solo conocen esta interfaz: hoy la implementa MockLobbyProtocol,
-// despues la implementara ClientProtocol sin que las pantallas cambien.
+// Las pantallas solo conocen esta interfaz; la implementa ClientProtocol.
 // Cualquier metodo puede tirar LobbyConnectionError.
 class ILobbyProtocol {
 public:

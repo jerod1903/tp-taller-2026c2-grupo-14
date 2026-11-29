@@ -14,6 +14,6 @@ struct HerramientaEnMano {
 };
 
 std::optional<HerramientaEnMano> herramienta_en_mano_de(ItemType item, Orientacion mirando,
-                                                        int ancho_icono);
+                                                        int ancho_icono, float escala = 1.0f);
 
 #endif

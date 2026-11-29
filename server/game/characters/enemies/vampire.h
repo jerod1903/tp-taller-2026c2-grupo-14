@@ -21,7 +21,6 @@ public:
     // Los vuelve pareja. Los dos tienen que ser del mismo nivel, que es dueño de los dos. Todo
     // vampiro tiene que estar emparejado antes del primer update().
     void pair_with(Vampire& other);
-    bool is_in_frenzy() const;
     // Avisos de su pareja: si murió, entra en frenesí (si está vivo); si revivió, se le pasa.
     void partner_died();
     void partner_revived();

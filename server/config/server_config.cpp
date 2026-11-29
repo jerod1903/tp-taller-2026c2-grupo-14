@@ -193,6 +193,7 @@ ServerConfig::Enemies read_enemies(const toml::table& root) {
             positive(required_float(enemies, "spawn_distance"), "spawn_distance"),
             positive(required_float(enemies, "min_walk"), "min_walk"),
             positive(required_float(enemies, "max_walk"), "max_walk"),
+            positive(enemies.requiredInt("levels_per_group"), "levels_per_group"),
             ServerConfig::Skeleton{
                     positive(skeleton.requiredInt("count"), "count"), read_fighter(skeleton),
                     positive(required_float(skeleton, "revive_seconds"), "revive_seconds"),
@@ -306,7 +307,8 @@ ServerConfig::Crops read_crops(const toml::table& root) {
 ServerConfig::Cheats read_cheats(const toml::table& root) {
     TomlTableReader cheats = section(root, "cheats");
     return ServerConfig::Cheats{positive(cheats.requiredInt("seeds"), "seeds"),
-                                positive(cheats.requiredInt("gold"), "gold")};
+                                positive(cheats.requiredInt("add_gold"), "add_gold"),
+                                positive(cheats.requiredInt("lose_gold"), "lose_gold")};
 }
 
 // Lo que paga un comerciante por algo no puede superar lo que lo cobra: si no, comprar y volver a
@@ -323,7 +325,8 @@ ServerConfig::Market read_market(const toml::table& root, const ServerConfig::An
     TomlTableReader market = section(root, "market");
     ServerConfig::Market read{positive(required_float(market, "reach"), "reach"),
                               positive(market.requiredInt("cow_buyback"), "cow_buyback"),
-                              positive(market.requiredInt("chicken_buyback"), "chicken_buyback")};
+                              positive(market.requiredInt("chicken_buyback"), "chicken_buyback"),
+                              positive(market.requiredInt("chest_price"), "chest_price")};
     check_buyback(animals.cow.price, read.cow_buyback, "cow_buyback");
     check_buyback(animals.chicken.price, read.chicken_buyback, "chicken_buyback");
     return read;

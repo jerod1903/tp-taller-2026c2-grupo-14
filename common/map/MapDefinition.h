@@ -1,8 +1,10 @@
 #pragma once
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace stardew::maps {
@@ -91,115 +93,59 @@ enum class TileType {
     Void,
 };
 
-inline std::optional<TileType> tileTypeFromString(std::string_view value) {
-    if (value == "grass")
-        return TileType::Grass;
-    if (value == "dirt")
-        return TileType::Dirt;
-    if (value == "tilled_soil")
-        return TileType::TilledSoil;
-    if (value == "water")
-        return TileType::Water;
-    if (value == "path")
-        return TileType::Path;
-    if (value == "stone")
-        return TileType::Stone;
-    if (value == "cave_floor")
-        return TileType::CaveFloor;
-    if (value == "cave_wall")
-        return TileType::CaveWall;
-    if (value == "wood_floor")
-        return TileType::WoodFloor;
-    if (value == "sand")
-        return TileType::Sand;
-    if (value == "sleepable")
-        return TileType::Sleepable;
-    if (value == "house_floor")
-        return TileType::HouseFloor;
-    if (value == "wall_top")
-        return TileType::WallTop;
-    if (value == "wall_upper")
-        return TileType::WallUpper;
-    if (value == "wall")
-        return TileType::Wall;
-    if (value == "wall_base")
-        return TileType::WallBase;
-    if (value == "wall_left")
-        return TileType::WallLeft;
-    if (value == "wall_right")
-        return TileType::WallRight;
-    if (value == "wall_bottom")
-        return TileType::WallBottom;
-    if (value == "wall_bottom_left")
-        return TileType::WallBottomLeft;
-    if (value == "wall_bottom_right")
-        return TileType::WallBottomRight;
-    if (value == "corridor_left")
-        return TileType::CorridorLeft;
-    if (value == "corridor_right")
-        return TileType::CorridorRight;
-    if (value == "wall_divider")
-        return TileType::WallDivider;
-    if (value == "void")
-        return TileType::Void;
+// Cada valor de un enum con su nombre en los .toml: las tablas de abajo, y lo que las recorre
+template <typename Enum, std::size_t N>
+std::optional<Enum> fromName(const std::pair<Enum, std::string_view> (&names)[N],
+                             std::string_view name) {
+    for (const auto& [value, valueName]: names) {
+        if (valueName == name) {
+            return value;
+        }
+    }
     return std::nullopt;
 }
 
-inline std::string_view toString(TileType type) {
-    switch (type) {
-        case TileType::Grass:
-            return "grass";
-        case TileType::Dirt:
-            return "dirt";
-        case TileType::TilledSoil:
-            return "tilled_soil";
-        case TileType::Water:
-            return "water";
-        case TileType::Path:
-            return "path";
-        case TileType::Stone:
-            return "stone";
-        case TileType::CaveFloor:
-            return "cave_floor";
-        case TileType::CaveWall:
-            return "cave_wall";
-        case TileType::WoodFloor:
-            return "wood_floor";
-        case TileType::Sand:
-            return "sand";
-        case TileType::Sleepable:
-            return "sleepable";
-        case TileType::HouseFloor:
-            return "house_floor";
-        case TileType::WallTop:
-            return "wall_top";
-        case TileType::WallUpper:
-            return "wall_upper";
-        case TileType::Wall:
-            return "wall";
-        case TileType::WallBase:
-            return "wall_base";
-        case TileType::WallLeft:
-            return "wall_left";
-        case TileType::WallRight:
-            return "wall_right";
-        case TileType::WallBottom:
-            return "wall_bottom";
-        case TileType::WallBottomLeft:
-            return "wall_bottom_left";
-        case TileType::WallBottomRight:
-            return "wall_bottom_right";
-        case TileType::CorridorLeft:
-            return "corridor_left";
-        case TileType::CorridorRight:
-            return "corridor_right";
-        case TileType::WallDivider:
-            return "wall_divider";
-        case TileType::Void:
-            return "void";
+template <typename Enum, std::size_t N>
+std::string_view nameOf(const std::pair<Enum, std::string_view> (&names)[N], Enum value) {
+    for (const auto& [candidate, name]: names) {
+        if (candidate == value) {
+            return name;
+        }
     }
-    return "unknown_tile";
+    return "unknown";
 }
+
+inline constexpr std::pair<TileType, std::string_view> TILE_NAMES[] = {
+        {TileType::Grass, "grass"},
+        {TileType::Dirt, "dirt"},
+        {TileType::TilledSoil, "tilled_soil"},
+        {TileType::Water, "water"},
+        {TileType::Path, "path"},
+        {TileType::Stone, "stone"},
+        {TileType::CaveFloor, "cave_floor"},
+        {TileType::CaveWall, "cave_wall"},
+        {TileType::WoodFloor, "wood_floor"},
+        {TileType::Sand, "sand"},
+        {TileType::Sleepable, "sleepable"},
+        {TileType::HouseFloor, "house_floor"},
+        {TileType::WallTop, "wall_top"},
+        {TileType::WallUpper, "wall_upper"},
+        {TileType::Wall, "wall"},
+        {TileType::WallBase, "wall_base"},
+        {TileType::WallLeft, "wall_left"},
+        {TileType::WallRight, "wall_right"},
+        {TileType::WallBottom, "wall_bottom"},
+        {TileType::WallBottomLeft, "wall_bottom_left"},
+        {TileType::WallBottomRight, "wall_bottom_right"},
+        {TileType::CorridorLeft, "corridor_left"},
+        {TileType::CorridorRight, "corridor_right"},
+        {TileType::WallDivider, "wall_divider"},
+        {TileType::Void, "void"}};
+
+inline std::optional<TileType> tileTypeFromString(std::string_view value) {
+    return fromName(TILE_NAMES, value);
+}
+inline std::string_view toString(TileType type) { return nameOf(TILE_NAMES, type); }
 
 // Agua, paredes de cueva, piedra y las paredes de los interiores no se pueden pisar. Lo usan el
 // servidor y el validador.
@@ -227,295 +173,76 @@ inline bool isWalkableTerrain(TileType type) {
     }
 }
 
-inline std::vector<TileType> allTileTypes() {
-    return {
-            TileType::Grass,        TileType::Dirt,           TileType::TilledSoil,
-            TileType::Water,        TileType::Path,           TileType::Stone,
-            TileType::CaveFloor,    TileType::CaveWall,       TileType::WoodFloor,
-            TileType::Sand,         TileType::Sleepable,      TileType::HouseFloor,
-            TileType::WallTop,      TileType::WallUpper,      TileType::Wall,
-            TileType::WallBase,     TileType::WallLeft,       TileType::WallRight,
-            TileType::WallBottom,   TileType::WallBottomLeft, TileType::WallBottomRight,
-            TileType::CorridorLeft, TileType::CorridorRight,  TileType::WallDivider,
-            TileType::Void,
-    };
-}
+inline constexpr std::pair<AreaType, std::string_view> AREA_NAMES[] = {
+        {AreaType::Farm, "farm"},
+        {AreaType::Village, "village"},
+        {AreaType::DungeonLevel, "dungeon_level"},
+        {AreaType::CabinArea, "cabin_area"},
+        {AreaType::MarketArea, "market_area"},
+        {AreaType::CommunityCenterArea, "community_center_area"}};
 
 inline std::optional<AreaType> areaTypeFromString(std::string_view value) {
-    if (value == "farm")
-        return AreaType::Farm;
-    if (value == "village")
-        return AreaType::Village;
-    if (value == "dungeon_level")
-        return AreaType::DungeonLevel;
-    if (value == "cabin_area")
-        return AreaType::CabinArea;
-    if (value == "market_area")
-        return AreaType::MarketArea;
-    if (value == "community_center_area")
-        return AreaType::CommunityCenterArea;
-    return std::nullopt;
+    return fromName(AREA_NAMES, value);
 }
+inline std::string_view toString(AreaType type) { return nameOf(AREA_NAMES, type); }
 
-inline std::string_view toString(AreaType type) {
-    switch (type) {
-        case AreaType::Farm:
-            return "farm";
-        case AreaType::Village:
-            return "village";
-        case AreaType::DungeonLevel:
-            return "dungeon_level";
-        case AreaType::CabinArea:
-            return "cabin_area";
-        case AreaType::MarketArea:
-            return "market_area";
-        case AreaType::CommunityCenterArea:
-            return "community_center_area";
-    }
-    return "unknown_area";
-}
+inline constexpr std::pair<ElementType, std::string_view> ELEMENT_NAMES[] = {
+        {ElementType::Cabin, "cabin"},
+        {ElementType::Bed, "bed"},
+        {ElementType::BedBlanket, "bed_blanket"},
+        {ElementType::Market, "market"},
+        {ElementType::CommunityCenter, "community_center"},
+        {ElementType::DungeonEntrance, "dungeon_entrance"},
+        {ElementType::MerchantMarnie, "merchant_marnie"},
+        {ElementType::MerchantClint, "merchant_clint"},
+        {ElementType::MerchantPierre, "merchant_pierre"},
+        {ElementType::MerchantRobin, "merchant_robin"},
+        {ElementType::Rock, "rock"},
+        {ElementType::Door, "door"},
+        {ElementType::Exit, "exit"},
+        {ElementType::Stairs, "stairs"},
+        {ElementType::AnimalSpawn, "animal_spawn"},
+        {ElementType::Tree, "tree"},
+        {ElementType::Bush, "bush"},
+        {ElementType::Fence, "fence"},
+        {ElementType::Well, "well"},
+        {ElementType::Statue, "statue"},
+        {ElementType::Barrel, "barrel"},
+        {ElementType::Crate, "crate"},
+        {ElementType::Flowers, "flowers"},
+        {ElementType::Lamp, "lamp"},
+        {ElementType::Torch, "torch"},
+        {ElementType::Fireplace, "fireplace"},
+        {ElementType::Chest, "chest"},
+        {ElementType::Window, "window"},
+        {ElementType::Shelf, "shelf"},
+        {ElementType::Tv, "tv"},
+        {ElementType::Kitchen, "kitchen"},
+        {ElementType::Rug, "rug"},
+        {ElementType::RugLeft, "rug_left"},
+        {ElementType::Plant, "plant"},
+        {ElementType::HouseDoor, "house_door"},
+        {ElementType::MarketCounter, "market_counter"},
+        {ElementType::MarketShelf, "market_shelf"},
+        {ElementType::CropsBundle, "crops_bundle"},
+        {ElementType::MetalsBundle, "metals_bundle"},
+        {ElementType::AnimalBundle, "animal_bundle"},
+        {ElementType::MoneyBundle, "money_bundle"}};
 
 inline std::optional<ElementType> elementTypeFromString(std::string_view value) {
-    if (value == "cabin")
-        return ElementType::Cabin;
-    if (value == "bed")
-        return ElementType::Bed;
-    if (value == "bed_blanket")
-        return ElementType::BedBlanket;
-    if (value == "market")
-        return ElementType::Market;
-    if (value == "community_center")
-        return ElementType::CommunityCenter;
-    if (value == "dungeon_entrance")
-        return ElementType::DungeonEntrance;
-    if (value == "merchant_marnie")
-        return ElementType::MerchantMarnie;
-    if (value == "merchant_clint")
-        return ElementType::MerchantClint;
-    if (value == "merchant_pierre")
-        return ElementType::MerchantPierre;
-    if (value == "merchant_robin")
-        return ElementType::MerchantRobin;
-    if (value == "rock")
-        return ElementType::Rock;
-    if (value == "door")
-        return ElementType::Door;
-    if (value == "exit")
-        return ElementType::Exit;
-    if (value == "stairs")
-        return ElementType::Stairs;
-    if (value == "animal_spawn")
-        return ElementType::AnimalSpawn;
-    if (value == "tree")
-        return ElementType::Tree;
-    if (value == "bush")
-        return ElementType::Bush;
-    if (value == "fence")
-        return ElementType::Fence;
-    if (value == "well")
-        return ElementType::Well;
-    if (value == "statue")
-        return ElementType::Statue;
-    if (value == "barrel")
-        return ElementType::Barrel;
-    if (value == "crate")
-        return ElementType::Crate;
-    if (value == "flowers")
-        return ElementType::Flowers;
-    if (value == "lamp")
-        return ElementType::Lamp;
-    if (value == "torch")
-        return ElementType::Torch;
-    if (value == "fireplace")
-        return ElementType::Fireplace;
-    if (value == "chest")
-        return ElementType::Chest;
-    if (value == "window")
-        return ElementType::Window;
-    if (value == "shelf")
-        return ElementType::Shelf;
-    if (value == "tv")
-        return ElementType::Tv;
-    if (value == "kitchen")
-        return ElementType::Kitchen;
-    if (value == "rug")
-        return ElementType::Rug;
-    if (value == "rug_left")
-        return ElementType::RugLeft;
-    if (value == "plant")
-        return ElementType::Plant;
-    if (value == "house_door")
-        return ElementType::HouseDoor;
-    if (value == "market_counter")
-        return ElementType::MarketCounter;
-    if (value == "market_shelf")
-        return ElementType::MarketShelf;
-    if (value == "crops_bundle")
-        return ElementType::CropsBundle;
-    if (value == "metals_bundle")
-        return ElementType::MetalsBundle;
-    if (value == "animal_bundle")
-        return ElementType::AnimalBundle;
-    if (value == "money_bundle")
-        return ElementType::MoneyBundle;
-    return std::nullopt;
+    return fromName(ELEMENT_NAMES, value);
 }
+inline std::string_view toString(ElementType type) { return nameOf(ELEMENT_NAMES, type); }
 
-inline std::string_view toString(ElementType type) {
-    switch (type) {
-        case ElementType::Cabin:
-            return "cabin";
-        case ElementType::Bed:
-            return "bed";
-        case ElementType::BedBlanket:
-            return "bed_blanket";
-        case ElementType::Market:
-            return "market";
-        case ElementType::CommunityCenter:
-            return "community_center";
-        case ElementType::DungeonEntrance:
-            return "dungeon_entrance";
-        case ElementType::MerchantMarnie:
-            return "merchant_marnie";
-        case ElementType::MerchantClint:
-            return "merchant_clint";
-        case ElementType::MerchantPierre:
-            return "merchant_pierre";
-        case ElementType::MerchantRobin:
-            return "merchant_robin";
-        case ElementType::Rock:
-            return "rock";
-        case ElementType::Door:
-            return "door";
-        case ElementType::Exit:
-            return "exit";
-        case ElementType::Stairs:
-            return "stairs";
-        case ElementType::AnimalSpawn:
-            return "animal_spawn";
-        case ElementType::Tree:
-            return "tree";
-        case ElementType::Bush:
-            return "bush";
-        case ElementType::Fence:
-            return "fence";
-        case ElementType::Well:
-            return "well";
-        case ElementType::Statue:
-            return "statue";
-        case ElementType::Barrel:
-            return "barrel";
-        case ElementType::Crate:
-            return "crate";
-        case ElementType::Flowers:
-            return "flowers";
-        case ElementType::Lamp:
-            return "lamp";
-        case ElementType::Torch:
-            return "torch";
-        case ElementType::Fireplace:
-            return "fireplace";
-        case ElementType::Chest:
-            return "chest";
-        case ElementType::Window:
-            return "window";
-        case ElementType::Shelf:
-            return "shelf";
-        case ElementType::Tv:
-            return "tv";
-        case ElementType::Kitchen:
-            return "kitchen";
-        case ElementType::Rug:
-            return "rug";
-        case ElementType::RugLeft:
-            return "rug_left";
-        case ElementType::Plant:
-            return "plant";
-        case ElementType::HouseDoor:
-            return "house_door";
-        case ElementType::MarketCounter:
-            return "market_counter";
-        case ElementType::MarketShelf:
-            return "market_shelf";
-        case ElementType::CropsBundle:
-            return "crops_bundle";
-        case ElementType::MetalsBundle:
-            return "metals_bundle";
-        case ElementType::AnimalBundle:
-            return "animal_bundle";
-        case ElementType::MoneyBundle:
-            return "money_bundle";
-    }
-    return "unknown_element";
-}
-
-inline std::vector<ElementType> allElementTypes() {
-    return {
-            ElementType::Cabin,
-            ElementType::Bed,
-            ElementType::BedBlanket,
-            ElementType::Market,
-            ElementType::CommunityCenter,
-            ElementType::DungeonEntrance,
-            ElementType::MerchantMarnie,
-            ElementType::MerchantClint,
-            ElementType::MerchantPierre,
-            ElementType::MerchantRobin,
-            ElementType::Rock,
-            ElementType::Door,
-            ElementType::Exit,
-            ElementType::Stairs,
-            ElementType::AnimalSpawn,
-            ElementType::Tree,
-            ElementType::Bush,
-            ElementType::Fence,
-            ElementType::Well,
-            ElementType::Statue,
-            ElementType::Barrel,
-            ElementType::Crate,
-            ElementType::Flowers,
-            ElementType::Lamp,
-            ElementType::Torch,
-            ElementType::Fireplace,
-            ElementType::Chest,
-            ElementType::Window,
-            ElementType::Shelf,
-            ElementType::Tv,
-            ElementType::Kitchen,
-            ElementType::Rug,
-            ElementType::RugLeft,
-            ElementType::Plant,
-            ElementType::HouseDoor,
-            ElementType::MarketCounter,
-            ElementType::MarketShelf,
-            ElementType::CropsBundle,
-            ElementType::MetalsBundle,
-            ElementType::AnimalBundle,
-            ElementType::MoneyBundle,
-    };
-}
+inline constexpr std::pair<ElementLayer, std::string_view> LAYER_NAMES[] = {
+        {ElementLayer::Structure, "structure"},
+        {ElementLayer::Object, "object"},
+        {ElementLayer::Npc, "npc"}};
 
 inline std::optional<ElementLayer> elementLayerFromString(std::string_view value) {
-    if (value == "structure")
-        return ElementLayer::Structure;
-    if (value == "object")
-        return ElementLayer::Object;
-    if (value == "npc")
-        return ElementLayer::Npc;
-    return std::nullopt;
+    return fromName(LAYER_NAMES, value);
 }
-
-inline std::string_view toString(ElementLayer layer) {
-    switch (layer) {
-        case ElementLayer::Structure:
-            return "structure";
-        case ElementLayer::Object:
-            return "object";
-        case ElementLayer::Npc:
-            return "npc";
-    }
-    return "unknown_layer";
-}
+inline std::string_view toString(ElementLayer layer) { return nameOf(LAYER_NAMES, layer); }
 
 // Lo que el juego sabe de cada tipo de elemento, mas alla de las reglas del mapa
 struct ElementTraits {

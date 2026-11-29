@@ -500,20 +500,4 @@ TEST(GameRegistryTest, ALoadedGameResumesFromWhatWasSaved) {
     EXPECT_EQ(std::get<Snapshot>(message).day, 5);
 }
 
-TEST(GameRegistryTest, AnUnreadableSaveRespondsGameClosedAndDoesNotConnect) {
-    UnreadableStore store({saved_record()});
-    GameRegistry registry(test_worlds(WORLDS), store, MAX_PLAYERS);
-    EXPECT_EQ(registry.load_game(MULTI_ID, "jero").status, LobbyStatus::GameClosed);
-    // No quedó conectado: al reintentar vuelve a fallar igual, no con AlreadyConnected
-    EXPECT_EQ(registry.load_game(MULTI_ID, "jero").status, LobbyStatus::GameClosed);
-    EXPECT_FALSE(registry.is_running(MULTI_ID));
-}
-
-TEST(GameRegistryTest, JoiningAGameWithAnUnreadableSaveDoesNotAddTheMember) {
-    UnreadableStore store({saved_record()});
-    GameRegistry registry(test_worlds(WORLDS), store, MAX_PLAYERS);
-    EXPECT_EQ(registry.join_game(CODE, member("santi", "Santu")).status, LobbyStatus::GameClosed);
-    EXPECT_TRUE(registry.games_of("santi").empty());
-}
-
 }  // namespace

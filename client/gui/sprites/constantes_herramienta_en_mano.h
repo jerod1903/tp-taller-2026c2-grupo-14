@@ -16,9 +16,11 @@ inline const std::map<ItemType, std::pair<int, int>> EMPUNADURAS = {
 };
 inline const std::map<Orientacion, std::tuple<int, int, bool, bool>> POSICIONES_EN_MANO = {
         {Orientacion::Abajo, {5, -11, false, false}},
-        {Orientacion::Derecha, {2, -11, false, false}},
-        {Orientacion::Izquierda, {-2, -11, true, false}},
+        {Orientacion::Derecha, {5, -8, false, false}},
+        {Orientacion::Izquierda, {-5, -8, true, false}},
         {Orientacion::Arriba, {-5, -11, true, true}},
 };
+
+inline constexpr float ESCALA_HERRAMIENTA = 0.75f;
 
 #endif

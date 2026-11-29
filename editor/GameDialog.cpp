@@ -20,23 +20,11 @@ constexpr int MIN_WIDTH = 600;
 // tapa el centro claro del marco. Los textos toman el color claro de la hoja global y los campos
 // el estilo de sus inputs, un poco mas bajos.
 const char* const DIALOG_STYLE = R"(
-    #gameDialog {
-        border-image: url(:/menu/botones/marco_lista.png) 14 stretch;
-        border-width: 14px;
-    }
-    #dialogPanel {
-        background-color: #2D1B10;
-    }
-    #dialogTitle {
-        color: #FFEBAD;
-        font-size: 20px;
-        font-weight: bold;
-    }
-    #gameDialog QLineEdit {
-        border-width: 10px 12px;
-        min-height: 44px;
-        max-height: 44px;
-    }
+    #gameDialog { border-image: url(:/menu/botones/marco_lista.png) 14 stretch;
+        border-width: 14px; }
+    #dialogPanel { background-color: #2D1B10; }
+    #dialogTitle { color: #FFEBAD; font-size: 20px; font-weight: bold; }
+    #gameDialog QLineEdit { border-width: 10px 12px; min-height: 44px; max-height: 44px; }
 )";
 }  // namespace
 

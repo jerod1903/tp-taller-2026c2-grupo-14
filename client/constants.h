@@ -24,11 +24,6 @@
 #include "common/lobby_dto.h"
 #include "common/map/MapSprites.h"
 
-inline constexpr int CANTIDAD_ARGUMENTOS = 4;
-inline const char* const MUNDO_PRUEBA = "valle";
-inline const char* const NOMBRE_PARTIDA_PRUEBA = "prueba";
-inline constexpr CharacterAppearance APARIENCIA_PRUEBA{0, 0, 0, 0, 0};
-
 inline const char* const MENSAJE_SIN_SONIDO = "Sin sonido: ";
 inline const char* const MENSAJE_SIN_MUSICA = "Sin musica: ";
 inline const std::chrono::milliseconds FUNDIDO_MUSICA(1000);
@@ -192,10 +187,11 @@ inline const std::map<EntityType, SDL_Color> TINTES = {
         {EntityType::GreenSkull, {110, 255, 140, 255}},
         {EntityType::GreenFlame, {110, 255, 140, 255}},
 };
+inline constexpr SDL_Color TINTE_HERIDO = {255, 90, 90, 255};
 
 inline constexpr std::size_t MAX_MENSAJES_GUARDADOS = 50;
 
-inline constexpr int TAMANO_FUENTE_CHAT = 16;
+inline constexpr int TAMANO_FUENTE_CHAT = 18;
 inline constexpr std::size_t MAX_LINEAS_CHAT = 6;
 inline const std::chrono::seconds DURACION_MENSAJE_CHAT(10);
 inline constexpr int PORCENTAJE_ANCHO_CHAT = 45;
@@ -301,7 +297,7 @@ inline constexpr SDL_Color COLOR_BARRA_BAJA = {200, 60, 50, 255};
 
 // globo.cpp: el globito con el emote arriba de un personaje
 inline constexpr int SEPARACION_GLOBO = 1;
-inline constexpr int TAMANO_FUENTE_NOMBRE = 14;
+inline constexpr int TAMANO_FUENTE_NOMBRE = 18;
 inline constexpr int SEPARACION_NOMBRE = 1;
 inline constexpr SDL_Color COLOR_NOMBRE = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_SOMBRA_NOMBRE = {0, 0, 0, 255};
@@ -350,12 +346,13 @@ inline constexpr uint32_t MASCARA_COLOR = 0x00FFFFFF;
 
 inline const int TAMANO_TILE = stardew::maps::TILE_SIZE;
 
-inline constexpr int TAMANO_FUENTE_TITULO = 32;
+inline constexpr int TAMANO_FUENTE_TITULO = 36;
 inline const char* const TITULO_PAUSA = "Pausa";
-inline const std::vector<BotonPausa> BOTONES_PAUSA = {{OpcionPausa::Reanudar, "Reanudar", true},
-                                                      {OpcionPausa::Musica, "Apagar musica", true},
-                                                      {OpcionPausa::Invitar, "Invitar", true},
-                                                      {OpcionPausa::Salir, "Salir", true}};
+inline const std::vector<BotonPausa> BOTONES_PAUSA = {
+        {OpcionPausa::Reanudar, "Reanudar", true, true},
+        {OpcionPausa::Musica, "Apagar musica", true, false},
+        {OpcionPausa::Invitar, "Invitar", true, true},
+        {OpcionPausa::Salir, "Salir", true, true}};
 inline const char* const TEXTO_PRENDER_MUSICA = "Prender musica";
 inline constexpr int SEPARACION_BOTONES = 12;
 inline constexpr int SEPARACION_TITULO_PAUSA = 40;
@@ -376,25 +373,34 @@ inline const char* const TEXTO_ESPERANDO = "Esperando a los demás";
 // Entre el título, el texto y el botón
 inline constexpr int SEPARACION_TEXTOS_FIN_DEL_DIA = 40;
 
+// La pantalla de juego completado: como la de fin de día, con los mismos fondo, botón y separación
+inline const char* const TITULO_JUEGO_COMPLETADO = "¡Felicitaciones, completaste el juego!";
+inline const char* const TEXTO_COMPLETADO_EN = "Completaron el centro comunitario en ";
+inline const char* const TEXTO_DIA = " día";
+inline const char* const TEXTO_DIAS = " días";
+inline const char* const TEXTO_JUGARON = "Jugadores: ";
+inline const char* const TEXTO_SEGUIR_JUGANDO = "Seguir jugando";
+
 // El mapa general (M): al abrirlo entra entero en la ventana, dejando este margen a cada lado.
 // La rueda acerca o aleja de a ZOOM_PASO, entre el mapa entero y ZOOM_MAXIMO veces eso.
 inline constexpr float MARGEN_MAPA_GENERAL = 0.05f;
 inline constexpr float ZOOM_PASO = 1.25f;
 inline constexpr float ZOOM_MAXIMO = 8.0f;
-// Cada jugador es un punto blanco con borde negro; el propio, más grande. El radio va en casillas
-// del mapa, con un mínimo en píxeles para que se vea con el mapa entero.
+// Cada jugador es su cara, con su nombre abajo; la propia, más grande. El lado va en casillas del
+// mapa, con un mínimo en píxeles para que se vea con el mapa entero. Mientras no llega su
+// apariencia, un punto blanco con borde negro.
 inline constexpr SDL_Color COLOR_PUNTO_JUGADOR = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_BORDE_PUNTO = {0, 0, 0, 255};
-inline constexpr float RADIO_PUNTO = 0.5f;
-inline constexpr float RADIO_PUNTO_PROPIO = 0.9f;
-inline constexpr int RADIO_MINIMO_PUNTO = 3;
-inline constexpr int RADIO_MINIMO_PUNTO_PROPIO = 5;
+inline constexpr float LADO_CARA = 2.0f;
+inline constexpr float LADO_CARA_PROPIA = 2.8f;
+inline constexpr int LADO_MINIMO_CARA = 24;
+inline constexpr int LADO_MINIMO_CARA_PROPIA = 32;
 // El minimapa del HUD, arriba a la izquierda: el área donde está el jugador, en el marco de madera
-// del HUD. El área se agranda hasta este tamaño sin deformarse; los tamaños y los radios van en
-// píxeles del HUD (se multiplican por su escala).
+// del HUD. El área se agranda hasta este tamaño sin deformarse; los tamaños y los lados de las
+// caras van en píxeles del HUD (se multiplican por su escala).
 inline constexpr int ANCHO_MAXIMO_MINIMAPA = 110;
 inline constexpr int ALTO_MAXIMO_MINIMAPA = 75;
-inline constexpr int RADIO_PUNTO_MINIMAPA = 1;
-inline constexpr int RADIO_PUNTO_PROPIO_MINIMAPA = 2;
+inline constexpr int LADO_CARA_MINIMAPA = 10;
+inline constexpr int LADO_CARA_PROPIA_MINIMAPA = 14;
 
 #endif

@@ -1,11 +1,11 @@
 #ifndef MUSICA_H
 #define MUSICA_H
 
-#include <cstdint>
+#include <optional>
 #include <string>
 
-enum class Musica : uint8_t { GranjaYPueblo, Mercado, Caverna };
+#include "common/map/MapDefinition.h"
 
-Musica musica_de(const std::string& area, bool es_mina);
+std::string musica_de(std::optional<stardew::maps::AreaType> tipo);
 
 #endif

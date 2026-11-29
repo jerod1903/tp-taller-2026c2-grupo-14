@@ -25,12 +25,24 @@ Cada target se puede activar o desactivar con las opciones de CMake `TALLER_CLIE
 
 ## Instalación
 
-En Ubuntu 24.04, desde la raíz del repo:
+En Ubuntu 24.04 alcanza con el archivo `installer.sh`, sin el resto del código: se le hace doble click (la primera vez, click derecho y "Permitir ejecutar") y se abre en una terminal. Baja el juego de la rama `develop` a una carpeta temporal, instala las dependencias (pide la contraseña de sudo), compila, corre los tests, instala, deja los accesos en el Escritorio y borra la carpeta.
+
+También se puede correr desde una terminal, bajado o directo de GitHub:
 
 ```bash
-./install.sh             # instala dependencias (pide sudo), compila, corre los tests e instala
-./install.sh --skip-deps # lo mismo, sin instalar dependencias ni usar sudo
-./uninstall.sh           # borra lo instalado, salvo las partidas guardadas
+bash installer.sh
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/installer.sh | bash
+```
+
+Con `--skip-deps` hace lo mismo sin instalar dependencias ni usar sudo (para cuando ya están): `bash installer.sh --skip-deps`, o `| bash -s -- --skip-deps` con curl.
+
+Para desinstalar (borra lo instalado y los accesos del Escritorio, salvo las partidas guardadas):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/uninstall.sh | bash
 ```
 
 Queda instalado:
@@ -38,8 +50,9 @@ Queda instalado:
 - `~/.local/bin/`: `stardew-valley-g14-server`, `stardew-valley-g14-client` y `stardew-valley-g14-editor`.
 - `~/.local/share/stardew-valley-g14/`: `Assets/` y `maps/` (donde el editor guarda los mapas nuevos).
 - `~/.config/stardew-valley-g14/`: `server_config.toml` y `client_config.toml`. Si ya existen, reinstalar no los pisa.
+- En el Escritorio: `server.sh`, `client.sh` y `editor.sh`.
 
-Para jugar:
+Para jugar, doble click en `server.sh` (se abre en una terminal y se cierra con q + Enter) y después en `client.sh`, uno por jugador; `editor.sh` abre el editor de mapas. Van en el puerto 8080, con el cliente conectado a `localhost`. Desde una terminal:
 
 ```bash
 stardew-valley-g14-server 8080              # en una terminal; se cierra con q + Enter
@@ -56,6 +69,7 @@ Se escriben en el chat de la partida (Enter para abrirlo). Le llegan solo al que
 | `$gold [cantidad]` | Suma esa cantidad de oro. Sin cantidad, la de `gold` en `[cheats]` de `server_config.toml`. |
 | `$seeds [cantidad]` | Da esa cantidad de semillas de cada cultivo, las que entren en el inventario. Sin cantidad, la de `seeds` en `[cheats]`. |
 | `$sleep` | Termina el día en el acto, como si fueran las 2:00: aparece la votación para pasar al día siguiente. |
+| `$finish` | Provisorio: completa el juego como si se terminara el centro comunitario. Todos los conectados ven la pantalla de felicitación; la partida sigue. |
 
 ## Compilación y ejecución
 

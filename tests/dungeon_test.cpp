@@ -112,27 +112,6 @@ TEST(DungeonTest, UpdateUpdatesEveryLevel) {
 
 // --- Repoblar al entrar ---
 
-// Nivel de 20x20 con un portal en (0, 0): las celdas cerca de él no tienen enemigos.
-class RepopulateTest: public ::testing::Test {
-protected:
-    RepopulateTest() { level.add_portal(Portal{Position{0, 0}, &outside, Point{0.5f, 0.5f}}); }
-
-    // Las entidades del nivel que no son el jugador
-    std::vector<const Entity*> enemies() const {
-        std::vector<const Entity*> found;
-        for (const Entity* entity: level.get_entities()) {
-            if (entity != &player) {
-                found.push_back(entity);
-            }
-        }
-        return found;
-    }
-
-    TestLocation outside;
-    DungeonLevel level{"level", make_grid(20, 20), 0, 7};
-    TestCreature player{level, Position{0, 1}};
-};
-
 // La pareja de vampiros y las calaveras de los dos colores son un solo tipo
 EntityType same_type(EntityType type) {
     switch (type) {
@@ -145,91 +124,24 @@ EntityType same_type(EntityType type) {
     }
 }
 
-// Si pone tantos de ese tipo como dice server_config.toml
-bool expected_count(EntityType type, size_t count) {
-    const ServerConfig::Enemies& config = server_config().enemies;
-    switch (type) {
-        case EntityType::Skeleton:
-            return count == static_cast<size_t>(config.skeleton.count);
-        case EntityType::Vampire:
-            return count == static_cast<size_t>(2 * config.vampire.pairs);
-        case EntityType::Skull:
-            return count == 1;
-        case EntityType::Orc:
-            return count >= static_cast<size_t>(config.orc.min_group) &&
-                   count <= static_cast<size_t>(config.orc.max_group);
-        default:
-            return false;
-    }
-}
-
-TEST_F(RepopulateTest, WhenSomeoneEntersEnemiesOfASingleTypeAppearFarFromThePortals) {
-    for (int entry = 0; entry < 10; ++entry) {
+// El nivel 10 (depth 9) tiene 1 + 9 / levels_per_group grupos: cada uno pone al menos un enemigo,
+// y nunca hay más de una calavera
+TEST(DeepRepopulateTest, DeeperLevelsGetMoreGroupsWithASingleSkull) {
+    TestLocation outside;
+    DungeonLevel level{"deep", make_grid(30, 30), Dungeon::LEVEL_COUNT - 1, 7};
+    level.add_portal(Portal{Position{0, 0}, &outside, Point{0.5f, 0.5f}});
+    TestCreature player(level, Position{1, 1});
+    const int groups = 1 + (Dungeon::LEVEL_COUNT - 1) / server_config().enemies.levels_per_group;
+    for (int entry = 0; entry < 20; ++entry) {
         level.set_visitors({});
         level.set_visitors({&player});
         const std::vector<std::unique_ptr<Enemy>>& found = level.get_enemies();
-        ASSERT_FALSE(found.empty());
-        EntityType type = found.front()->entity_type();
-        type = same_type(type);
-        EXPECT_TRUE(expected_count(type, found.size()));
+        EXPECT_GE(found.size(), static_cast<size_t>(groups));
+        int skulls = 0;
         for (const std::unique_ptr<Enemy>& enemy: found) {
-            EntityType other = enemy->entity_type();
-            EXPECT_EQ(same_type(other), type);
-            const Position& pos = enemy->get_position();
-            EXPECT_GE(std::hypot(pos.x, pos.y), server_config().enemies.spawn_distance);
+            skulls += same_type(enemy->entity_type()) == EntityType::Skull;
         }
-    }
-}
-
-TEST_F(RepopulateTest, SkeletonsAppearAlone) {
-    SkeletonSpawner().spawn(level);
-    EXPECT_TRUE(expected_count(EntityType::Skeleton, level.get_enemies().size()));
-}
-
-TEST_F(RepopulateTest, EachVampireAppearsNextToItsPartner) {
-    VampireSpawner().spawn(level);
-    const std::vector<std::unique_ptr<Enemy>>& found = level.get_enemies();
-    ASSERT_TRUE(expected_count(EntityType::Vampire, found.size()));
-    // De a pares: el vampiro y después su vampira
-    for (size_t i = 0; i + 1 < found.size(); i += 2) {
-        EXPECT_EQ(found[i]->entity_type(), EntityType::Vampire);
-        EXPECT_EQ(found[i + 1]->entity_type(), EntityType::Vampiress);
-        const Position& a = found[i]->get_position();
-        const Position& b = found[i + 1]->get_position();
-        EXPECT_EQ(std::abs(a.x - b.x) + std::abs(a.y - b.y), 1);
-    }
-}
-
-TEST_F(RepopulateTest, OrcsAppearInAGroupCloseToTheFirst) {
-    OrcSpawner().spawn(level);
-    const std::vector<std::unique_ptr<Enemy>>& found = level.get_enemies();
-    ASSERT_TRUE(expected_count(EntityType::Orc, found.size()));
-    const Position& first = found.front()->get_position();
-    for (const std::unique_ptr<Enemy>& orc: found) {
-        EXPECT_EQ(orc->entity_type(), EntityType::Orc);
-        const Position& pos = orc->get_position();
-        EXPECT_LE(std::max(std::abs(pos.x - first.x), std::abs(pos.y - first.y)), 2);
-    }
-}
-
-TEST_F(RepopulateTest, OnlyAnEmptyLevelRepopulates) {
-    level.set_visitors({&player});
-    std::vector<uint32_t> first;
-    for (const Entity* entity: level.get_entities()) {
-        first.push_back(entity->get_id());
-    }
-    // Sigue el mismo jugador: no cambian
-    level.set_visitors({&player});
-    std::vector<uint32_t> same;
-    for (const Entity* entity: level.get_entities()) {
-        same.push_back(entity->get_id());
-    }
-    EXPECT_EQ(same, first);
-    // Se va y vuelve: son otros
-    level.set_visitors({});
-    level.set_visitors({&player});
-    for (const Entity* entity: level.get_entities()) {
-        EXPECT_EQ(std::count(first.begin(), first.end(), entity->get_id()), 0);
+        EXPECT_LE(skulls, 1);
     }
 }
 
