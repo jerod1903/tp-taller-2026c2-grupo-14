@@ -198,8 +198,7 @@ TEST_F(ServerProtocolTest, RecvChatClosedWithoutDataIsNullopt) {
 }
 
 TEST_F(ServerProtocolTest, ChatMessageGoesWithItsTagKindAuthorTextAndRecipient) {
-    ASSERT_TRUE(
-            server->send_chat_message(ChatMessage{ChatKind::Private, "Ana", "vamos?", "dipa"}));
+    ASSERT_TRUE(server->send_chat_message(ChatMessage{ChatKind::Private, "Ana", "vamos?", "dipa"}));
     EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(GameMsg::ChatMessage));
     EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(ChatKind::Private));
     EXPECT_EQ(client->recv_string(), std::optional<std::string>("Ana"));

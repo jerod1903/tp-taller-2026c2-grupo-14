@@ -22,8 +22,7 @@ TEST(HerramientaEnManoTest, LaEmpunaduraQuedaEnLaMano) {
 }
 
 TEST(HerramientaEnManoTest, EspejadaLaEmpunaduraTambienSeEspeja) {
-    const auto& [mano_x, mano_y, espejada, detras] =
-            POSICIONES_EN_MANO.at(Orientacion::Izquierda);
+    const auto& [mano_x, mano_y, espejada, detras] = POSICIONES_EN_MANO.at(Orientacion::Izquierda);
     auto [agarre_x, agarre_y] = EMPUNADURAS.at(ItemType::Shovel);
     HerramientaEnMano pala = *herramienta_en_mano_de(ItemType::Shovel, Orientacion::Izquierda, 14);
     EXPECT_TRUE(pala.espejada);
