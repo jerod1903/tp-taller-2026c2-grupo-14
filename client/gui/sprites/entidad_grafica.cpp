@@ -11,6 +11,11 @@
 namespace {
 // Acostada: la cabeza queda a la derecha de los pies
 constexpr double ANGULO_TIRADA = 90.0;
+
+SDL_Color mezclar(SDL_Color a, SDL_Color b) {
+    return SDL_Color{static_cast<Uint8>(a.r * b.r / 255), static_cast<Uint8>(a.g * b.g / 255),
+                     static_cast<Uint8>(a.b * b.b / 255), a.a};
+}
 }  // namespace
 
 EntidadGrafica::EntidadGrafica(const FormatoAnimacion& formato, std::vector<Capa> capas):
@@ -63,7 +68,11 @@ std::vector<Sprite> EntidadGrafica::sprites() const {
                                   capa.desplazamiento.x;
         SDL2pp::Rect destino(esquina.x + x, esquina.y + capa.desplazamiento.y + bajada,
                              capa.tamano.x, capa.tamano.y);
-        Sprite sprite{capa.hoja, origen, destino, espejado, capa.tinte, pies.y};
+        SDL_Color tinte = capa.tinte;
+        if (accion == EntityAction::Hurt && poses == nullptr) {
+            tinte = mezclar(tinte, TINTE_HERIDO);
+        }
+        Sprite sprite{capa.hoja, origen, destino, espejado, tinte, pies.y};
         if (tirada) {
             sprite.angulo = ANGULO_TIRADA;
             sprite.pivote = SDL2pp::Point(pies.x - destino.x, pies.y - destino.y);
