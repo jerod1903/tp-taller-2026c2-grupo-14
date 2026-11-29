@@ -27,13 +27,17 @@ bool can_reach(const Player& player, const Location& location, const Position& c
 
 }  // namespace
 
-ChestAccess::ChestAccess(PlayerCharacters& characters): characters(characters) {}
+ChestAccess::ChestAccess(World& world): world(world) {}
 
 std::optional<ChestState> ChestAccess::open(Player& player) {
     Location& location = player.get_location();
+    Decorations* decorations = world.decorations_of(location);
+    if (decorations == nullptr) {
+        return std::nullopt;
+    }
     std::optional<Position> nearest;
-    for (const auto& [cell, chest]: location.get_chests()) {
-        if (can_reach(player, location, cell) &&
+    for (const auto& [cell, decoration]: decorations->get()) {
+        if (decoration->as_chest() != nullptr && can_reach(player, location, cell) &&
             (!nearest || distance(player, cell) < distance(player, *nearest))) {
             nearest = cell;
         }
@@ -42,7 +46,7 @@ std::optional<ChestState> ChestAccess::open(Player& player) {
         return std::nullopt;
     }
     open_chests.insert_or_assign(player.get_id(), OpenChest{&location, *nearest});
-    return location.chest_at(*nearest)->state();
+    return decorations->chest_at(*nearest)->state();
 }
 
 std::optional<ChestUpdate> ChestAccess::transfer(Player& player, ChestSide from, uint8_t slot) {
@@ -87,7 +91,7 @@ void ChestAccess::close(const Player& player) { open_chests.erase(player.get_id(
 std::vector<uint32_t> ChestAccess::close_unreachable() {
     std::vector<uint32_t> closed;
     for (auto it = open_chests.begin(); it != open_chests.end();) {
-        Player* player = characters.find_player(it->first);
+        Player* player = world.find_player(it->first);
         if (player == nullptr) {
             it = open_chests.erase(it);
         } else if (player->is_unconscious() || chest_of(*player) == nullptr) {
@@ -109,7 +113,8 @@ Chest* ChestAccess::chest_of(const Player& player) {
     if (!can_reach(player, *open.location, open.cell)) {
         return nullptr;
     }
-    return open.location->chest_at(open.cell);
+    Decorations* decorations = world.decorations_of(*open.location);
+    return decorations == nullptr ? nullptr : decorations->chest_at(open.cell);
 }
 
 std::vector<uint32_t> ChestAccess::viewers_of(const OpenChest& chest) const {

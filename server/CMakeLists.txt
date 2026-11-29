@@ -80,6 +80,7 @@ target_sources(taller_server
     game/world/dungeon/dungeon_level.cpp
     game/world/farm/cabin.cpp
     game/world/farm/crop.cpp
+    game/world/farm/decorations.cpp
     game/world/interior.cpp
     game/world/farm/farm.cpp
     game/world/farm/milking.cpp
@@ -184,6 +185,8 @@ target_sources(taller_server
     game/world/dungeon/dungeon.h
     game/world/dungeon/dungeon_level.h
     game/world/farm/cabin.h
+    game/world/farm/decoration.h
+    game/world/farm/decorations.h
     game/world/interior.h
     game/world/farm/farm.h
     game/world/farm/milking.h

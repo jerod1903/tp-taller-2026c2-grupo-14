@@ -14,6 +14,7 @@
 #include "server/game/characters/animals/animal.h"
 #include "server/game/world/farm/cabin.h"
 #include "server/game/world/farm/crop.h"
+#include "server/game/world/farm/decorations.h"
 #include "server/game/world/location.h"
 #include "server/game/world/position.h"
 #include "server/game/world/spawn_point.h"
@@ -70,6 +71,12 @@ public:
     // Las celdas trabajadas, por posición.
     const std::map<Position, Plot>& get_plots() const;
 
+    Decorations& get_decorations();
+    const Decorations& get_decorations() const;
+
+    // Como cualquier Location, pero un mueble no se pisa.
+    bool is_walkable(const Position& pos) const override;
+
     // Lo que se guarda: las celdas trabajadas, los objetos del piso y los animales.
     SavedFarm saved() const;
     // Reemplaza todo eso por lo guardado.
@@ -83,6 +90,7 @@ private:
     std::unique_ptr<Cabin> cabin;
     std::vector<std::unique_ptr<Animal>> animals;
     std::map<Position, Plot> plots;
+    Decorations decorations;
     uint32_t next_animal_id = 0;
     float minute = 0.0f;  // la hora del día, para las ventanas de riego y la calidad
     std::mt19937 rng{std::random_device{}()};  // la suerte de cada cosecha

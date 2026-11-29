@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "server/game/world/farm/decorations.h"
 #include "server/game/world/interior.h"
 #include "server/game/world/position.h"
 #include "server/game/world/spawn_point.h"
@@ -31,10 +32,14 @@ public:
     bool is_in_bed(const Player& player) const;
     std::size_t bed_slot_count() const;
 
-    // Como cualquier Location, pero la cabecera de una cama con dueño no se pisa.
+    Decorations& get_decorations();
+    const Decorations& get_decorations() const;
+
+    // Como cualquier Location, pero no se pisa la cabecera de una cama con dueño ni un mueble.
     bool is_walkable(const Position& pos) const override;
 
 private:
+    Decorations decorations;
     std::vector<Position> bed_slots;
     std::map<uint32_t, Position> beds;
 

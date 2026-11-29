@@ -6,16 +6,17 @@
 #include <optional>
 #include <vector>
 
-#include "server/game/commands/player_characters.h"
 #include "server/game/commands/player_storage.h"
 #include "server/game/world/location.h"
 #include "server/game/world/position.h"
+#include "server/game/world/world.h"
 
-// Quién tiene abierto qué cofre. Los cofres son de la Location, comunes a todos: acá solo se anota
-// quién los está mirando, para validar lo que pide y avisarles a todos cuando cambian.
+// Quién tiene abierto qué cofre. Los cofres son muebles de la granja y la cabaña, comunes a todos:
+// acá solo se anota quién los está mirando, para validar lo que pide y avisarles a todos cuando
+// cambian.
 class ChestAccess: public PlayerStorage {
 public:
-    explicit ChestAccess(PlayerCharacters& characters);
+    explicit ChestAccess(World& world);
 
     std::optional<ChestState> open(Player& player) override;
     std::optional<ChestUpdate> transfer(Player& player, ChestSide from, uint8_t slot) override;
@@ -36,7 +37,7 @@ private:
         bool operator==(const OpenChest&) const = default;
     };
 
-    PlayerCharacters& characters;
+    World& world;
     std::map<uint32_t, OpenChest> open_chests;
 
     // El cofre que tiene abierto el jugador, si sigue ahí y a su alcance; si no, nullptr.

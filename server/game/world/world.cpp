@@ -110,6 +110,16 @@ Player* World::player_at(const Location& location, const Position& cell) {
     return nullptr;
 }
 
+Decorations* World::decorations_of(const Location& location) {
+    if (&location == farm.get()) {
+        return &farm->get_decorations();
+    }
+    if (&location == &farm->get_cabin()) {
+        return &farm->get_cabin().get_decorations();
+    }
+    return nullptr;
+}
+
 bool World::reaches(const Player& player, const Position& cell) const {
     return &player.get_location() == farm.get() && next_to(player, cell);
 }

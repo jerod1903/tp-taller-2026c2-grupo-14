@@ -47,8 +47,12 @@ bool Cabin::is_in_bed(const Player& player) const {
 
 std::size_t Cabin::bed_slot_count() const { return bed_slots.size(); }
 
+Decorations& Cabin::get_decorations() { return decorations; }
+
+const Decorations& Cabin::get_decorations() const { return decorations; }
+
 bool Cabin::is_walkable(const Position& pos) const {
-    return Location::is_walkable(pos) && !is_bed_head(pos);
+    return Location::is_walkable(pos) && !is_bed_head(pos) && !decorations.contains(pos);
 }
 
 bool Cabin::is_bed_head(const Position& pos) const {

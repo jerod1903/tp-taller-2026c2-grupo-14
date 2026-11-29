@@ -122,10 +122,11 @@ const maps::MapElement& element_of_type(const maps::MapDefinition& map, const ma
 }
 
 // Un cofre vacío por cada elemento chest del área, en su celda.
-void add_chests(const maps::MapDefinition& map, const maps::MapArea& area, Location& location) {
+void add_chests(const maps::MapDefinition& map, const maps::MapArea& area,
+                Decorations& decorations) {
     for (const maps::MapElement& element: map.elements) {
         if (element.areaId == area.id && element.type == maps::ElementType::Chest) {
-            location.add_chest(Position{element.x, element.y});
+            decorations.place(Position{element.x, element.y}, ItemType::Chest);
         }
     }
 }
@@ -150,7 +151,7 @@ std::unique_ptr<Cabin> build_cabin(const maps::MapDefinition& map) {
     }
     auto cabin = std::make_unique<Cabin>(area.id, build_grid(map, area, {door.id}),
                                          Position{door.x, door.y}, std::move(bed_slots));
-    add_chests(map, area, *cabin);
+    add_chests(map, area, cabin->get_decorations());
     return cabin;
 }
 

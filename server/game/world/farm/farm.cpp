@@ -35,6 +35,14 @@ const Cabin& Farm::get_cabin() const { return *cabin; }
 
 SpawnPoint Farm::bed_spawn(uint32_t player_id) { return cabin->bed_spawn(player_id); }
 
+Decorations& Farm::get_decorations() { return decorations; }
+
+const Decorations& Farm::get_decorations() const { return decorations; }
+
+bool Farm::is_walkable(const Position& pos) const {
+    return Location::is_walkable(pos) && !decorations.contains(pos);
+}
+
 bool Farm::add_animal(AnimalKind kind, const Position& pos) {
     const ServerConfig::Animals& config = server_config().animals;
     switch (kind) {
@@ -65,11 +73,14 @@ SavedFarm Farm::saved() const {
     for (const std::unique_ptr<Animal>& animal: animals) {
         saved.animals.push_back(animal->saved());
     }
-    for (const Location* location:
-         {static_cast<const Location*>(this), static_cast<const Location*>(cabin.get())}) {
-        for (const auto& [cell, chest]: location->get_chests()) {
-            saved.chests.push_back(SavedChest{location->get_name(), cell,
-                                              chest.get_inventory().get_state().slots});
+    for (const auto& [area, area_decorations]:
+         {std::pair<const std::string&, const Decorations&>{name, decorations},
+          {cabin->get_name(), cabin->get_decorations()}}) {
+        for (const auto& [cell, decoration]: area_decorations.get()) {
+            if (const Chest* chest = decoration->as_chest()) {
+                saved.chests.push_back(
+                        SavedChest{area, cell, chest->get_inventory().get_state().slots});
+            }
         }
     }
     return saved;
@@ -91,14 +102,14 @@ void Farm::restore(const SavedFarm& saved) {
         }
     }
     for (const SavedChest& saved_chest: saved.chests) {
-        Location* location = nullptr;
+        Decorations* area_decorations = nullptr;
         if (saved_chest.area == name) {
-            location = this;
+            area_decorations = &decorations;
         } else if (saved_chest.area == cabin->get_name()) {
-            location = cabin.get();
+            area_decorations = &cabin->get_decorations();
         }
         // Un cofre que ya no está en el mapa (o de un área desconocida) se ignora
-        Chest* chest = location ? location->chest_at(saved_chest.cell) : nullptr;
+        Chest* chest = area_decorations ? area_decorations->chest_at(saved_chest.cell) : nullptr;
         if (chest) {
             chest->get_inventory().restore(InventoryState{0, saved_chest.slots});
         }
