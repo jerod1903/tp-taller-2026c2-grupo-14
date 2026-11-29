@@ -69,7 +69,7 @@ std::vector<Sprite> EntidadGrafica::sprites() const {
         SDL2pp::Rect destino(esquina.x + x, esquina.y + capa.desplazamiento.y + bajada,
                              capa.tamano.x, capa.tamano.y);
         SDL_Color tinte = capa.tinte;
-        if (accion == EntityAction::Hurt && poses == nullptr) {
+        if (accion == EntityAction::Hurt) {
             tinte = mezclar(tinte, TINTE_HERIDO);
         }
         Sprite sprite{capa.hoja, origen, destino, espejado, tinte, pies.y};
