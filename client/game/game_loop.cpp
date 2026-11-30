@@ -126,6 +126,8 @@ void GameLoop::procesar_mensajes() {
             }
         } else if (const auto* granja = std::get_if<FarmState>(&*mensaje)) {
             estado.granja = *granja;
+        } else if (const auto* cabana = std::get_if<CabinState>(&*mensaje)) {
+            estado.cabana = *cabana;
         } else if (const auto* mina = std::get_if<DungeonState>(&*mensaje)) {
             estado.mina[mina->areaId] = *mina;
         } else if (const auto* fin_del_dia = std::get_if<DayEnded>(&*mensaje)) {

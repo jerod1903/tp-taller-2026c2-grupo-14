@@ -67,6 +67,8 @@ private:
     ChestState recvChestState();
     ChatMessage recvChatMessage();
     FarmState recvFarmState();
+    CabinState recvCabinState();
+    std::vector<PlacedDecoration> recvDecorations();
     DungeonState recvDungeonState();
     DayEnded recvDayEnded();
 

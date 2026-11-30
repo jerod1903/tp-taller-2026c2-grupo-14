@@ -20,7 +20,9 @@
 //   LoadGame:        op, gameId u32                              -> status u8
 //   EnableMultiplayer: op, gameId u32                            -> status u8, inviteCode
 //   FarmState:     areaId, count u16, (x u16, y u16, soil u8, crop u8, stage u8, needsWater u8,
-//                    readyToHarvest u8)*
+//                    readyToHarvest u8)*, count u16, (x u16, y u16, item u8)*,
+//                    count u16, (x u16, y u16, item u8)*
+//   CabinState:    areaId, count u16, (x u16, y u16, item u8)*
 //
 // Durante la partida:
 //   Acciones del jugador: tag GameOp u8 y su payload, ver la tabla de GameOp en common/game_dto.h
@@ -177,6 +179,8 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return recvChatMessage();
         case GameMsg::FarmState:
             return recvFarmState();
+        case GameMsg::CabinState:
+            return recvCabinState();
         case GameMsg::DungeonState:
             return recvDungeonState();
         case GameMsg::DayEnded:
@@ -336,7 +340,28 @@ FarmState ClientProtocol::recvFarmState() {
         item.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
         farm.items.push_back(item);
     }
+    farm.decorations = recvDecorations();
     return farm;
+}
+
+CabinState ClientProtocol::recvCabinState() {
+    CabinState cabin{};
+    cabin.areaId = ensure(baseProtocol.recv_string());
+    cabin.decorations = recvDecorations();
+    return cabin;
+}
+
+std::vector<PlacedDecoration> ClientProtocol::recvDecorations() {
+    std::vector<PlacedDecoration> decorations;
+    uint16_t count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < count; ++i) {
+        PlacedDecoration decoration{};
+        decoration.x = ensure(baseProtocol.recv_u16());
+        decoration.y = ensure(baseProtocol.recv_u16());
+        decoration.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
+        decorations.push_back(decoration);
+    }
+    return decorations;
 }
 
 DungeonState ClientProtocol::recvDungeonState() {

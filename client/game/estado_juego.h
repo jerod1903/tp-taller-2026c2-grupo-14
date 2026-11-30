@@ -33,6 +33,7 @@ struct EstadoJuego {
     InventoryState inventario{};
     std::vector<MensajeChat> chat = {};
     FarmState granja{};
+    CabinState cabana{};
     std::map<std::string, DungeonState> mina{};
     // Mientras se vota pasar de día: cómo va la votación. Se va cuando llega un snapshot del día
     // siguiente.

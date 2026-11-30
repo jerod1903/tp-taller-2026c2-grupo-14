@@ -72,6 +72,7 @@ target_sources(taller_tests
     ../server/game/world/dungeon/dungeon_level.cpp
     ../server/game/world/farm/cabin.cpp
     ../server/game/world/farm/crop.cpp
+    ../server/game/world/farm/decorations.cpp
     ../server/game/world/interior.cpp
     ../server/game/world/farm/farm.cpp
     ../server/game/world/farm/milking.cpp
@@ -98,6 +99,10 @@ target_sources(taller_tests
     ../server/game/commerce/merchant.cpp
     ../server/game/commerce/market.cpp
     ../server/game/storage/chest_access.cpp
+    ../server/game/decoration/decoration_access.cpp
+    ../server/game/decoration/decoration_rules.cpp
+    ../server/game/commands/place_decoration_command.cpp
+    ../server/game/commands/remove_decoration_command.cpp
     ../server/game/commands/typing_command.cpp
     ../server/game/commands/click_command.cpp
     ../server/game/tools/tool.cpp
