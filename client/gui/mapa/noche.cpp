@@ -1,6 +1,6 @@
 #include "client/gui/mapa/noche.h"
 
-#include "client/constants.h"
+#include "client/gui/mapa/constantes_noche.h"
 
 namespace {
 constexpr int MINUTOS_POR_HORA = 60;

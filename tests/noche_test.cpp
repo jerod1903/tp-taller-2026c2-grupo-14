@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include "client/constants.h"
+#include "client/gui/mapa/constantes_noche.h"
 
 namespace {
 uint16_t minuto_de(int hora) { return static_cast<uint16_t>((hora - HORA_INICIO_DIA) * 60); }

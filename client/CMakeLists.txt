@@ -119,6 +119,7 @@ target_sources(taller_client
     gui/mapa/mapa.h
     gui/mapa/transicion_area.h
     gui/mapa/noche.h
+    gui/mapa/constantes_noche.h
     gui/mapa-general/mapa_general.h
     gui/mapa-general/minimapa.h
     gui/mapa-general/dibujo_mapa.h
