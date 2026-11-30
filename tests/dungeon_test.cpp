@@ -15,6 +15,7 @@
 #include "server/config/server_config.h"
 #include "server/game/characters/enemies/enemy.h"
 #include "server/game/characters/enemies/skeleton.h"
+#include "server/game/snapshot_builder.h"
 #include "server/game/world/dungeon/spawners/orc_spawner.h"
 #include "server/game/world/dungeon/spawners/skeleton_spawner.h"
 #include "server/game/world/dungeon/spawners/vampire_spawner.h"
@@ -211,6 +212,28 @@ TEST_F(MiningLevelTest, LapisTakesTwoStrikesAndYieldsItemOnHighRoll) {
     EXPECT_EQ(second.strike, DungeonLevel::Strike::Mined);
     EXPECT_EQ(second.ore, ItemType::Lapis);
     EXPECT_EQ(level.ore_at(pos), nullptr);
+}
+
+TEST_F(MiningLevelTest, ChippingAnOreMarksTheLevelAsChanged) {
+    level.set_visitors({&visitor});
+    const Position pos = find_ore(level, ItemType::Lapis);
+    level.take_changes();
+
+    ASSERT_EQ(level.strike_ore(pos, 0.5f).strike, DungeonLevel::Strike::Chipped);
+    EXPECT_TRUE(level.take_changes());
+}
+
+TEST_F(MiningLevelTest, DungeonStateSendsTheHitsEachOreTook) {
+    level.set_visitors({&visitor});
+    const Position pos = find_ore(level, ItemType::Lapis);
+    level.strike_ore(pos, 0.5f);
+
+    DungeonState state = SnapshotBuilder::dungeon_state(level);
+    auto lapis = std::find_if(state.ores.begin(), state.ores.end(), [&](const OreDeposit& ore) {
+        return ore.x == pos.x && ore.y == pos.y;
+    });
+    ASSERT_NE(lapis, state.ores.end());
+    EXPECT_EQ(lapis->hitsTaken, 1);
 }
 
 TEST_F(MiningLevelTest, LapisCrumblesOnLowRollWithoutDroppingItem) {
