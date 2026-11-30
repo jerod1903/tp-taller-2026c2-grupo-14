@@ -240,6 +240,17 @@ inline const std::map<ItemType, SDL2pp::Rect> VETAS_MINERALES = {
         {ItemType::Lapis, SDL2pp::Rect(72, 75, 18, 16)},
         {ItemType::GoldOre, SDL2pp::Rect(72, 107, 18, 16)},
 };
+inline const std::map<ItemType, std::vector<SDL2pp::Rect>> ETAPAS_VETAS = {
+        {ItemType::Silver,
+         {SDL2pp::Rect(4, 2, 26, 25), SDL2pp::Rect(37, 5, 24, 22), SDL2pp::Rect(72, 11, 18, 16)}},
+        {ItemType::Coal,
+         {SDL2pp::Rect(4, 34, 26, 25), SDL2pp::Rect(37, 37, 24, 22), SDL2pp::Rect(72, 43, 18, 16)}},
+        {ItemType::Lapis,
+         {SDL2pp::Rect(4, 66, 26, 25), SDL2pp::Rect(37, 69, 24, 22), SDL2pp::Rect(72, 75, 18, 16)}},
+        {ItemType::GoldOre,
+         {SDL2pp::Rect(4, 98, 26, 25), SDL2pp::Rect(37, 101, 24, 22),
+          SDL2pp::Rect(72, 107, 18, 16)}},
+};
 
 inline const std::map<ItemType, SDL2pp::Rect> ICONOS_MINERALES = {
         {ItemType::Silver, SDL2pp::Rect(100, 17, 10, 10)},
