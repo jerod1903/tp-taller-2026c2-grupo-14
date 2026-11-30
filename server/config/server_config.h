@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "common/farm_dto.h"
 
@@ -163,12 +164,18 @@ struct ServerConfig {
     };
     // Los comerciantes. Los precios de los animales, sus productos y las semillas y cosechas están
     // en [animals.*] y [crops.*]; lo que cansa hablarles, en [energy].
+    struct DecorationOffer {
+        std::string name;
+        ItemType item;
+        int price;
+    };
+
     struct Market {
         float reach;  // casillas, del centro del jugador al de la celda del comerciante
         // Lo que paga Marnie por un animal que le vendés; no puede superar su price.
         int cow_buyback;
         int chicken_buyback;
-        int chest_price;  // lo que cobra Robin por un cofre
+        std::vector<DecorationOffer> decorations;
     };
 
     struct CropSpec {

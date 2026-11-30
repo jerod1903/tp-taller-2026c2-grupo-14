@@ -278,8 +278,15 @@ const std::map<maps::ElementType, std::string> MERCHANT_NAMES = {
         {maps::ElementType::MerchantPierre, "Pierre"},
         {maps::ElementType::MerchantRobin, "Robin"}};
 
-// Lo que vende y compra cada uno. Robin solo vende cofres hasta que estén los muebles (su
-// catálogo rotativo de 7 productos por día va con ellos).
+std::vector<Offer> robin_catalog() {
+    std::vector<Offer> catalog;
+    for (const ServerConfig::DecorationOffer& decoration: server_config().market.decorations) {
+        catalog.push_back({decoration.name, decoration.item, decoration.price});
+    }
+    return catalog;
+}
+
+// Lo que vende y compra cada uno.
 Merchant build_merchant(maps::ElementType type, const Position& pos) {
     const ServerConfig::Species& cow = server_config().animals.cow;
     const ServerConfig::Species& chicken = server_config().animals.chicken;
@@ -316,7 +323,7 @@ Merchant build_merchant(maps::ElementType type, const Position& pos) {
                          {"oro", ItemType::GoldOre, mining.gold.price}});
     }
     if (type == maps::ElementType::MerchantRobin) {
-        return Merchant(name, pos, {{"cofre", ItemType::Chest, market.chest_price}}, {});
+        return Merchant(name, pos, robin_catalog(), {});
     }
     return Merchant(name, pos, {}, {});
 }
