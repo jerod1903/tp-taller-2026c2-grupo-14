@@ -49,7 +49,7 @@ class LeaveCommand
 class EnterPortalCommand
 class ChatCommand
 class InteractCommand
-class ClickCommand {
+class CellCommand {
   - cell: Position
 }
 class SelectSlotCommand
@@ -74,14 +74,14 @@ ChatCommand ..> PlayerCharacters : usa
 InteractCommand ..> PlayerSessions : usa
 InteractCommand ..> PlayerCharacters : usa
 InteractCommand ..> PlayerFarming : por las Interaction
-ClickCommand ..> PlayerCharacters : usa
-ClickCommand ..> PlayerFarming : por las ClickAction
+CellCommand ..> PlayerCharacters : usa
+CellCommand ..> PlayerFarming : por las CellAction
 SelectSlotCommand ..> PlayerSessions : usa
 SelectSlotCommand ..> PlayerCharacters : usa
 TypingCommand ..> PlayerCharacters : usa
 GameCommand <|-- ChatCommand
 GameCommand <|-- InteractCommand
-GameCommand <|-- ClickCommand
+GameCommand <|-- CellCommand
 GameCommand <|-- SelectSlotCommand
 GameCommand <|-- TypingCommand
 GameContext ..> PlayerSessions

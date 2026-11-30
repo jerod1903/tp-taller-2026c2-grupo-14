@@ -66,7 +66,7 @@ private:
     // Con el panel del cofre abierto: los clicks en sus casilleros, cerrarlo y pantalla completa
     void leer_cofre(const SDL_Event& evento, Entrada& entrada);
     bool mapa_general_abierto() const;
-    ClickRequest casilla_clickeada(int x, int y) const;
+    CellRequest casilla_clickeada(int x, int y) const;
     void alternar_pantalla_completa();
     static Capa capa_animal(SDL2pp::Texture& hoja, const FormatoAnimacion& formato);
     void dibujar_area(const EntidadGrafica& propio, const FarmState& granja,

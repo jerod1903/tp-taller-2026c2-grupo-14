@@ -38,7 +38,7 @@ public:
     std::optional<SelectSlotRequest> recv_select_slot();
     std::optional<ChatRequest> recv_chat();
     std::optional<TypingRequest> recv_typing();
-    std::optional<ClickRequest> recv_click();
+    std::optional<CellRequest> recv_cell();
     std::optional<ChestSlotRequest> recv_chest_slot();
 
     bool send_location_data(const LocationData& location);

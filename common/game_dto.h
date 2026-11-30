@@ -222,11 +222,11 @@ struct ChatRequest {
     bool operator==(const ChatRequest&) const = default;
 };
 
-struct ClickRequest {
+struct CellRequest {
     uint16_t x;
     uint16_t y;
 
-    bool operator==(const ClickRequest&) const = default;
+    bool operator==(const CellRequest&) const = default;
 };
 
 enum class ChatKind : uint8_t {

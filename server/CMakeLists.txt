@@ -21,7 +21,7 @@ target_sources(taller_server
     game/commerce/market.cpp
     game/storage/chest_access.cpp
     game/commands/typing_command.cpp
-    game/commands/click_command.cpp
+    game/commands/cell_command.cpp
     game/tools/tool.cpp
     game/tools/shovel.cpp
     game/tools/sword.cpp
@@ -40,13 +40,15 @@ target_sources(taller_server
     game/interactions/harvest.cpp
     game/interactions/pick_up.cpp
     game/interactions/open_nearby_chest.cpp
-    game/clicks/click_action.cpp
-    game/clicks/talk_to_merchant.cpp
-    game/clicks/give_gift.cpp
+    game/cell_actions/cell_action.cpp
+    game/cell_actions/talk_to_merchant.cpp
+    game/cell_actions/give_gift.cpp
+    game/cell_actions/place_decoration.cpp
+    game/cell_actions/remove_decoration.cpp
     game/commands/gift_reply.cpp
     game/gifts/gifts.cpp
     game/storage/item_names.cpp
-    game/clicks/use_tool.cpp
+    game/cell_actions/use_tool.cpp
     game/commands/join_command.cpp
     game/commands/leave_command.cpp
     game/commands/enter_portal_command.cpp
@@ -127,7 +129,7 @@ target_sources(taller_server
     game/commands/command_factory.h
     game/commands/interact_command.h
     game/commands/typing_command.h
-    game/commands/click_command.h
+    game/commands/cell_command.h
     game/tools/tool.h
     game/tools/shovel.h
     game/tools/sword.h
@@ -145,14 +147,16 @@ target_sources(taller_server
     game/interactions/harvest.h
     game/interactions/pick_up.h
     game/interactions/open_nearby_chest.h
-    game/clicks/click_action.h
-    game/clicks/talk_to_merchant.h
-    game/clicks/give_gift.h
+    game/cell_actions/cell_action.h
+    game/cell_actions/talk_to_merchant.h
+    game/cell_actions/give_gift.h
+    game/cell_actions/place_decoration.h
+    game/cell_actions/remove_decoration.h
     game/commands/gift_reply.h
     game/commands/player_gifts.h
     game/gifts/gifts.h
     game/storage/item_names.h
-    game/clicks/use_tool.h
+    game/cell_actions/use_tool.h
     game/commands/game_command.h
     game/commands/game_context.h
     game/commands/player_farming.h

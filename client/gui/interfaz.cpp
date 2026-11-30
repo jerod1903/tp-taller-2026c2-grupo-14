@@ -269,10 +269,10 @@ void Interfaz::leer_cofre(const SDL_Event& evento, Entrada& entrada) {
 
 bool Interfaz::mapa_general_abierto() const { return mapa_general && mapa_general->abierto(); }
 
-ClickRequest Interfaz::casilla_clickeada(int x, int y) const {
+CellRequest Interfaz::casilla_clickeada(int x, int y) const {
     int x_mundo = x / escala + camara->x;
     int y_mundo = y / escala + camara->y;
-    return ClickRequest{static_cast<uint16_t>(x_mundo / TAMANO_TILE),
+    return CellRequest{static_cast<uint16_t>(x_mundo / TAMANO_TILE),
                         static_cast<uint16_t>(y_mundo / TAMANO_TILE)};
 }
 

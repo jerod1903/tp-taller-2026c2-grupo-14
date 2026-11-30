@@ -6,7 +6,7 @@
 #include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"
 
-PlaceDecorationCommand::PlaceDecorationCommand(uint32_t player_id, const ClickRequest& request):
+PlaceDecorationCommand::PlaceDecorationCommand(uint32_t player_id, const CellRequest& request):
         GameCommand(player_id), cell{static_cast<int>(request.x), static_cast<int>(request.y)} {}
 
 void PlaceDecorationCommand::execute(GameContext& context) {

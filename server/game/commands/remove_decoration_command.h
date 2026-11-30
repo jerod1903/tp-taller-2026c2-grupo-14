@@ -9,7 +9,7 @@
 
 class RemoveDecorationCommand: public GameCommand {
 public:
-    RemoveDecorationCommand(uint32_t player_id, const ClickRequest& request);
+    RemoveDecorationCommand(uint32_t player_id, const CellRequest& request);
     void execute(GameContext& context) override;
 
 private:

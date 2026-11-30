@@ -132,6 +132,8 @@ public:
 
     std::optional<std::string> remove(Player&, const Position&) override { return std::nullopt; }
 
+    bool has_decoration_at(const Player&, const Position&) override { return false; }
+
     // Los animales que ve el comando: los tests los agregan en la misma Location que el jugador.
     std::vector<std::unique_ptr<Animal>> animals;
 

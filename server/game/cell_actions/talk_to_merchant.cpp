@@ -1,4 +1,4 @@
-#include "server/game/clicks/talk_to_merchant.h"
+#include "server/game/cell_actions/talk_to_merchant.h"
 
 #include <optional>
 

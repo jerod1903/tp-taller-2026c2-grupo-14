@@ -14,6 +14,7 @@ public:
 
     std::optional<std::string> place(Player& player, const Position& cell) override;
     std::optional<std::string> remove(Player& player, const Position& cell) override;
+    bool has_decoration_at(const Player& player, const Position& cell) override;
 
 private:
     World& world;

@@ -1,4 +1,4 @@
-#include "server/game/clicks/use_tool.h"
+#include "server/game/cell_actions/use_tool.h"
 
 #include "server/game/characters/player.h"
 #include "server/game/tools/tool.h"

@@ -9,7 +9,7 @@
 
 class PlaceDecorationCommand: public GameCommand {
 public:
-    PlaceDecorationCommand(uint32_t player_id, const ClickRequest& request);
+    PlaceDecorationCommand(uint32_t player_id, const CellRequest& request);
     void execute(GameContext& context) override;
 
 private:
