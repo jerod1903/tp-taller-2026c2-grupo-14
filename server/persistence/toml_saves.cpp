@@ -244,18 +244,20 @@ toml::table saved_game_to_toml(const SavedGame& game) {
     for (const SavedChest& chest: game.farm.chests) {
         chests.push_back(chest_to_toml(chest));
     }
-    toml::array decorations;
-    for (const SavedDecoration& decoration:
-         game.farm.decorations.value_or(std::vector<SavedDecoration>{})) {
-        decorations.push_back(decoration_to_toml(decoration));
+    toml::table saved{{"day", game.day},
+                      {"players", std::move(players)},
+                      {"plots", std::move(plots)},
+                      {"ground_items", std::move(items)},
+                      {"animals", std::move(animals)},
+                      {"chests", std::move(chests)}};
+    if (game.farm.decorations) {
+        toml::array decorations;
+        for (const SavedDecoration& decoration: *game.farm.decorations) {
+            decorations.push_back(decoration_to_toml(decoration));
+        }
+        saved.insert("decorations", std::move(decorations));
     }
-    return toml::table{{"day", game.day},
-                       {"players", std::move(players)},
-                       {"plots", std::move(plots)},
-                       {"ground_items", std::move(items)},
-                       {"animals", std::move(animals)},
-                       {"chests", std::move(chests)},
-                       {"decorations", std::move(decorations)}};
+    return saved;
 }
 
 SavedGame saved_game_from_toml(const toml::table& table) {

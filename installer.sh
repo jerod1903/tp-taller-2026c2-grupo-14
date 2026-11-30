@@ -122,7 +122,7 @@ build_tests() {
 }
 
 run_tests() {
-    "$WORK/build-tests/taller_tests" --gtest_brief=1
+    timeout 300 "$WORK/build-tests/taller_tests" --gtest_brief=1
 }
 
 # SDL sin su backend de PipeWire, que no compila con algunas versiones: el sonido sale por
