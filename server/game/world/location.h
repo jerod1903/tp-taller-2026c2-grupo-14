@@ -36,6 +36,8 @@ public:
     std::optional<Portal> portal_at(const Position& pos) const;
 
     void add_portal(const Portal& portal);
+    // Las celdas de los portales que se cruzan con la X (PortalTrigger::Action): las puertas.
+    std::vector<Position> action_portal_cells() const;
 
     // Una celda libre al azar donde poner algo (un enemigo, un mineral), o std::nullopt si no hay
     // ninguna. Libre: se puede pisar, no hay ninguna entidad encima y no es un portal. `filter`

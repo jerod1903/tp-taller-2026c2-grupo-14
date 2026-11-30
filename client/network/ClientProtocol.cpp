@@ -189,6 +189,8 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return recvChestState();
         case GameMsg::GameCompleted:
             return GameCompleted{};
+        case GameMsg::InteractionSpots:
+            return recvInteractionSpots();
     }
     throw std::runtime_error("mensaje de partida desconocido");
 }
@@ -349,6 +351,25 @@ CabinState ClientProtocol::recvCabinState() {
     cabin.areaId = ensure(baseProtocol.recv_string());
     cabin.decorations = recvDecorations();
     return cabin;
+}
+
+InteractionSpots ClientProtocol::recvInteractionSpots() {
+    InteractionSpots spots{};
+    uint16_t spot_count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < spot_count; ++i) {
+        InteractionSpot spot{};
+        spot.areaId = ensure(baseProtocol.recv_string());
+        spot.x = ensure(baseProtocol.recv_u16());
+        spot.y = ensure(baseProtocol.recv_u16());
+        spot.kind = static_cast<InteractionKind>(ensure(baseProtocol.recv_u8()));
+        spots.spots.push_back(spot);
+    }
+    uint8_t reach_count = ensure(baseProtocol.recv_u8());
+    for (uint8_t i = 0; i < reach_count; ++i) {
+        InteractionKind kind = static_cast<InteractionKind>(ensure(baseProtocol.recv_u8()));
+        spots.reachTenths[kind] = ensure(baseProtocol.recv_u8());
+    }
+    return spots;
 }
 
 std::vector<PlacedDecoration> ClientProtocol::recvDecorations() {

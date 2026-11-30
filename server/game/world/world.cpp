@@ -27,6 +27,15 @@ Farm& World::get_farm() { return *farm; }
 
 Town& World::get_town() { return *town; }
 
+std::vector<const Location*> World::get_locations() {
+    std::vector<const Location*> locations = {farm.get(), &farm->get_cabin(), town.get(),
+                                              &town->get_market(), &town->get_community_center()};
+    for (int depth = 0; depth < Dungeon::LEVEL_COUNT; ++depth) {
+        locations.push_back(&dungeon.level(depth));
+    }
+    return locations;
+}
+
 Dungeon& World::get_dungeon() { return dungeon; }
 
 const Dungeon& World::get_dungeon() const { return dungeon; }

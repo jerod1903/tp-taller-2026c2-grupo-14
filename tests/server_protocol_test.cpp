@@ -292,3 +292,18 @@ TEST_F(ServerProtocolTest, InventoryStateGoesWithSelectedSlotAndEachSlot) {
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(4));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(ItemQuality::Base)));
 }
+
+TEST_F(ServerProtocolTest, InteractionSpotsGoWithEachSpotAndTheReachOfEachKind) {
+    InteractionSpots spots{{InteractionSpot{"farm", 3, 7, InteractionKind::Door}},
+                           {{InteractionKind::Merchant, 25}}};
+    ASSERT_TRUE(server->send_interaction_spots(spots));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(GameMsg::InteractionSpots));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(1));
+    EXPECT_EQ(client->recv_string(), std::optional<std::string>("farm"));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(3));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(7));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(InteractionKind::Door));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(InteractionKind::Merchant));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(25));
+}

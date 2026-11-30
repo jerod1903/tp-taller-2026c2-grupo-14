@@ -37,6 +37,9 @@ public:
 
     Farm& get_farm();
     Town& get_town();
+    // Todas sus Locations: la granja, la cabaña, el pueblo, el mercado, el centro comunitario y
+    // los niveles de la mina.
+    std::vector<const Location*> get_locations();
     Dungeon& get_dungeon();
     const Dungeon& get_dungeon() const;
 

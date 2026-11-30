@@ -116,6 +116,7 @@ void GameLoop::procesar_mensajes() {
             {indice<DayEnded>(), &GameLoop::aplicar_fin_del_dia},
             {indice<ChestState>(), &GameLoop::aplicar_cofre},
             {indice<GameCompleted>(), &GameLoop::aplicar_juego_completado},
+            {indice<InteractionSpots>(), &GameLoop::aplicar_lugares_interactivos},
             {indice<GameEnded>(), &GameLoop::aplicar_fin_partida},
     };
     const bool recibidor_vivo = recibidor.is_alive();
@@ -189,6 +190,10 @@ void GameLoop::aplicar_fin_del_dia(const ServerGameMessage& mensaje) {
 void GameLoop::aplicar_cofre(const ServerGameMessage& mensaje) {
     const ChestState& cofre = std::get<ChestState>(mensaje);
     estado.cofre = cofre.open ? std::optional(cofre.slots) : std::nullopt;
+}
+
+void GameLoop::aplicar_lugares_interactivos(const ServerGameMessage& mensaje) {
+    estado.lugares_interactivos = std::get<InteractionSpots>(mensaje);
 }
 
 void GameLoop::aplicar_juego_completado(const ServerGameMessage&) {

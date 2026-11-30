@@ -272,7 +272,7 @@ inline const std::map<ChatKind, SDL_Color> COLORES_CHAT = {
 inline constexpr int HORA_INICIO_DIA = 6;      // el minuto 0 del dia son las 6:00
 inline constexpr int PASO_MINUTOS_RELOJ = 10;  // la hora se muestra de a 10 minutos
 inline const char* const PREFIJO_DIA = "Día ";
-inline constexpr int TAMANO_FUENTE_HUD = 18;
+inline constexpr int TAMANO_FUENTE_HUD = 26;
 inline constexpr int MARGEN_HUD = 4;
 // botones_madera_enlazados.png: tres carteles de 96x32 (con la sombra), uno cada 40 (con las
 // cadenas); se usan los dos de arriba. El texto se centra en la cara, sin la sombra de abajo
@@ -283,11 +283,12 @@ inline constexpr int PASO_CARTELES = 40;
 inline constexpr int CANTIDAD_CARTELES = 2;
 inline constexpr int SEPARACION_CARTEL_ORO = 4;
 inline constexpr int RELLENO_CARTEL = 12;  // de la punta redonda al icono o al texto
+inline constexpr float AGRANDADO_CARTELES_HUD = 1.3f;
 // input_madera_panel.png: el marco de las barras de vida y energia, que se estira sin tocar el
 // borde. La de vida va a la izquierda de la de energia
 inline constexpr int BORDE_MARCO = 9;
-inline constexpr int ANCHO_BARRA_HUD = 26;
-inline constexpr int ALTO_BARRA_HUD = 80;
+inline constexpr int ANCHO_BARRA_HUD = 34;
+inline constexpr int ALTO_BARRA_HUD = 104;
 inline constexpr int PORCENTAJE_BARRA_MEDIA = 50;
 inline constexpr int PORCENTAJE_BARRA_BAJA = 20;
 inline constexpr int SEPARACION_BARRAS = 4;
@@ -305,6 +306,22 @@ inline constexpr int TAMANO_FUENTE_NOMBRE = 18;
 inline constexpr int SEPARACION_NOMBRE = 1;
 inline constexpr SDL_Color COLOR_NOMBRE = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_SOMBRA_NOMBRE = {0, 0, 0, 255};
+
+inline constexpr int TAMANO_FUENTE_INDICADOR = 38;
+inline constexpr SDL_Color COLOR_TECLA_INDICADOR = {120, 230, 120, 255};
+
+struct Indicador {
+    const char* tecla;
+    const char* accion;
+    int alto_casillas;
+};
+
+inline const std::map<InteractionKind, Indicador> INDICADORES = {
+        {InteractionKind::Door, {"X", "", 1}},
+        {InteractionKind::Merchant, {"Click", "hablar", 2}},
+        {InteractionKind::Chest, {"E", "abrir", 1}},
+        {InteractionKind::Bed, {"", "Dormir", 1}},
+};
 inline constexpr int RELLENO_GLOBO = 2;
 inline constexpr int ALTO_PALITO = 3;
 inline constexpr SDL_Color COLOR_FONDO_GLOBO = {255, 255, 255, 255};

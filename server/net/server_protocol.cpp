@@ -291,6 +291,22 @@ bool ServerProtocol::send_game_ended(const GameEnded& ended) {
            baseProtocol.send_u8(static_cast<uint8_t>(ended.reason));
 }
 
+bool ServerProtocol::send_interaction_spots(const InteractionSpots& spots) {
+    return send_game_msg(GameMsg::InteractionSpots) && send_count(spots.spots.size()) &&
+           std::all_of(spots.spots.begin(), spots.spots.end(),
+                       [this](const InteractionSpot& spot) {
+                           return baseProtocol.send_string(spot.areaId) &&
+                                  baseProtocol.send_u16(spot.x) && baseProtocol.send_u16(spot.y) &&
+                                  baseProtocol.send_u8(static_cast<uint8_t>(spot.kind));
+                       }) &&
+           baseProtocol.send_u8(static_cast<uint8_t>(spots.reachTenths.size())) &&
+           std::all_of(spots.reachTenths.begin(), spots.reachTenths.end(),
+                       [this](const auto& reach) {
+                           return baseProtocol.send_u8(static_cast<uint8_t>(reach.first)) &&
+                                  baseProtocol.send_u8(reach.second);
+                       });
+}
+
 bool ServerProtocol::send_game_msg(GameMsg msg) {
     return baseProtocol.send_u8(static_cast<uint8_t>(msg));
 }

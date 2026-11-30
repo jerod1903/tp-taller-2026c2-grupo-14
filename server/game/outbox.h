@@ -9,7 +9,8 @@
 // Lo que el Game le manda a un jugador; el Sender lo serializa.
 using GameMessage =
         std::variant<LocationData, Snapshot, PlayerInfo, InventoryState, ChatMessage, FarmState,
-                     CabinState, DungeonState, DayEnded, ChestState, GameCompleted>;
+                     CabinState, DungeonState, DayEnded, ChestState, GameCompleted,
+                     InteractionSpots>;
 
 using Outbox = Queue<GameMessage>;
 

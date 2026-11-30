@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "server/consts.h"
 #include "server/game/world/dungeon/flame.h"
 #include "server/game/world/dungeon/traps/trap.h"
 #include "server/game/world/point.h"
@@ -181,4 +182,29 @@ DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {
                 GroundItem{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), item});
     }
     return state;
+}
+
+namespace {
+uint8_t to_tenths(float cells) { return static_cast<uint8_t>(std::lround(cells * 10.0f)); }
+}  // namespace
+
+InteractionSpots SnapshotBuilder::interaction_spots(World& world, const Market& market) {
+    InteractionSpots spots;
+    for (const Location* location: world.get_locations()) {
+        for (const Position& cell: location->action_portal_cells()) {
+            spots.spots.push_back(InteractionSpot{location->get_name(),
+                                                  static_cast<uint16_t>(cell.x),
+                                                  static_cast<uint16_t>(cell.y),
+                                                  InteractionKind::Door});
+        }
+    }
+    std::vector<InteractionSpot> merchants = market.merchant_spots();
+    spots.spots.insert(spots.spots.end(), merchants.begin(), merchants.end());
+    spots.reachTenths = {
+            {InteractionKind::Door, ServerConstants::DOOR_REACH_TENTHS},
+            {InteractionKind::Merchant, to_tenths(server_config().market.reach)},
+            {InteractionKind::Chest, to_tenths(server_config().inventory.chest_reach)},
+            {InteractionKind::Bed, ServerConstants::BED_REACH_TENTHS},
+    };
+    return spots;
 }

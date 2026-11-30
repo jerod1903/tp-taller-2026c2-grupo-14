@@ -56,6 +56,9 @@ bool Sender::send(const GameMessage& message) {
     if (std::holds_alternative<GameCompleted>(message)) {
         return protocol.send_game_completed();
     }
+    if (const InteractionSpots* spots = std::get_if<InteractionSpots>(&message)) {
+        return protocol.send_interaction_spots(*spots);
+    }
     return protocol.send_snapshot(std::get<Snapshot>(message));
 }
 

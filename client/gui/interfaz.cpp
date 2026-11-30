@@ -43,6 +43,7 @@ Interfaz::Interfaz():
         fuente(RUTA_FUENTE, TAMANO_FUENTE_CHAT),
         fuente_titulo(RUTA_FUENTE, TAMANO_FUENTE_TITULO),
         controlador_nombres(renderer),
+        controlador_indicadores(renderer),
         panel_chat(fuente),
         menu_pausa(renderer, fuente, fuente_titulo),
         pantalla_fin_del_dia(renderer, fuente, fuente_titulo),
@@ -244,10 +245,12 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
     renderer.Copy(*lienzo, SDL2pp::NullOpt,
                   SDL2pp::Rect(0, 0, lienzo->GetWidth() * escala, lienzo->GetHeight() * escala));
     if (it_jugador != entidades.end()) {
-        dibujar_inventario(estado);
         if (camara && !transicion.activa(ahora)) {
             controlador_nombres.dibujar(entidades, it_jugador->second.area(), *camara, escala);
+            controlador_indicadores.dibujar(estado, camas, it_jugador->second.area(), *camara,
+                                            escala);
         }
+        dibujar_inventario(estado);
     }
     fin_del_dia_abierto = estado.fin_del_dia.has_value();
     juego_completado_abierto = estado.juego_completado;

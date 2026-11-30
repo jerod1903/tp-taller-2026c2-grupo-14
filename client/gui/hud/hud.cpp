@@ -1,6 +1,7 @@
 #include "client/gui/hud/hud.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -19,10 +20,14 @@ const SDL_Color& color_barra(int porcentaje) {
     return porcentaje <= PORCENTAJE_BARRA_MEDIA ? COLOR_BARRA_MEDIA : COLOR_BARRA_ALTA;
 }
 
-// El icono centrado en vertical en la cara del cartel que empieza en `y`
-SDL2pp::Rect en_cartel(SDL2pp::Texture& icono, int x, int y, int escala) {
-    SDL2pp::Point tamano = icono.GetSize() * escala;
-    return SDL2pp::Rect(x, y + (ALTO_CARA_CARTEL * escala - tamano.y) / 2, tamano.x, tamano.y);
+int en_pixeles(int medida, float escala) {
+    return static_cast<int>(std::lround(static_cast<float>(medida) * escala));
+}
+
+SDL2pp::Rect en_cartel(SDL2pp::Texture& icono, int x, int y, float escala) {
+    int ancho = en_pixeles(icono.GetWidth(), escala);
+    int alto = en_pixeles(icono.GetHeight(), escala);
+    return SDL2pp::Rect(x, y + (en_pixeles(ALTO_CARA_CARTEL, escala) - alto) / 2, ancho, alto);
 }
 }  // namespace
 
@@ -51,13 +56,16 @@ void Hud::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, const P
     int escala_hud = escala_del_hud(escala);
     SDL2pp::Point ventana = renderer.GetOutputSize();
     int margen = MARGEN_HUD * escala_hud;
-    SDL2pp::Point carteles_en(ventana.x - margen - ANCHO_CARTEL * escala_hud, margen);
-    dibujar_carteles(renderer, estado.dia, estado.minuto_del_dia, carteles_en, escala_hud);
-    int alto_carteles = (PASO_CARTELES * (CANTIDAD_CARTELES - 1) + ALTO_CARTEL) * escala_hud;
+    float escala_carteles = static_cast<float>(escala_hud) * AGRANDADO_CARTELES_HUD;
+    SDL2pp::Point carteles_en(ventana.x - margen - en_pixeles(ANCHO_CARTEL, escala_carteles),
+                              margen);
+    dibujar_carteles(renderer, estado.dia, estado.minuto_del_dia, carteles_en, escala_carteles);
+    int alto_carteles = en_pixeles(PASO_CARTELES * (CANTIDAD_CARTELES - 1) + ALTO_CARTEL,
+                                   escala_carteles);
+    int separacion_oro = en_pixeles(SEPARACION_CARTEL_ORO, escala_carteles);
     dibujar_oro(renderer, propio.gold,
-                SDL2pp::Point(carteles_en.x,
-                              carteles_en.y + alto_carteles + SEPARACION_CARTEL_ORO * escala_hud),
-                escala_hud);
+                SDL2pp::Point(carteles_en.x, carteles_en.y + alto_carteles + separacion_oro),
+                escala_carteles);
     SDL2pp::Point energia_en(ventana.x - margen - ANCHO_BARRA_HUD * escala_hud,
                              ventana.y - margen - ALTO_BARRA_HUD * escala_hud);
     dibujar_barra(renderer, propio.energy, estado.energia_maxima, ETIQUETA_ENERGIA, energia_en,
@@ -68,30 +76,33 @@ void Hud::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, const P
 }
 
 void Hud::dibujar_carteles(SDL2pp::Renderer& renderer, uint16_t dia, uint16_t minuto_del_dia,
-                           const SDL2pp::Point& esquina, int escala) {
+                           const SDL2pp::Point& esquina, float escala) {
     int alto = PASO_CARTELES * (CANTIDAD_CARTELES - 1) + ALTO_CARTEL;
+    int ancho_pantalla = en_pixeles(ANCHO_CARTEL, escala);
     renderer.Copy(carteles, SDL2pp::Rect(0, 0, ANCHO_CARTEL, alto),
-                  SDL2pp::Rect(esquina.x, esquina.y, ANCHO_CARTEL * escala, alto * escala));
-    escribir_centrado(
-            renderer, PREFIJO_DIA + std::to_string(dia),
-            SDL2pp::Rect(esquina.x, esquina.y, ANCHO_CARTEL * escala, ALTO_CARA_CARTEL * escala));
-    SDL2pp::Point cartel_hora(esquina.x, esquina.y + PASO_CARTELES * escala);
+                  SDL2pp::Rect(esquina.x, esquina.y, ancho_pantalla, en_pixeles(alto, escala)));
+    escribir_centrado(renderer, PREFIJO_DIA + std::to_string(dia),
+                      SDL2pp::Rect(esquina.x, esquina.y, ancho_pantalla,
+                                   en_pixeles(ALTO_CARA_CARTEL, escala)));
+    SDL2pp::Point cartel_hora(esquina.x, esquina.y + en_pixeles(PASO_CARTELES, escala));
     escribir_con_icono(renderer, icono_reloj, texto_hora(minuto_del_dia), cartel_hora, escala);
 }
 
 void Hud::dibujar_oro(SDL2pp::Renderer& renderer, uint32_t oro, const SDL2pp::Point& esquina,
-                      int escala) {
+                      float escala) {
     renderer.Copy(carteles, SDL2pp::Rect(0, 0, ANCHO_CARTEL, ALTO_CARTEL),
-                  SDL2pp::Rect(esquina.x, esquina.y, ANCHO_CARTEL * escala, ALTO_CARTEL * escala));
+                  SDL2pp::Rect(esquina.x, esquina.y, en_pixeles(ANCHO_CARTEL, escala),
+                               en_pixeles(ALTO_CARTEL, escala)));
     escribir_con_icono(renderer, icono_oro, std::to_string(oro), esquina, escala);
 }
 
 void Hud::escribir_con_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& icono,
-                             const std::string& texto, const SDL2pp::Point& cartel, int escala) {
+                             const std::string& texto, const SDL2pp::Point& cartel, float escala) {
     renderer.Copy(icono, SDL2pp::NullOpt,
-                  en_cartel(icono, cartel.x + RELLENO_CARTEL * escala, cartel.y, escala));
-    escribir(renderer, texto, cartel.x + (ANCHO_CARTEL - RELLENO_CARTEL) * escala,
-             cartel.y + ALTO_CARA_CARTEL * escala / 2, true);
+                  en_cartel(icono, cartel.x + en_pixeles(RELLENO_CARTEL, escala), cartel.y,
+                            escala));
+    escribir(renderer, texto, cartel.x + en_pixeles(ANCHO_CARTEL - RELLENO_CARTEL, escala),
+             cartel.y + en_pixeles(ALTO_CARA_CARTEL, escala) / 2, true);
 }
 
 void Hud::dibujar_barra(SDL2pp::Renderer& renderer, uint16_t valor, int maximo,

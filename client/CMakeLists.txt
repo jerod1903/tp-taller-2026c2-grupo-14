@@ -54,6 +54,7 @@ target_sources(taller_client
     gui/interfaz.cpp
     gui/lector_entrada.cpp
     gui/nombres/controlador_nombres.cpp
+    gui/indicadores/controlador_indicadores.cpp
     gui/calculadores/calculador_posicion.cpp
     gui/sprites/animador_sprites.cpp
     gui/sprites/entidad_grafica.cpp
@@ -123,6 +124,7 @@ target_sources(taller_client
     gui/fondo/oscurecer_ventana.h
     gui/menu-pausa/menu_pausa.h
     gui/nombres/controlador_nombres.h
+    gui/indicadores/controlador_indicadores.h
     gui/fin-del-dia/pantalla_fin_del_dia.h
     gui/juego-completado/pantalla_juego_completado.h
     gui/inventario/barra_inventario.h

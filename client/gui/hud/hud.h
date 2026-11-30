@@ -31,16 +31,16 @@ public:
 
 private:
     void dibujar_carteles(SDL2pp::Renderer& renderer, uint16_t dia, uint16_t minuto_del_dia,
-                          const SDL2pp::Point& esquina, int escala);
+                          const SDL2pp::Point& esquina, float escala);
     void dibujar_oro(SDL2pp::Renderer& renderer, uint32_t oro, const SDL2pp::Point& esquina,
-                     int escala);
+                     float escala);
     // Una barra vertical que se llena desde abajo, con la etiqueta arriba
     void dibujar_barra(SDL2pp::Renderer& renderer, uint16_t valor, int maximo, const char* etiqueta,
                        const SDL2pp::Point& esquina, int escala);
     // En el cartel que empieza en `cartel`: el icono a la izquierda y el texto alineado a la
     // derecha
     void escribir_con_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& icono,
-                            const std::string& texto, const SDL2pp::Point& cartel, int escala);
+                            const std::string& texto, const SDL2pp::Point& cartel, float escala);
     // Con una sombra abajo a la derecha. `x` es el borde izquierdo o, si `a_la_derecha`, el
     // derecho; el texto se centra en vertical en `centro_y`.
     void escribir(SDL2pp::Renderer& renderer, const std::string& texto, int x, int centro_y,

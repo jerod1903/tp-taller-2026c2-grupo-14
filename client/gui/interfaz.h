@@ -29,6 +29,7 @@
 #include "client/gui/mapa/mapa.h"
 #include "client/gui/mapa/transicion_area.h"
 #include "client/gui/menu-pausa/menu_pausa.h"
+#include "client/gui/indicadores/controlador_indicadores.h"
 #include "client/gui/nombres/controlador_nombres.h"
 #include "client/gui/sprites/capa.h"
 #include "client/gui/sprites/constructor_capas.h"
@@ -113,6 +114,7 @@ private:
     Fuente fuente;
     Fuente fuente_titulo;
     ControladorNombres controlador_nombres;
+    ControladorIndicadores controlador_indicadores;
     PanelChat panel_chat;
     MenuPausa menu_pausa;
     PantallaFinDelDia pantalla_fin_del_dia;
