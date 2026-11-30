@@ -35,6 +35,7 @@ public:
 
     bool place_decoration(const Position& cell, ItemType item) override;
     std::optional<ItemType> remove_decoration(const Position& cell) override;
+    void clear_decorations() override;
     bool has_decoration(const Position& cell) const override;
     bool has_plot(const Position& cell) const override;
     Chest* chest_at(const Position& cell) override;

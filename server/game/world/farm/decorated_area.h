@@ -13,6 +13,7 @@ class DecoratedArea {
 public:
     virtual bool place_decoration(const Position& cell, ItemType item) = 0;
     virtual std::optional<ItemType> remove_decoration(const Position& cell) = 0;
+    virtual void clear_decorations() = 0;
     virtual bool has_decoration(const Position& cell) const = 0;
     virtual bool has_plot(const Position& cell) const = 0;
     virtual Chest* chest_at(const Position& cell) = 0;

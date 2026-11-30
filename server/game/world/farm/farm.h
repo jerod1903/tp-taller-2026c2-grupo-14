@@ -74,6 +74,7 @@ public:
 
     bool place_decoration(const Position& cell, ItemType item) override;
     std::optional<ItemType> remove_decoration(const Position& cell) override;
+    void clear_decorations() override;
     bool has_decoration(const Position& cell) const override;
     bool has_plot(const Position& cell) const override;
     Chest* chest_at(const Position& cell) override;
@@ -103,6 +104,7 @@ private:
 
     // Pone en el piso, en su celda, lo que dejó cada animal.
     void collect_drops();
+    DecoratedArea* decorated_area_named(const std::string& area);
 };
 
 #endif  // FARM_H

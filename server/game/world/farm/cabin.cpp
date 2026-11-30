@@ -60,6 +60,11 @@ std::optional<ItemType> Cabin::remove_decoration(const Position& cell) {
     return removed;
 }
 
+void Cabin::clear_decorations() {
+    decorations.clear();
+    changed = true;
+}
+
 bool Cabin::has_decoration(const Position& cell) const { return decorations.contains(cell); }
 
 bool Cabin::has_plot(const Position&) const { return false; }

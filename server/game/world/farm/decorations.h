@@ -16,6 +16,7 @@ class Decorations {
 public:
     bool place(const Position& cell, ItemType item);
     std::optional<ItemType> remove(const Position& cell);
+    void clear();
 
     bool contains(const Position& cell) const;
     // El cofre de esa celda, o nullptr si no hay.

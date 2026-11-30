@@ -32,6 +32,10 @@ std::optional<ItemType> Decorations::remove(const Position& cell) {
     return item;
 }
 
+void Decorations::clear() {
+    decorations.clear();
+}
+
 bool Decorations::contains(const Position& cell) const { return decorations.contains(cell); }
 
 Chest* Decorations::chest_at(const Position& cell) {

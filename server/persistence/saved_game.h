@@ -65,11 +65,20 @@ struct SavedChest {
     bool operator==(const SavedChest&) const = default;
 };
 
+struct SavedDecoration {
+    std::string area;
+    Position cell{0, 0};
+    ItemType item = ItemType::Empty;
+
+    bool operator==(const SavedDecoration&) const = default;
+};
+
 struct SavedFarm {
     std::map<Position, SavedPlot> plots;
     std::map<Position, ItemType> ground_items;
     std::vector<SavedAnimal> animals;
     std::vector<SavedChest> chests;
+    std::optional<std::vector<SavedDecoration>> decorations;
 
     bool operator==(const SavedFarm&) const = default;
 };

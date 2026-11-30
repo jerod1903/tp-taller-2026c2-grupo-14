@@ -131,6 +131,16 @@ void add_chests(const maps::MapDefinition& map, const maps::MapArea& area,
     }
 }
 
+std::set<std::string> chest_ids(const maps::MapDefinition& map, const maps::MapArea& area) {
+    std::set<std::string> ids;
+    for (const maps::MapElement& element: map.elements) {
+        if (element.areaId == area.id && element.type == maps::ElementType::Chest) {
+            ids.insert(element.id);
+        }
+    }
+    return ids;
+}
+
 // La puerta es la primera house_door del área: se aparece ahí al entrar. Las camas van en los tiles
 // sleepable del cuarto, que se ocupan por filas de arriba a abajo y de izquierda a derecha.
 std::unique_ptr<Cabin> build_cabin(const maps::MapDefinition& map) {
@@ -149,7 +159,9 @@ std::unique_ptr<Cabin> build_cabin(const maps::MapDefinition& map) {
                                     " tiles sleepable y tiene que tener " +
                                     std::to_string(server_config().game.max_players));
     }
-    auto cabin = std::make_unique<Cabin>(area.id, build_grid(map, area, {door.id}),
+    std::set<std::string> passable = chest_ids(map, area);
+    passable.insert(door.id);
+    auto cabin = std::make_unique<Cabin>(area.id, build_grid(map, area, passable),
                                          Position{door.x, door.y}, std::move(bed_slots));
     add_chests(map, area, *cabin);
     return cabin;
