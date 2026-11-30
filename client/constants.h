@@ -270,6 +270,12 @@ inline const std::map<ChatKind, SDL_Color> COLORES_CHAT = {
 // hud.cpp: los carteles con el dia y la hora, el oro y la energia. Las medidas van en pixeles de
 // los assets; el HUD se dibuja a una escala entera
 inline constexpr int HORA_INICIO_DIA = 6;      // el minuto 0 del dia son las 6:00
+inline constexpr int HORA_EMPIEZA_NOCHE = 19;
+inline constexpr int HORA_NOCHE_CERRADA = 22;
+inline constexpr uint8_t OPACIDAD_NOCHE = 150;
+inline constexpr SDL_Color COLOR_NOCHE = {10, 10, 45, 255};
+inline const std::set<stardew::maps::AreaType> AREAS_CON_NOCHE = {stardew::maps::AreaType::Farm,
+                                                                 stardew::maps::AreaType::Village};
 inline constexpr int PASO_MINUTOS_RELOJ = 10;  // la hora se muestra de a 10 minutos
 inline const char* const PREFIJO_DIA = "Día ";
 inline constexpr int TAMANO_FUENTE_HUD = 26;

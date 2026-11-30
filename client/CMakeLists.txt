@@ -67,6 +67,7 @@ target_sources(taller_client
     gui/calculadores/calculador_camara.cpp
     gui/mapa/mapa.cpp
     gui/mapa/transicion_area.cpp
+    gui/mapa/noche.cpp
     gui/mapa-general/mapa_general.cpp
     gui/mapa-general/minimapa.cpp
     gui/mapa-general/dibujo_mapa.cpp
@@ -117,6 +118,7 @@ target_sources(taller_client
     gui/calculadores/calculador_camara.h
     gui/mapa/mapa.h
     gui/mapa/transicion_area.h
+    gui/mapa/noche.h
     gui/mapa-general/mapa_general.h
     gui/mapa-general/minimapa.h
     gui/mapa-general/dibujo_mapa.h

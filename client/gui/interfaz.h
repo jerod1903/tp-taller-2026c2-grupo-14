@@ -79,6 +79,8 @@ private:
     void dibujar_inventario(const EstadoJuego& estado);
     void congelar_lienzo(std::chrono::steady_clock::time_point ahora);
     void oscurecer(uint8_t opacidad);
+    void cubrir(const SDL_Color& color, uint8_t opacidad);
+    void dibujar_noche(const EstadoJuego& estado, const std::string& area);
     SDL2pp::SDL sdl;
     ControladorSonidos controlador_sonidos;
     SDL2pp::SDLImage sdl_image;
