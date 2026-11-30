@@ -15,6 +15,7 @@ public:
     // solo cuando cambia, no en cada tick.
     static FarmState farm_state(const Farm& farm);
     static DungeonState dungeon_state(const DungeonLevel& level);
+    static CabinState cabin_state(const Cabin& cabin);
 };
 
 #endif  // SNAPSHOT_BUILDER_H

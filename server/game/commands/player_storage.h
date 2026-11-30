@@ -18,7 +18,7 @@ struct ChestUpdate {
 };
 
 // Abrir cofres y mover objetos entre el inventario del jugador y el cofre que tiene abierto: lo
-// que usan ClickCommand y los comandos del cofre.
+// que usan CellCommand y los comandos del cofre.
 class PlayerStorage {
 public:
     // Abre el cofre más cercano del área del jugador, si alguno está a su alcance (chest_reach), y

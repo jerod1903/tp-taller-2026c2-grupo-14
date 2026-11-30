@@ -35,6 +35,38 @@ const Cabin& Farm::get_cabin() const { return *cabin; }
 
 SpawnPoint Farm::bed_spawn(uint32_t player_id) { return cabin->bed_spawn(player_id); }
 
+bool Farm::place_decoration(const Position& cell,
+                             ItemType item) {
+    bool placed = decorations.place(cell, item);
+    changed |= placed;
+    return placed;
+}
+
+std::optional<ItemType> Farm::remove_decoration(const Position& cell) {
+    std::optional<ItemType> removed = decorations.remove(cell);
+    changed |= removed.has_value();
+    return removed;
+}
+
+void Farm::clear_decorations() {
+    decorations.clear();
+    changed = true;
+}
+
+bool Farm::has_decoration(const Position& cell) const { return decorations.contains(cell); }
+
+bool Farm::has_plot(const Position& cell) const { return plots.contains(cell); }
+
+Chest* Farm::chest_at(const Position& cell) { return decorations.chest_at(cell); }
+
+std::map<Position, const Chest*> Farm::get_chests() const { return decorations.get_chests(); }
+
+const Decorations& Farm::get_decorations() const { return decorations; }
+
+bool Farm::is_walkable(const Position& pos) const {
+    return Location::is_walkable(pos) && !decorations.contains(pos);
+}
+
 bool Farm::add_animal(AnimalKind kind, const Position& pos) {
     const ServerConfig::Animals& config = server_config().animals;
     switch (kind) {
@@ -58,18 +90,22 @@ bool Farm::add_animal(AnimalKind kind, const Position& pos) {
 const std::vector<std::unique_ptr<Animal>>& Farm::get_animals() const { return animals; }
 
 SavedFarm Farm::saved() const {
-    SavedFarm saved{{}, ground_items, {}, {}};
+    SavedFarm saved{{}, ground_items, {}, {}, std::vector<SavedDecoration>{}};
     for (const auto& [pos, plot]: plots) {
         saved.plots.emplace(pos, SavedPlot{plot.soil, plot.crop.saved()});
     }
     for (const std::unique_ptr<Animal>& animal: animals) {
         saved.animals.push_back(animal->saved());
     }
-    for (const Location* location:
-         {static_cast<const Location*>(this), static_cast<const Location*>(cabin.get())}) {
-        for (const auto& [cell, chest]: location->get_chests()) {
-            saved.chests.push_back(SavedChest{location->get_name(), cell,
-                                              chest.get_inventory().get_state().slots});
+    for (const auto& [area_name, area]:
+         {std::pair<const std::string&, const DecoratedArea&>{name, *this},
+          {cabin->get_name(), *cabin}}) {
+        for (const auto& [cell, chest]: area.get_chests()) {
+            saved.chests.push_back(
+                    SavedChest{area_name, cell, chest->get_inventory().get_state().slots});
+        }
+        for (const auto& [cell, decoration]: area.get_decorations().get()) {
+            saved.decorations->push_back(SavedDecoration{area_name, cell, decoration->get_item()});
         }
     }
     return saved;
@@ -90,20 +126,34 @@ void Farm::restore(const SavedFarm& saved) {
             animals.back()->restore(animal);
         }
     }
-    for (const SavedChest& saved_chest: saved.chests) {
-        Location* location = nullptr;
-        if (saved_chest.area == name) {
-            location = this;
-        } else if (saved_chest.area == cabin->get_name()) {
-            location = cabin.get();
+    if (saved.decorations) {
+        clear_decorations();
+        cabin->clear_decorations();
+        for (const SavedDecoration& decoration: *saved.decorations) {
+            if (DecoratedArea* area = decorated_area_named(decoration.area)) {
+                area->place_decoration(decoration.cell, decoration.item);
+            }
         }
+    }
+    for (const SavedChest& saved_chest: saved.chests) {
+        DecoratedArea* area_decorations = decorated_area_named(saved_chest.area);
         // Un cofre que ya no está en el mapa (o de un área desconocida) se ignora
-        Chest* chest = location ? location->chest_at(saved_chest.cell) : nullptr;
+        Chest* chest = area_decorations ? area_decorations->chest_at(saved_chest.cell) : nullptr;
         if (chest) {
             chest->get_inventory().restore(InventoryState{0, saved_chest.slots});
         }
     }
     changed = true;
+}
+
+DecoratedArea* Farm::decorated_area_named(const std::string& area) {
+    if (area == name) {
+        return this;
+    }
+    if (area == cabin->get_name()) {
+        return cabin.get();
+    }
+    return nullptr;
 }
 
 void Farm::start_new_day() {

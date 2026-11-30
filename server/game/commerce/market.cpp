@@ -136,7 +136,7 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
         if (farm.count_animals(*kind) + quantity > max_animals(*kind)) {
             return reply(merchant, "No entran más en tu granja");
         }
-        player.add_gold(-total);
+        player.spend_gold(total);
         for (int i = 0; i < quantity; ++i) {
             farm.add_animal(*kind, animal_spawn);
         }
@@ -146,7 +146,7 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
     if (player.room_for(item) < quantity) {
         return reply(merchant, "No te entra en el inventario");
     }
-    player.add_gold(-total);
+    player.spend_gold(total);
     player.receive(item, static_cast<uint8_t>(quantity));
     return reply(merchant, "¡Listo! Pagaste " + std::to_string(total) + " monedas", true);
 }

@@ -6,7 +6,7 @@
 
 #include "common/farm_dto.h"
 #include "server/config/server_config.h"
-#include "server/game/commands/click_command.h"
+#include "server/game/commands/cell_command.h"
 #include "server/game/world/dungeon/dungeon_level.h"
 #include "tests/fake_game_context.h"
 #include "tests/world_helpers.h"
@@ -60,8 +60,8 @@ protected:
 TEST_F(PickaxeTest, StrikingOreAheadConsumesEnergyAndGivesItem) {
     const int energy_before = context.player.get_energy();
 
-    ClickCommand(FakeGameContext::PLAYER_ID,
-                 ClickRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
+    CellCommand(FakeGameContext::PLAYER_ID,
+                 CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
             .execute(context);
     EXPECT_EQ(context.player.get_energy(), energy_before - server_config().energy.mine);
     EXPECT_EQ(context.player.count(ItemType::Coal), 1);
@@ -69,8 +69,8 @@ TEST_F(PickaxeTest, StrikingOreAheadConsumesEnergyAndGivesItem) {
 }
 
 TEST_F(PickaxeTest, MiningShowsThePlayerUsingThePickaxe) {
-    ClickCommand(FakeGameContext::PLAYER_ID,
-                 ClickRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
+    CellCommand(FakeGameContext::PLAYER_ID,
+                 CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
             .execute(context);
     EXPECT_EQ(context.player.action(), EntityAction::Attacking);
 }

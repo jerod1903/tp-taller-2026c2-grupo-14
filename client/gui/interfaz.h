@@ -58,6 +58,7 @@ private:
                       std::chrono::steady_clock::time_point ahora);
     SDL2pp::Rect calcular_camara(const EntidadGrafica& propio);
     void agregar_camas(const std::string& area, std::vector<Sprite>& sprites);
+    void agregar_muebles(const std::vector<PlacedDecoration>& muebles, std::vector<Sprite>& sprites);
     void agregar_granja(const FarmState& granja, std::vector<Sprite>& sprites);
     void agregar_mina(const DungeonState& nivel, std::vector<Sprite>& sprites);
     void agregar_entidades(const std::string& area, std::chrono::steady_clock::time_point ahora,

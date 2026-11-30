@@ -36,7 +36,13 @@ enum class ItemType : uint8_t {
     Lapis,
     Silver,
     GoldOre,
-    Chest
+    Chest,
+    Barrel,
+    Crate,
+    Statue,
+    Lamp,
+    Flowers,
+    Torch
 };
 
 enum class SoilType : uint8_t { Dirt, Tilled };
@@ -71,18 +77,40 @@ struct GroundItem {
     bool operator==(const GroundItem&) const = default;
 };
 
-// Las celdas trabajadas con la pala y los objetos del piso del área areaId. Se manda completo cada
-// vez que algo cambia, a todos los jugadores de la partida. Una celda que no está en la lista no
-// se cavó.
+// Un mueble colocado en la granja o la cabaña, en la celda x, y.
+struct PlacedDecoration {
+    uint16_t x;
+    uint16_t y;
+    ItemType item;
+
+    bool operator==(const PlacedDecoration&) const = default;
+};
+
+// Las celdas trabajadas con la pala, los objetos del piso y los muebles del área areaId. Se manda
+// completo cada vez que algo cambia, a todos los jugadores de la partida. Una celda que no está en
+// la lista no se cavó.
 // En el cable: tag GameMsg::FarmState, areaId, u16 cantidad y, por cada celda,
 // u16 x, u16 y, u8 soil, u8 crop, u8 stage, u8 needsWater, u8 readyToHarvest; después u16
-// cantidad y, por cada objeto, u16 x, u16 y, u8 item.
+// cantidad y, por cada objeto, u16 x, u16 y, u8 item; después u16 cantidad y, por cada decoración,
+// u16 x, u16 y, u8 item.
 struct FarmState {
     std::string areaId;
     std::vector<FarmTile> tiles = {};
     std::vector<GroundItem> items = {};
+    std::vector<PlacedDecoration> decorations = {};
 
     bool operator==(const FarmState&) const = default;
+};
+
+// Los muebles del área areaId. Se manda completo cada vez que algo cambia, a todos los jugadores de
+// la partida. Una celda que no está en la lista no tiene mueble.
+// En el cable: tag GameMsg::CabinState, areaId, u16 cantidad y, por cada mueble, u16 x, u16 y,
+// u8 item.
+struct CabinState {
+    std::string areaId;
+    std::vector<PlacedDecoration> decorations = {};
+
+    bool operator==(const CabinState&) const = default;
 };
 
 

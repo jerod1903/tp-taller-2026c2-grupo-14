@@ -17,6 +17,7 @@
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
 #include "client/mapa-general/mundo.h"
+#include "common/decoration.h"
 #include "common/map/CabinInterior.h"
 
 Interfaz::Interfaz():
@@ -469,6 +470,12 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
         }
         sprites = mapa->elementos();
         agregar_camas(area, sprites);
+        if (es_granja) {
+            agregar_muebles(estado.granja.decorations, sprites);
+        }
+        if (estado.cabana.areaId == area) {
+            agregar_muebles(estado.cabana.decorations, sprites);
+        }
     }
     if (es_granja) {
         agregar_granja(estado.granja, sprites);
@@ -494,6 +501,20 @@ SDL2pp::Rect Interfaz::calcular_camara(const EntidadGrafica& propio) {
     SDL2pp::Rect calculada = calculador_camara.calcular(propio.centro(), ancho_mapa, alto_mapa);
     camara = calculada;
     return calculada;
+}
+
+void Interfaz::agregar_muebles(const std::vector<PlacedDecoration>& muebles,
+                               std::vector<Sprite>& sprites) {
+    for (const PlacedDecoration& mueble: muebles) {
+        std::optional<DecorationSpec> spec = decoration_spec(mueble.item);
+        std::optional<Sprite> sprite =
+                spec ? mapa->sprite_elemento(spec->sprite, mueble.x, mueble.y, spec->width,
+                                             spec->height) :
+                       std::nullopt;
+        if (sprite) {
+            sprites.push_back(*sprite);
+        }
+    }
 }
 
 void Interfaz::agregar_camas(const std::string& area, std::vector<Sprite>& sprites) {

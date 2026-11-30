@@ -1,8 +1,10 @@
 #include "server/config/server_config.h"
 
 #include <limits>
+#include <map>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <toml++/toml.hpp>
 
@@ -320,13 +322,40 @@ void check_buyback(int price, int buyback, const std::string& key) {
     }
 }
 
+std::vector<ServerConfig::DecorationOffer> read_decorations(const TomlTableReader& market) {
+    static const std::map<std::string, ItemType> items = {
+            {"chest", ItemType::Chest},   {"barrel", ItemType::Barrel},
+            {"crate", ItemType::Crate},   {"statue", ItemType::Statue},
+            {"lamp", ItemType::Lamp},     {"flowers", ItemType::Flowers},
+            {"torch", ItemType::Torch}};
+    std::vector<ServerConfig::DecorationOffer> offers;
+    const toml::array* array = market.optionalArray("decorations");
+    if (array == nullptr) {
+        return offers;
+    }
+    for (const toml::node& node: *array) {
+        const toml::table* table = node.as_table();
+        if (table == nullptr) {
+            throw std::runtime_error("market.decorations tiene que ser una lista de tablas");
+        }
+        TomlTableReader offer(*table, "market.decorations");
+        std::string item = offer.requiredValue<std::string>("item");
+        if (!items.contains(item)) {
+            throw std::runtime_error("market.decorations: mueble desconocido " + item);
+        }
+        offers.push_back({offer.requiredValue<std::string>("name"), items.at(item),
+                          positive(offer.requiredInt("price"), "price")});
+    }
+    return offers;
+}
+
 // Necesita los precios de los animales, que se leen en [animals.*].
 ServerConfig::Market read_market(const toml::table& root, const ServerConfig::Animals& animals) {
     TomlTableReader market = section(root, "market");
     ServerConfig::Market read{positive(required_float(market, "reach"), "reach"),
                               positive(market.requiredInt("cow_buyback"), "cow_buyback"),
                               positive(market.requiredInt("chicken_buyback"), "chicken_buyback"),
-                              positive(market.requiredInt("chest_price"), "chest_price")};
+                              read_decorations(market)};
     check_buyback(animals.cow.price, read.cow_buyback, "cow_buyback");
     check_buyback(animals.chicken.price, read.chicken_buyback, "chicken_buyback");
     return read;

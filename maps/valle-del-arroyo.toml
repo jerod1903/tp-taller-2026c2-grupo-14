@@ -8863,13 +8863,13 @@ y = 6
 
 [[elements]]
 area = 'pueblo'
-height = 2
+height = 1
 id = 'statue-1'
 layer = 'structure'
 type = 'statue'
 width = 2
 x = 14
-y = 12
+y = 13
 
 [[elements]]
 area = 'pueblo'

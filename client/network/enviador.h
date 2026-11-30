@@ -19,7 +19,7 @@ public:
     void enviar_chat(const std::string& texto);
     void interactuar();
     void escribiendo(bool valor);
-    void clickear(const ClickRequest& click);
+    void clickear(const CellRequest& click);
     void invitar();
     void listo_para_manana();
     void transferir(const ChestSlotRequest& slot);

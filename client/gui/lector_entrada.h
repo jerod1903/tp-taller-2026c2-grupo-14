@@ -46,7 +46,7 @@ private:
     void leer_mapa_general(const SDL_Event& evento);
     void leer_cofre(const SDL_Event& evento, Entrada& entrada);
     bool mapa_general_abierto() const;
-    ClickRequest casilla_clickeada(int x, int y) const;
+    CellRequest casilla_clickeada(int x, int y) const;
     void alternar_pantalla_completa();
     SDL2pp::Window& ventana;
     SDL2pp::Renderer& renderer;

@@ -17,7 +17,7 @@ struct Entrada {
     std::optional<std::string> mensaje_chat;
     bool interactuar = false;
     std::optional<bool> escribiendo;
-    std::optional<ClickRequest> click;
+    std::optional<CellRequest> click;
     bool invitar = false;
     bool listo_para_manana = false;  // dio el Ok en la pantalla de fin de día
     // Con el panel del cofre abierto: click izquierdo pasa la pila, derecho la parte

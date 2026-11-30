@@ -52,6 +52,15 @@ public:
     static constexpr const char* GIFT_NONE_PENDING = "No tenés ningún regalo para contestar";
     static constexpr const char* GIFT_GONE = "El regalo ya no está";
     static constexpr const char* GIFT_NO_ROOM = "No te entra en el inventario";
+    static constexpr const char* DECORATION_NOT_SELECTED =
+            "Elegí en la barra el mueble que querés poner";
+    static constexpr const char* DECORATION_WRONG_AREA = "Los muebles van en la granja o la cabaña";
+    static constexpr const char* DECORATION_TOO_FAR = "Tiene que ser una celda pegada a la tuya";
+    static constexpr const char* DECORATION_CELL_TAKEN = "Ahí no se puede poner";
+    static constexpr const char* DECORATION_NOTHING_HERE = "Ahí no hay ningún mueble";
+    static constexpr const char* DECORATION_CHEST_IN_USE = "Alguien está usando ese cofre";
+    static constexpr const char* DECORATION_CHEST_NOT_EMPTY = "Vaciá el cofre antes de levantarlo";
+    static constexpr const char* DECORATION_NO_ROOM = "No te entra en el inventario";
     // Respuestas a GameOp::Invite, por el chat como mensaje de sistema.
     static constexpr const char* INVITE_CODE = "Código para invitar: ";
     static constexpr const char* INVITE_NOT_OWNER = "Solo quien creó la partida puede invitar";

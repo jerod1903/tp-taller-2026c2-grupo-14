@@ -241,7 +241,25 @@ bool ServerProtocol::send_farm_state(const FarmState& farm) {
            std::all_of(farm.items.begin(), farm.items.end(), [this](const GroundItem& item) {
                return baseProtocol.send_u16(item.x) && baseProtocol.send_u16(item.y) &&
                       baseProtocol.send_u8(static_cast<uint8_t>(item.item));
-           });
+           }) &&
+           send_count(farm.decorations.size()) &&
+           std::all_of(farm.decorations.begin(), farm.decorations.end(),
+                          [this](const PlacedDecoration& decoration) {
+                              return baseProtocol.send_u16(decoration.x) &&
+                                     baseProtocol.send_u16(decoration.y) &&
+                                     baseProtocol.send_u8(static_cast<uint8_t>(decoration.item));
+                          });
+}
+
+bool ServerProtocol::send_cabin_state(const CabinState& cabin) {
+    return send_game_msg(GameMsg::CabinState) && baseProtocol.send_string(cabin.areaId) &&
+           send_count(cabin.decorations.size()) &&
+           std::all_of(cabin.decorations.begin(), cabin.decorations.end(),
+                       [this](const PlacedDecoration& decoration) {
+                           return baseProtocol.send_u16(decoration.x) &&
+                                  baseProtocol.send_u16(decoration.y) &&
+                                  baseProtocol.send_u8(static_cast<uint8_t>(decoration.item));
+                       });
 }
 
 bool ServerProtocol::send_dungeon_state(const DungeonState& dungeon) {
@@ -298,14 +316,14 @@ std::optional<CharacterAppearance> ServerProtocol::recv_appearance() {
     return CharacterAppearance{*hair_style, *hair_color, *shirt, *pants, *hat};
 }
 
-std::optional<ClickRequest> ServerProtocol::recv_click() {
+std::optional<CellRequest> ServerProtocol::recv_cell() {
     std::optional<uint16_t> x = baseProtocol.recv_u16();
     if (!x)
         return std::nullopt;
     std::optional<uint16_t> y = baseProtocol.recv_u16();
     if (!y)
         return std::nullopt;
-    return ClickRequest{*x, *y};
+    return CellRequest{*x, *y};
 }
 
 std::optional<ChestSlotRequest> ServerProtocol::recv_chest_slot() {

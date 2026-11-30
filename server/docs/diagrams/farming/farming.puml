@@ -12,14 +12,14 @@ interface PlayerFarming {
 }
 
 package "Click: según la celda" {
-  class ClickCommand {
+  class CellCommand {
     - cell: Position
     + execute(GameContext&)
   }
-  abstract class ClickAction {
+  abstract class CellAction {
     + {abstract} try_at(Player, GameContext, Position): bool
   }
-  class "click_actions()" as click_actions << (F,#AAAAAA) >> {
+  class "cell_actions()" as cell_actions << (F,#AAAAAA) >> {
     UseTool
   }
   class UseTool
@@ -77,9 +77,9 @@ package "Chat: cheats" {
 class World
 class Location
 
-ClickCommand ..> click_actions : prueba en orden
-click_actions o-- ClickAction
-ClickAction <|-- UseTool
+CellCommand ..> cell_actions : prueba en orden
+cell_actions o-- CellAction
+CellAction <|-- UseTool
 UseTool ..> tool_for : el ítem elegido
 tool_for ..> Tool
 Tool <|-- Shovel

@@ -193,10 +193,10 @@ bool LectorEntrada::mapa_general_abierto() const {
     return mapa_general && mapa_general->abierto();
 }
 
-ClickRequest LectorEntrada::casilla_clickeada(int x, int y) const {
+CellRequest LectorEntrada::casilla_clickeada(int x, int y) const {
     int x_mundo = x / vista.escala + vista.camara->x;
     int y_mundo = y / vista.escala + vista.camara->y;
-    return ClickRequest{static_cast<uint16_t>(x_mundo / TAMANO_TILE),
+    return CellRequest{static_cast<uint16_t>(x_mundo / TAMANO_TILE),
                         static_cast<uint16_t>(y_mundo / TAMANO_TILE)};
 }
 

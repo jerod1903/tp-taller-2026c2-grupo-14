@@ -38,7 +38,7 @@ public:
     std::optional<SelectSlotRequest> recv_select_slot();
     std::optional<ChatRequest> recv_chat();
     std::optional<TypingRequest> recv_typing();
-    std::optional<ClickRequest> recv_click();
+    std::optional<CellRequest> recv_cell();
     std::optional<ChestSlotRequest> recv_chest_slot();
 
     bool send_location_data(const LocationData& location);
@@ -49,6 +49,7 @@ public:
     bool send_chat_message(const ChatMessage& message);
     bool send_enable_multiplayer(const EnableMultiplayerResponse& response);
     bool send_farm_state(const FarmState& farm);
+    bool send_cabin_state(const CabinState& cabin);
     bool send_dungeon_state(const DungeonState& dungeon);
     bool send_day_ended(const DayEnded& day);
     bool send_chest_state(const ChestState& chest);

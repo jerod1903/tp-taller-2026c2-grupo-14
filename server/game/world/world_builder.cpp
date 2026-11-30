@@ -1,6 +1,7 @@
 #include "server/game/world/world_builder.h"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -122,12 +123,23 @@ const maps::MapElement& element_of_type(const maps::MapDefinition& map, const ma
 }
 
 // Un cofre vacío por cada elemento chest del área, en su celda.
-void add_chests(const maps::MapDefinition& map, const maps::MapArea& area, Location& location) {
+void add_chests(const maps::MapDefinition& map, const maps::MapArea& area,
+                DecoratedArea& area_decorations) {
     for (const maps::MapElement& element: map.elements) {
         if (element.areaId == area.id && element.type == maps::ElementType::Chest) {
-            location.add_chest(Position{element.x, element.y});
+            area_decorations.place_decoration(Position{element.x, element.y}, ItemType::Chest);
         }
     }
+}
+
+std::set<std::string> chest_ids(const maps::MapDefinition& map, const maps::MapArea& area) {
+    std::set<std::string> ids;
+    for (const maps::MapElement& element: map.elements) {
+        if (element.areaId == area.id && element.type == maps::ElementType::Chest) {
+            ids.insert(element.id);
+        }
+    }
+    return ids;
 }
 
 // La puerta es la primera house_door del área: se aparece ahí al entrar. Las camas van en los tiles
@@ -148,7 +160,9 @@ std::unique_ptr<Cabin> build_cabin(const maps::MapDefinition& map) {
                                     " tiles sleepable y tiene que tener " +
                                     std::to_string(server_config().game.max_players));
     }
-    auto cabin = std::make_unique<Cabin>(area.id, build_grid(map, area, {door.id}),
+    std::set<std::string> passable = chest_ids(map, area);
+    passable.insert(door.id);
+    auto cabin = std::make_unique<Cabin>(area.id, build_grid(map, area, passable),
                                          Position{door.x, door.y}, std::move(bed_slots));
     add_chests(map, area, *cabin);
     return cabin;
@@ -265,8 +279,18 @@ const std::map<maps::ElementType, std::string> MERCHANT_NAMES = {
         {maps::ElementType::MerchantPierre, "Pierre"},
         {maps::ElementType::MerchantRobin, "Robin"}};
 
-// Lo que vende y compra cada uno. Robin solo vende cofres hasta que estén los muebles (su
-// catálogo rotativo de 7 productos por día va con ellos).
+std::vector<Offer> robin_catalog() {
+    const std::vector<ServerConfig::DecorationOffer>& decorations =
+            server_config().market.decorations;
+    std::vector<Offer> catalog;
+    std::transform(decorations.begin(), decorations.end(), std::back_inserter(catalog),
+                   [](const ServerConfig::DecorationOffer& decoration) {
+                       return Offer{decoration.name, decoration.item, decoration.price};
+                   });
+    return catalog;
+}
+
+// Lo que vende y compra cada uno.
 Merchant build_merchant(maps::ElementType type, const Position& pos) {
     const ServerConfig::Species& cow = server_config().animals.cow;
     const ServerConfig::Species& chicken = server_config().animals.chicken;
@@ -303,7 +327,7 @@ Merchant build_merchant(maps::ElementType type, const Position& pos) {
                          {"oro", ItemType::GoldOre, mining.gold.price}});
     }
     if (type == maps::ElementType::MerchantRobin) {
-        return Merchant(name, pos, {{"cofre", ItemType::Chest, market.chest_price}}, {});
+        return Merchant(name, pos, robin_catalog(), {});
     }
     return Merchant(name, pos, {}, {});
 }

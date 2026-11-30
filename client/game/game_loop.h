@@ -29,6 +29,7 @@ private:
     void aplicar_inventario(const ServerGameMessage& mensaje);
     void aplicar_chat(const ServerGameMessage& mensaje);
     void aplicar_granja(const ServerGameMessage& mensaje);
+    void aplicar_cabana(const ServerGameMessage& mensaje);
     void aplicar_mina(const ServerGameMessage& mensaje);
     void aplicar_fin_del_dia(const ServerGameMessage& mensaje);
     void aplicar_cofre(const ServerGameMessage& mensaje);

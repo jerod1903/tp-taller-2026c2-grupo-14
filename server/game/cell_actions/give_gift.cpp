@@ -1,4 +1,4 @@
-#include "server/game/clicks/give_gift.h"
+#include "server/game/cell_actions/give_gift.h"
 
 #include <optional>
 

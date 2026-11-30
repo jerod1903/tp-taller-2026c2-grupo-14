@@ -28,6 +28,7 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         market(build_market(map, *world)),
         chests(*world),
         gift_offers(*world),
+        decorations(*world, chests),
         player_sessions(std::move(world_id), *world) {
     if (saved) {
         world->restore(*saved);
@@ -61,6 +62,9 @@ void Game::run() {
             broadcast_snapshot();
             if (world->get_farm().take_changes()) {
                 player_sessions.broadcast(SnapshotBuilder::farm_state(world->get_farm()));
+            }
+            if (world->get_cabin().take_changes()) {
+                player_sessions.broadcast(SnapshotBuilder::cabin_state(world->get_cabin()));
             }
             Dungeon& dungeon = world->get_dungeon();
             for (int depth = 0; depth < Dungeon::LEVEL_COUNT; ++depth) {
@@ -111,6 +115,8 @@ PlayerDay& Game::day() { return *this; }
 PlayerStorage& Game::storage() { return chests; }
 
 PlayerGifts& Game::gifts() { return gift_offers; }
+
+PlayerDecoration& Game::decor() { return decorations; }
 
 void Game::ready_for_next_day(uint32_t player_id) {
     if (vote && vote->vote(player_id)) {

@@ -1,0 +1,23 @@
+#include "server/game/commands/place_decoration_command.h"
+
+#include <optional>
+#include <string>
+
+#include "server/game/characters/player.h"
+#include "server/game/commands/game_context.h"
+
+PlaceDecorationCommand::PlaceDecorationCommand(uint32_t player_id, const CellRequest& request):
+        GameCommand(player_id), cell{static_cast<int>(request.x), static_cast<int>(request.y)} {}
+
+void PlaceDecorationCommand::execute(GameContext& context) {
+    Player* player = context.characters().find_player(player_id);
+    if (player == nullptr || player->is_unconscious()) {
+        return;
+    }
+    std::optional<std::string> rejected = context.decor().place(*player, cell);
+    if (rejected) {
+        context.sessions().send_to(player_id, ChatMessage{ChatKind::System, "", *rejected});
+    } else {
+        context.sessions().send_to(player_id, player->get_inventory_state());
+    }
+}

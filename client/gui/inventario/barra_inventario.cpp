@@ -1,5 +1,6 @@
 #include "client/gui/inventario/barra_inventario.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -7,6 +8,8 @@
 
 #include "client/constants.h"
 #include "client/gui/rutas.h"
+#include "common/decoration.h"
+#include "common/map/MapSprites.h"
 
 namespace {
 void pintar(SDL2pp::Renderer& renderer, const SDL_Color& color) {
@@ -37,12 +40,27 @@ void copiar_centrado(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
                   SDL2pp::Rect(caja.x + (caja.w - origen.w) / 2, caja.y + (caja.h - origen.h) / 2,
                                origen.w, origen.h));
 }
+void copiar_ajustado(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
+                     const SDL2pp::Rect& origen, const SDL2pp::Rect& caja) {
+    float escala = std::min({1.0f, static_cast<float>(caja.w) / static_cast<float>(origen.w),
+                             static_cast<float>(caja.h) / static_cast<float>(origen.h)});
+    int ancho = static_cast<int>(static_cast<float>(origen.w) * escala);
+    int alto = static_cast<int>(static_cast<float>(origen.h) * escala);
+    renderer.Copy(textura, origen,
+                  SDL2pp::Rect(caja.x + (caja.w - ancho) / 2, caja.y + (caja.h - alto) / 2, ancho,
+                               alto));
+}
 }  // namespace
 
 BarraInventario::BarraInventario(SDL2pp::Renderer& renderer):
         hoja_cultivos(renderer, RUTA_HOJA_CULTIVOS), hoja_minerales(renderer, RUTA_HOJA_MINERALES) {
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
         iconos.try_emplace(item, renderer, ruta);
+    }
+    for (const auto& [item, spec]: decoration_specs()) {
+        hojas_muebles.try_emplace(
+                item, renderer,
+                std::string(CARPETA_ASSETS) + stardew::maps::ELEMENT_SPRITES.at(spec.sprite).sheet);
     }
 }
 
@@ -88,6 +106,14 @@ void BarraInventario::dibujar_icono(SDL2pp::Renderer& renderer, const InventoryS
     auto mineral = ICONOS_MINERALES.find(slot.item);
     if (mineral != ICONOS_MINERALES.end()) {
         copiar_centrado(renderer, hoja_minerales, mineral->second, caja);
+        return;
+    }
+    auto hoja_mueble = hojas_muebles.find(slot.item);
+    if (hoja_mueble != hojas_muebles.end()) {
+        const stardew::maps::SpriteRect& rect =
+                stardew::maps::ELEMENT_SPRITES.at(decoration_spec(slot.item)->sprite).rect;
+        copiar_ajustado(renderer, hoja_mueble->second,
+                        SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height), caja);
         return;
     }
     auto icono = iconos.find(slot.item);

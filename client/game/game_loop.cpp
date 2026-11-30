@@ -111,6 +111,7 @@ void GameLoop::procesar_mensajes() {
             {indice<InventoryState>(), &GameLoop::aplicar_inventario},
             {indice<ChatMessage>(), &GameLoop::aplicar_chat},
             {indice<FarmState>(), &GameLoop::aplicar_granja},
+            {indice<CabinState>(), &GameLoop::aplicar_cabana},
             {indice<DungeonState>(), &GameLoop::aplicar_mina},
             {indice<DayEnded>(), &GameLoop::aplicar_fin_del_dia},
             {indice<ChestState>(), &GameLoop::aplicar_cofre},
@@ -170,6 +171,10 @@ void GameLoop::aplicar_chat(const ServerGameMessage& mensaje) {
 
 void GameLoop::aplicar_granja(const ServerGameMessage& mensaje) {
     estado.granja = std::get<FarmState>(mensaje);
+}
+
+void GameLoop::aplicar_cabana(const ServerGameMessage& mensaje) {
+    estado.cabana = std::get<CabinState>(mensaje);
 }
 
 void GameLoop::aplicar_mina(const ServerGameMessage& mensaje) {
