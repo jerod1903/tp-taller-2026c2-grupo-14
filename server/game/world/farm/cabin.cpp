@@ -42,7 +42,9 @@ bool Cabin::is_in_bed(const Player& player) const {
     }
     const Position& corner = bed->second;
     const Position& pos = player.get_position();
-    return pos.x >= corner.x && pos.x < corner.x + stardew::maps::BED_WIDTH && pos.y >= corner.y &&
+    // Sobre la frazada: la fila de arriba de la cabecera se camina, pero es pasar por detrás
+    return pos.x >= corner.x && pos.x < corner.x + stardew::maps::BED_WIDTH &&
+           pos.y >= corner.y + stardew::maps::BED_HEAD_HEIGHT &&
            pos.y < corner.y + stardew::maps::BED_HEIGHT;
 }
 

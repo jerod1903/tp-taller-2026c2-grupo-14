@@ -127,6 +127,14 @@ void Game::ready_for_next_day(uint32_t player_id) {
 
 void Game::end_day() { world->end_day(); }
 
+bool Game::go_to_sleep(const Player& player) {
+    if (connected_players().size() != 1 || !world->get_cabin().is_in_bed(player)) {
+        return false;
+    }
+    world->end_day();
+    return true;
+}
+
 void Game::open_vote() {
     vote.emplace(connected_players());
     send_vote();

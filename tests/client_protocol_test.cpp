@@ -220,7 +220,7 @@ TEST_F(ClientGameProtocolTest, RecvsGameCompleted) {
 TEST_F(ClientGameProtocolTest, RecvsSnapshotWithEveryPlayer) {
     ServerProtocol server(std::move(*server_socket));
     const PlayerState walking{7, "granja", 14500, 3250, -1, 1, 100, 270, 500};
-    const PlayerState still{9, "pueblo", 0, 0, 0, 0, 1, 2, 3};
+    const PlayerState still{9, "cabana", 0, 0, 0, 0, 1, 2, 3, false, true};
     ASSERT_TRUE(server.send_snapshot(Snapshot{42, 3, 125, {walking, still}, {}}));
     ServerGameMessage message = client->recvGameMessage();
     ASSERT_TRUE(std::holds_alternative<Snapshot>(message));

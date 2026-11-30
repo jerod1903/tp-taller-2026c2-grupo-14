@@ -51,6 +51,7 @@ public:
     PlayerDecoration& decor() override;
     void ready_for_next_day(uint32_t player_id) override;
     void end_day() override;
+    bool go_to_sleep(const Player& player) override;
 
     void start() override;
     void run() override;

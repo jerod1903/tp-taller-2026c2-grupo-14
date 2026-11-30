@@ -248,7 +248,7 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         if (camara && !transicion.activa(ahora)) {
             controlador_nombres.dibujar(entidades, it_jugador->second.area(), *camara, escala);
             controlador_indicadores.dibujar(estado, camas, it_jugador->second.area(), *camara,
-                                            escala);
+                                            escala, escala_interfaz);
         }
         dibujar_inventario(estado);
     }

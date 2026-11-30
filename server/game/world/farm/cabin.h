@@ -29,7 +29,7 @@ public:
     SpawnPoint bed_spawn(uint32_t player_id);
     // Las camas que ya tienen dueño, por player_id.
     const std::map<uint32_t, Position>& get_beds() const;
-    // Si está parado sobre su propia cama.
+    // Si está parado sobre la frazada de su propia cama (no detrás de la cabecera).
     bool is_in_bed(const Player& player) const;
     std::size_t bed_slot_count() const;
 

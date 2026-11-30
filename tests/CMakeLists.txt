@@ -3,6 +3,7 @@ target_sources(taller_tests
     # .cpp files
     creature_test.cpp
     dungeon_test.cpp
+    go_to_sleep_test.cpp
     client_protocol_test.cpp
     config_test.cpp
     animador_sprites_test.cpp
@@ -122,6 +123,7 @@ target_sources(taller_tests
     ../server/game/interactions/milk.cpp
     ../server/game/interactions/harvest.cpp
     ../server/game/interactions/pick_up.cpp
+    ../server/game/interactions/go_to_sleep.cpp
     ../server/game/interactions/open_nearby_chest.cpp
     ../server/game/cell_actions/cell_action.cpp
     ../server/game/cell_actions/talk_to_merchant.cpp
