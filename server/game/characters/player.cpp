@@ -1,6 +1,7 @@
 #include "server/game/characters/player.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <string>
 #include <utility>
@@ -35,6 +36,19 @@ const std::string& Player::get_name() const { return name; }
 int Player::get_gold() const { return gold; }
 
 int Player::get_energy() const { return energy; }
+
+int Player::get_max_health() const { return max_health; }
+
+int Player::get_max_energy() const { return max_energy; }
+
+void Player::boost_max_stats(float fraction) {
+    int extra_health = static_cast<int>(std::lround(max_health * fraction));
+    int extra_energy = static_cast<int>(std::lround(max_energy * fraction));
+    max_health += extra_health;
+    max_energy += extra_energy;
+    health += extra_health;
+    energy += extra_energy;
+}
 
 void Player::add_gold(int amount) { gold = std::max(0, gold + amount); }
 

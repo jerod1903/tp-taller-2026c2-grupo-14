@@ -71,3 +71,59 @@ TEST_F(PlayerTest, BeingHurtShowsOverAttacking) {
     player.take_damage(1);
     EXPECT_EQ(player.action(), EntityAction::Hurt);
 }
+
+TEST_F(PlayerTest, SpendGoldChecksBalanceAndPositiveAmount) {
+    EXPECT_FALSE(player.spend_gold(0));
+    EXPECT_FALSE(player.spend_gold(-10));
+    EXPECT_FALSE(player.spend_gold(GOLD + 1));
+    EXPECT_EQ(player.get_gold(), GOLD);
+
+    EXPECT_TRUE(player.spend_gold(40));
+    EXPECT_EQ(player.get_gold(), GOLD - 40);
+}
+
+TEST_F(PlayerTest, CountAndTakeByExactQuality) {
+    player.receive(ItemType::Strawberry, 2, ItemQuality::Incredible);
+    player.receive(ItemType::Strawberry, 1, ItemQuality::Perfect);
+    player.receive(ItemType::Strawberry, 4, ItemQuality::Base);
+
+    EXPECT_EQ(player.count(ItemType::Strawberry, ItemQuality::Incredible), 2);
+    EXPECT_EQ(player.count(ItemType::Strawberry, ItemQuality::Perfect), 1);
+    EXPECT_THROW(player.take(ItemType::Strawberry, ItemQuality::Perfect, 2), std::invalid_argument);
+
+    player.take(ItemType::Strawberry, ItemQuality::Incredible, 2);
+    EXPECT_EQ(player.count(ItemType::Strawberry, ItemQuality::Incredible), 0);
+    EXPECT_EQ(player.count(ItemType::Strawberry, ItemQuality::Base), 4);
+}
+
+TEST_F(PlayerTest, BoostMaxStatsIncreasesMaxAndCurrentByFraction) {
+    player.boost_max_stats(0.25f);
+    EXPECT_EQ(player.get_max_health(), 125);
+    EXPECT_EQ(player.get_health(), 125);
+    EXPECT_EQ(player.get_max_energy(), 63);
+    EXPECT_EQ(player.get_energy(), 63);
+}
+
+TEST_F(PlayerTest, HurtCountIncrementsOnEveryHit) {
+    EXPECT_EQ(player.hurt_count(), 0u);
+    player.take_damage(1);
+    player.take_damage(1);
+    EXPECT_EQ(player.hurt_count(), 2u);
+}
+
+TEST_F(PlayerTest, PendingRewardsAccumulateAndClearOnTake) {
+    EXPECT_FALSE(player.has_pending());
+    player.add_pending(0b001);
+    player.add_pending(0b100);
+    EXPECT_TRUE(player.has_pending());
+    EXPECT_EQ(player.take_pending(), 0b101u);
+    EXPECT_FALSE(player.has_pending());
+    EXPECT_EQ(player.take_pending(), 0u);
+}
+
+TEST_F(PlayerTest, ReceiveOrRewardPackOverflowsToRewardPack) {
+    // 4 herramientas + 5 slots de 50 = 250 max en inventario
+    player.receive_or_reward_pack(ItemType::PotatoSeeds, 253);
+    EXPECT_EQ(player.count(ItemType::PotatoSeeds), 250);
+    EXPECT_EQ(player.reward_pack().count(ItemType::PotatoSeeds), 3);
+}

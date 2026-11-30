@@ -23,10 +23,15 @@ public:
     const std::string& get_name() const;
     int get_gold() const;
     int get_energy() const;
+    int get_max_health() const;
+    int get_max_energy() const;
+
+    // Sube la vida y la energía máximas en esa fracción (0.25 -> +25%) y suma esa mejora a
+    // las actuales.
+    void boost_max_stats(float fraction);
+
     // Le suma oro (un cheat; más adelante, vender).
     void add_gold(int amount);
-    // Le resta oro (un cheat; más adelante, comprar).
-    void spend_gold(int amount);
 
     // Le resta energía, sin bajar de 0: la última acción se hace aunque no le alcance.
     void spend_energy(int amount);
@@ -92,6 +97,7 @@ public:
 
     // Le resta oro. false (y no cambia nada) si amount no es positivo o no le alcanza.
     bool spend_gold(int amount);
+
     // Cuántos tiene de ese objeto con esa calidad exacta.
     int count(ItemType item, ItemQuality quality) const;
     // Saca esa cantidad de esa calidad. Lanza std::invalid_argument si no tiene tantos.
@@ -110,6 +116,7 @@ public:
 
     // Cuántas veces recibió daño desde que empezó la partida; la pelea lo compara.
     uint32_t hurt_count() const;
+
 
 protected:
     // Gravemente herido pega menos (weak_damage de su daño).
