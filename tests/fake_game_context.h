@@ -155,7 +155,7 @@ public:
     std::vector<std::string> commands;
     TradeReply trade_reply{ChatMessage{ChatKind::Merchant, "Marnie", "ok"}, false};
 
-      std::vector<BundleId> completed_bundles;
+    std::vector<BundleId> completed_bundles;
     PlayerCommunity& community() override { return *this; }
     const Outcome& donate(Player&) override { return Outcome::not_here(); }
     void claim_pending(Player&) override {}
