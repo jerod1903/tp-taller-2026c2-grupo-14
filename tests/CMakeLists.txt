@@ -13,7 +13,7 @@ target_sources(taller_tests
     click_command_test.cpp
     typing_command_test.cpp
     transicion_area_test.cpp
-    golpe_espada_test.cpp
+    golpe_herramienta_test.cpp
     herramienta_en_mano_test.cpp
     sonidos_granja_test.cpp
     grilla_mapa_test.cpp
@@ -141,7 +141,7 @@ target_sources(taller_tests
     ../client/network/ClientProtocol.cpp
     ../client/gui/sprites/animador_sprites.cpp
     ../client/gui/sprites/pose.cpp
-    ../client/gui/sprites/golpe_espada.cpp
+    ../client/gui/sprites/golpe_herramienta.cpp
     ../client/gui/sprites/herramienta_en_mano.cpp
     ../client/gui/mapa/transicion_area.cpp
     ../client/audio/sonidos_granja.cpp

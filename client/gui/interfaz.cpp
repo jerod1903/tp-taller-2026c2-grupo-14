@@ -13,7 +13,7 @@
 #include "client/constants.h"
 #include "client/gui/rutas.h"
 #include "client/gui/sprites/constantes_herramienta_en_mano.h"
-#include "client/gui/sprites/golpe_espada.h"
+#include "client/gui/sprites/golpe_herramienta.h"
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
 #include "client/mapa-general/mundo.h"
@@ -334,29 +334,38 @@ void Interfaz::oscurecer(uint8_t opacidad) {
     renderer.FillRect(SDL2pp::Rect(0, 0, lienzo->GetWidth(), lienzo->GetHeight()));
 }
 
-std::optional<Sprite> Interfaz::sprite_golpe_espada(const EntidadGrafica& entidad,
-                                                    std::chrono::steady_clock::time_point ahora) {
-    std::optional<float> avance = entidad.avance_ataque(ahora);
+std::optional<Sprite> Interfaz::sprite_golpe(const EntidadGrafica& entidad,
+                                             std::chrono::steady_clock::time_point ahora) {
+    std::optional<ItemType> item = entidad.en_mano();
+    if (!item || !GOLPES.contains(*item) || !objetos_piso.contains(*item)) {
+        return std::nullopt;
+    }
+    const Golpe& datos = GOLPES.at(*item);
+    std::optional<float> avance = entidad.avance_ataque(ahora, datos.duracion);
     if (!avance) {
         return std::nullopt;
     }
-    GolpeEspada golpe = golpe_espada_de(entidad.mirando(), *avance);
-    SDL2pp::Texture& espada = objetos_piso.at(ItemType::Sword);
-    const auto& [agarre_x, agarre_y] = EMPUNADURAS.at(ItemType::Sword);
+    GolpeHerramienta golpe = golpe_de(datos, entidad.mirando(), *avance);
+    SDL2pp::Texture& textura = objetos_piso.at(*item);
+    const auto& [agarre_x, agarre_y] = EMPUNADURAS.at(*item);
     SDL2pp::Point pies = entidad.pies();
-    SDL2pp::Point tamano = espada.GetSize();
+    SDL2pp::Point tamano = textura.GetSize();
     SDL2pp::Point mano(pies.x + golpe.dx, pies.y + golpe.dy);
-    Sprite sprite{&espada, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+    Sprite sprite{&textura, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
                   SDL2pp::Rect(mano.x - agarre_x, mano.y - agarre_y, tamano.x, tamano.y)};
     sprite.angulo = golpe.angulo;
     sprite.pivote = SDL2pp::Point(agarre_x, agarre_y);
-    sprite.apoyo = golpe.detras ? pies.y - 1 : pies.y + 1;
+    if (golpe.detras) {
+        sprite.apoyo = pies.y - 1;
+    } else {
+        sprite.apoyo = pies.y + 1;
+    }
     return sprite;
 }
 
 std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
                                                std::chrono::steady_clock::time_point ahora) {
-    if (std::optional<Sprite> golpe = sprite_golpe_espada(entidad, ahora)) {
+    if (std::optional<Sprite> golpe = sprite_golpe(entidad, ahora)) {
         return golpe;
     }
     std::optional<ItemType> item = entidad.en_mano();
