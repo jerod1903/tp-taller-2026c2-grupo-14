@@ -35,6 +35,13 @@ inline const std::map<ItemType, Golpe> GOLPES = {
            {Orientacion::Izquierda, {-112.5, -3, -12, -1}},
            {Orientacion::Abajo, {90.0, 3, -11, 1}},
            {Orientacion::Arriba, {-45.0, -3, -13, 1}}}}},
+        {ItemType::Shovel,
+         {90.0,
+          std::chrono::duration<float>(0.3f),
+          {{Orientacion::Derecha, {60.0, 3, -10, 1}},
+           {Orientacion::Izquierda, {-150.0, -3, -10, -1}},
+           {Orientacion::Abajo, {110.0, 3, -10, 1}},
+           {Orientacion::Arriba, {-45.0, -3, -13, 1}}}}},
 };
 
 #endif
