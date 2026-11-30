@@ -414,7 +414,10 @@ std::optional<Sprite> Interfaz::sprite_objeto(const GroundItem& objeto) {
 }
 
 Sprite Interfaz::sprite_veta(const OreDeposit& veta) {
-    const SDL2pp::Rect& origen = VETAS_MINERALES.at(veta.ore);
+    const std::vector<SDL2pp::Rect>& etapas = ETAPAS_VETAS.at(veta.ore);
+    int ultima = static_cast<int>(etapas.size()) - 1;
+    int etapa = std::min(static_cast<int>(veta.hitsTaken), ultima);
+    const SDL2pp::Rect& origen = etapas.at(etapa);
     SDL2pp::Rect destino(veta.x * TAMANO_TILE + (TAMANO_TILE - origen.w) / 2,
                          (veta.y + 1) * TAMANO_TILE - origen.h, origen.w, origen.h);
     Sprite sprite{&hoja_minerales, origen, destino};
