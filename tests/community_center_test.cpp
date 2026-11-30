@@ -1,0 +1,247 @@
+#include "server/game/community/community_center.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+#include <variant>
+
+#include <gtest/gtest.h>
+
+#include "common/game_dto.h"
+#include "common/map/persistence/MapRepository.h"
+#include "server/config/server_config.h"
+#include "server/consts.h"
+#include "server/game/characters/animals/animal_kind.h"
+#include "server/game/characters/player.h"
+#include "server/game/commerce/market.h"
+#include "server/game/world/world.h"
+#include "server/game/world/world_builder.h"
+#include "tests/fake_game_context.h"
+
+namespace {
+
+namespace maps = stardew::maps;
+
+maps::MapDefinition valid_map() {
+    maps::TomlMapRepository repo;
+    return repo.loadMap(TALLER_MAPS_DIR "/examples/basic_valid.toml");
+}
+
+class CommunityCenterTest: public ::testing::Test {
+protected:
+    maps::MapDefinition map = valid_map();
+    std::unique_ptr<World> world = build_world(map);
+    Market market = build_market(map, *world);
+    FakeGameContext context;
+    CommunityCenter center = build_community_center(*world, market, context);
+
+    Player& spawn_in_center(uint32_t id, const std::string& name, const Position& cell) {
+        world->spawn_player(id, name);
+        Player* player = world->find_player(id);
+        Interior& interior = world->get_town().get_community_center();
+        player->relocate(interior, cell);
+        player->place_at(center_of(cell));
+        return *player;
+    }
+
+    std::string last_system_message_to(uint32_t player_id) const {
+        for (auto it = context.sent.rbegin(); it != context.sent.rend(); ++it) {
+            if (it->first == player_id) {
+                if (const auto* chat = std::get_if<ChatMessage>(&it->second)) {
+                    if (chat->kind == ChatKind::System) {
+                        return chat->text;
+                    }
+                }
+            }
+        }
+        return "";
+    }
+};
+
+}  // namespace
+
+TEST_F(CommunityCenterTest, MissingItemsReportsWhatIsNeededAndDoesNotConsume) {
+    // Puesto de metales en (12, 4)
+    Player& p = spawn_in_center(1, "santi", Position{12, 6});
+    p.receive(ItemType::Coal, 6);
+
+    center.donate(p).apply(p, context, server_config().energy.talk);
+
+    EXPECT_FALSE(center.is_completed(BundleId::Metals));
+    EXPECT_EQ(p.count(ItemType::Coal), 6);
+    std::string msg = last_system_message_to(1);
+    EXPECT_NE(msg.find("4 carbón"), std::string::npos);
+    EXPECT_NE(msg.find("7 lapislázuli"), std::string::npos);
+}
+
+TEST_F(CommunityCenterTest, MetalsBundleCompletesAndAwardsConfiguredGold) {
+    Player& p = spawn_in_center(1, "santi", Position{12, 6});
+    const auto& cfg = server_config().community;
+    int initial_gold = p.get_gold();
+    p.receive(ItemType::Coal, static_cast<uint8_t>(cfg.coal));
+    p.receive(ItemType::Lapis, static_cast<uint8_t>(cfg.lapis));
+    p.receive(ItemType::Silver, static_cast<uint8_t>(cfg.silver));
+    p.receive(ItemType::GoldOre, static_cast<uint8_t>(cfg.gold_ore));
+
+    center.donate(p).apply(p, context, server_config().energy.talk);
+
+    EXPECT_TRUE(center.is_completed(BundleId::Metals));
+    EXPECT_EQ(p.count(ItemType::Coal), 0);
+    EXPECT_EQ(p.get_gold(), initial_gold + cfg.metals_gold);
+}
+
+TEST_F(CommunityCenterTest, CropsBundleAcceptsMixedIncredibleAndPerfectQualities) {
+    // Puesto de cultivos en (4, 4). 4 herramientas + 5 slots libres = 5 pilas exactas.
+    Player& p = spawn_in_center(1, "santi", Position{4, 5});
+    p.receive(ItemType::Strawberry, 2, ItemQuality::Incredible);
+    p.receive(ItemType::Strawberry, 1, ItemQuality::Perfect);
+    p.receive(ItemType::Scallion, 3, ItemQuality::Incredible);
+    p.receive(ItemType::Potato, 3, ItemQuality::Perfect);
+    p.receive(ItemType::Pumpkin, 3, ItemQuality::Incredible);
+
+    center.donate(p).apply(p, context, server_config().energy.talk);
+
+    EXPECT_TRUE(center.is_completed(BundleId::Crops));
+    EXPECT_EQ(p.count(ItemType::Strawberry, ItemQuality::Incredible), 0);
+    EXPECT_EQ(p.count(ItemType::Strawberry, ItemQuality::Perfect), 0);
+    const uint8_t reward = static_cast<uint8_t>(server_config().community.seeds_reward);
+    EXPECT_EQ(p.count(ItemType::StrawberrySeeds), reward);
+    EXPECT_EQ(p.count(ItemType::ScallionSeeds), reward);
+    EXPECT_EQ(p.count(ItemType::PotatoSeeds), reward);
+    EXPECT_EQ(p.count(ItemType::PumpkinSeeds), reward);
+}
+
+TEST_F(CommunityCenterTest, CropsBundleSendsOverflowSeedsToRewardPackWhenInventoryIsFull) {
+    Player& p1 = spawn_in_center(1, "santi", Position{4, 5});
+    p1.receive(ItemType::Strawberry, 3, ItemQuality::Perfect);
+    p1.receive(ItemType::Scallion, 3, ItemQuality::Perfect);
+    p1.receive(ItemType::Potato, 3, ItemQuality::Perfect);
+    p1.receive(ItemType::Pumpkin, 3, ItemQuality::Perfect);
+
+    world->spawn_player(2, "jero");
+    Player* p2 = world->find_player(2);
+    ASSERT_NE(p2, nullptr);
+    // 4 herramientas + 4 ítems distintos = 8 slots ocupados; queda 1 solo slot libre
+    p2->receive(ItemType::Milk, 1);
+    p2->receive(ItemType::Egg, 1);
+    p2->receive(ItemType::Coal, 1);
+    p2->receive(ItemType::Lapis, 1);
+
+    center.donate(p1).apply(p1, context, server_config().energy.talk);
+
+    EXPECT_TRUE(center.is_completed(BundleId::Crops));
+    const uint8_t reward = static_cast<uint8_t>(server_config().community.seeds_reward);
+    EXPECT_EQ(p2->count(ItemType::StrawberrySeeds), reward);
+    EXPECT_EQ(p2->reward_pack().count(ItemType::StrawberrySeeds), 0);
+    EXPECT_EQ(p2->reward_pack().count(ItemType::ScallionSeeds), reward);
+    EXPECT_EQ(p2->reward_pack().count(ItemType::PotatoSeeds), reward);
+    EXPECT_EQ(p2->reward_pack().count(ItemType::PumpkinSeeds), reward);
+}
+
+TEST_F(CommunityCenterTest, MoneyBundleRequiresStrictlyMoreThanTenThousandGold) {
+    // Puesto de dinero en (16, 8)
+    Player& p = spawn_in_center(1, "santi", Position{15, 8});
+    const int req = server_config().community.money;
+
+    // 9.999 -> rechaza
+    p.add_gold(9999 - p.get_gold());
+    center.donate(p).apply(p, context, server_config().energy.talk);
+    EXPECT_FALSE(center.is_completed(BundleId::Money));
+    EXPECT_EQ(p.get_gold(), 9999);
+
+    // 10.000 exactos -> rechaza (tiene que tener MÁS de 10.000)
+    p.add_gold(1);
+    ASSERT_EQ(p.get_gold(), req);
+    center.donate(p).apply(p, context, server_config().energy.talk);
+    EXPECT_FALSE(center.is_completed(BundleId::Money));
+    EXPECT_EQ(p.get_gold(), req);
+
+    // 10.001 -> acepta y deja 1 moneda
+    p.add_gold(1);
+    center.donate(p).apply(p, context, server_config().energy.talk);
+    EXPECT_TRUE(center.is_completed(BundleId::Money));
+    EXPECT_EQ(p.get_gold(), 1);
+}
+
+TEST_F(CommunityCenterTest, AnimalsBundleGrantsAnimalsOrGoldIfFarmIsFull) {
+    // Puesto de animales en (1, 8)
+    Player& p = spawn_in_center(1, "santi", Position{2, 8});
+    const auto& cfg = server_config().community;
+    p.receive(ItemType::Milk, static_cast<uint8_t>(cfg.milk));
+    p.receive(ItemType::Egg, static_cast<uint8_t>(cfg.eggs));
+
+    int cows_before = world->get_farm().count_animals(AnimalKind::Cow);
+    int chickens_before = world->get_farm().count_animals(AnimalKind::Chicken);
+
+    center.donate(p).apply(p, context, server_config().energy.talk);
+
+    EXPECT_TRUE(center.is_completed(BundleId::Animals));
+    EXPECT_EQ(world->get_farm().count_animals(AnimalKind::Cow), cows_before + 1);
+    EXPECT_EQ(world->get_farm().count_animals(AnimalKind::Chicken), chickens_before + 2);
+}
+
+TEST_F(CommunityCenterTest, AnimalsBundlePaysPurchasePriceWhenFarmAtMaxCapacity) {
+    Farm& farm = world->get_farm();
+    while (farm.add_animal(AnimalKind::Cow, Position{0, 0})) {}
+    while (farm.add_animal(AnimalKind::Chicken, Position{0, 0})) {}
+
+    Player& p = spawn_in_center(1, "santi", Position{2, 8});
+    const auto& cfg = server_config().community;
+    int gold_before = p.get_gold();
+    p.receive(ItemType::Milk, static_cast<uint8_t>(cfg.milk));
+    p.receive(ItemType::Egg, static_cast<uint8_t>(cfg.eggs));
+
+    center.donate(p).apply(p, context, server_config().energy.talk);
+
+    int expected_gold = gold_before + server_config().animals.cow.price +
+                        2 * server_config().animals.chicken.price;
+    EXPECT_EQ(p.get_gold(), expected_gold);
+}
+
+TEST_F(CommunityCenterTest, DisconnectedPlayerReceivesRewardUponRejoining) {
+    Player& p1 = spawn_in_center(1, "santi", Position{12, 6});
+    world->spawn_player(2, "jero");
+    world->remove_player(2);  // pasa a away
+
+    const auto& cfg = server_config().community;
+    p1.receive(ItemType::Coal, static_cast<uint8_t>(cfg.coal));
+    p1.receive(ItemType::Lapis, static_cast<uint8_t>(cfg.lapis));
+    p1.receive(ItemType::Silver, static_cast<uint8_t>(cfg.silver));
+    p1.receive(ItemType::GoldOre, static_cast<uint8_t>(cfg.gold_ore));
+
+    center.donate(p1).apply(p1, context, server_config().energy.talk);
+
+    // Reconectamos al jugador 2 y cobramos pendientes (como hace el tick de Game)
+    world->spawn_player(2, "jero");
+    Player* p2 = world->find_player(2);
+    ASSERT_NE(p2, nullptr);
+    int gold_before_claim = p2->get_gold();
+    EXPECT_TRUE(p2->has_pending());
+
+    center.claim_pending(*p2);
+
+    EXPECT_FALSE(p2->has_pending());
+    EXPECT_EQ(p2->get_gold(), gold_before_claim + cfg.metals_gold);
+}
+
+TEST_F(CommunityCenterTest, CompleteBundleAwardsOnceAndCompletingAllBroadcastsGameCompleted) {
+    world->spawn_player(1, "santi");
+    Player* p = world->find_player(1);
+    ASSERT_NE(p, nullptr);
+
+    EXPECT_TRUE(center.complete_bundle(*p, BundleId::Metals));
+    EXPECT_FALSE(center.complete_bundle(*p, BundleId::Metals));
+
+    for (BundleId id: {BundleId::Crops, BundleId::Animals, BundleId::Money, BundleId::Combat}) {
+        EXPECT_TRUE(center.complete_bundle(*p, id));
+    }
+    EXPECT_TRUE(center.is_all_completed());
+
+    int game_completed_count = 0;
+    for (const GameMessage& msg: context.broadcasted) {
+        if (std::holds_alternative<GameCompleted>(msg)) {
+            ++game_completed_count;
+        }
+    }
+    EXPECT_EQ(game_completed_count, 1);
+}

@@ -4,6 +4,7 @@
 #include "server/game/commands/player_characters.h"
 #include "server/game/commands/player_combat.h"
 #include "server/game/commands/player_commerce.h"
+#include "server/game/commands/player_community.h"
 #include "server/game/commands/player_day.h"
 #include "server/game/commands/player_farming.h"
 #include "server/game/commands/player_gifts.h"
@@ -25,6 +26,7 @@ public:
     virtual PlayerDay& day() = 0;
     virtual PlayerStorage& storage() = 0;
     virtual PlayerGifts& gifts() = 0;
+    virtual PlayerCommunity& community() = 0;
 
     virtual ~GameContext() = default;
 };

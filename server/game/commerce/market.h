@@ -25,6 +25,10 @@ public:
     // nullptr si no hay ninguno con ese nombre.
     const Merchant* find_merchant(const std::string& name) const;
 
+    // Premio del centro comunitario: pone el animal en la granja o, si alcanzó el tope, paga su
+    // precio de compra.
+    void grant_animal(Player& player, AnimalKind kind);
+
 private:
     const Location& location;
     std::vector<Merchant> merchants;

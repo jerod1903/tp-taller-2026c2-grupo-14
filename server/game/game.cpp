@@ -28,7 +28,8 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         market(build_market(map, *world)),
         chests(*world),
         gift_offers(*world),
-        player_sessions(std::move(world_id), *world) {
+        player_sessions(std::move(world_id), *world),
+        community_center(build_community_center(*world, market, player_sessions)) {
     if (saved) {
         world->restore(*saved);
     }
@@ -48,6 +49,14 @@ void Game::run() {
     try {
         while (should_keep_running()) {
             process_events();
+
+            for (const auto& [player_id, player]: world->get_players()) {
+                static_cast<void>(player_id);
+                if (player->has_pending()) {
+                    community_center.claim_pending(*player);
+                }
+            }
+
             for (uint32_t player_id: chests.close_unreachable()) {
                 player_sessions.send_to(player_id, ChestState{});
             }
@@ -93,6 +102,8 @@ void Game::process_events() {
         }
     }
 }
+
+PlayerCommunity& Game::community() { return community_center; }
 
 PlayerSessions& Game::sessions() { return player_sessions; }
 

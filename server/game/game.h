@@ -12,6 +12,7 @@
 #include "common/map/MapDefinition.h"
 #include "server/game/commands/game_context.h"
 #include "server/game/commerce/market.h"
+#include "server/game/community/community_center.h"
 #include "server/game/day_vote.h"
 #include "server/game/game_event.h"
 #include "server/game/gifts/gifts.h"
@@ -40,6 +41,7 @@ public:
     PlayerCommerce& commerce() override;
     // El World, dueño de la granja.
     PlayerFarming& farming() override;
+    PlayerCommunity& community() override;
     PlayerCombat& combat() override;
     // La votación de fin de día: la lleva el Game.
     PlayerDay& day() override;
@@ -66,6 +68,7 @@ private:
     ChestAccess chests;  // después de world: busca a sus jugadores
     Gifts gift_offers;   // después de world: busca a sus jugadores
     Sessions player_sessions;
+    CommunityCenter community_center;
     uint32_t tick = 0;
     // Mientras se vota pasar de día: el mundo congelado
     std::optional<DayVote> vote;

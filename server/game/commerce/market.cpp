@@ -173,12 +173,20 @@ TradeReply Market::sell(Player& player, const Merchant& merchant, const std::str
         total = 0;
         for (const auto& [quality, amount]: player.take(item, quantity)) {
             total += static_cast<int>(std::lround(
-                    offer->price * amount *
-                    ServerConstants::QUALITY_PRICE_MULTIPLIER.at(quality)));
+                    offer->price * amount * ServerConstants::QUALITY_PRICE_MULTIPLIER.at(quality)));
         }
         inventory_changed = true;
     }
     player.add_gold(total);
     return reply(merchant, "¡Gracias! Te pago " + std::to_string(total) + " monedas",
                  inventory_changed);
+}
+
+void Market::grant_animal(Player& player, AnimalKind kind) {
+    if (farm.add_animal(kind, animal_spawn)) {
+        return;
+    }
+    int price = kind == AnimalKind::Cow ? server_config().animals.cow.price :
+                                          server_config().animals.chicken.price;
+    player.add_gold(price);
 }

@@ -1,5 +1,6 @@
 #include "server/game/interactions/interaction.h"
 
+#include "server/game/interactions/donate_to_bundle.h"
 #include "server/game/interactions/harvest.h"
 #include "server/game/interactions/milk.h"
 #include "server/game/interactions/open_nearby_chest.h"
@@ -10,7 +11,8 @@ const std::vector<const Interaction*>& interactions() {
     static const Milk milk;
     static const Harvest harvest;
     static const PickUp pick_up;
+     static const DonateToBundle donate_to_bundle;
     static const std::vector<const Interaction*> all = {&open_nearby_chest, &milk, &harvest,
-                                                        &pick_up};
+                                                        &pick_up, &donate_to_bundle};
     return all;
 }

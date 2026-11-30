@@ -12,6 +12,7 @@
 #include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"
 #include "server/game/commands/player_commerce.h"
+#include "server/game/commands/player_community.h"
 #include "tests/world_helpers.h"
 
 // GameContext sin Game: tiene un jugador ya conectado y anota lo que le piden los comandos.
@@ -25,7 +26,8 @@ class FakeGameContext:
         public PlayerCombat,
         public PlayerDay,
         public PlayerStorage,
-        public PlayerGifts {
+        public PlayerGifts,
+        public PlayerCommunity {
 public:
     static constexpr uint32_t PLAYER_ID = 7;
 
@@ -152,6 +154,15 @@ public:
     // Los comandos que recibió trade y lo que contesta.
     std::vector<std::string> commands;
     TradeReply trade_reply{ChatMessage{ChatKind::Merchant, "Marnie", "ok"}, false};
+
+      std::vector<BundleId> completed_bundles;
+    PlayerCommunity& community() override { return *this; }
+    const Outcome& donate(Player&) override { return Outcome::not_here(); }
+    void claim_pending(Player&) override {}
+    bool complete_bundle(Player&, BundleId id) override {
+        completed_bundles.push_back(id);
+        return true;
+    }
 };
 
 #endif  // FAKE_GAME_CONTEXT_H

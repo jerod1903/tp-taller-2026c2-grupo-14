@@ -1,0 +1,55 @@
+#ifndef COMMUNITY_CENTER_H
+#define COMMUNITY_CENTER_H
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "server/game/commands/player_community.h"
+#include "server/game/commands/player_sessions.h"
+#include "server/game/commerce/market.h"
+#include "server/game/world/position.h"
+#include "server/game/world/world.h"
+
+ 
+
+struct BundleStation {
+    BundleId id;
+    std::vector<Position> cells;
+};
+
+// Estado de los 5 sets del centro comunitario, puestos de entrega en su interior y premios.
+class CommunityCenter: public PlayerCommunity {
+public:
+    CommunityCenter(World& world, Market& market, PlayerSessions& sessions,
+                    std::vector<BundleStation> stations);
+
+    const Outcome& donate(Player& player) override;
+    void claim_pending(Player& player) override;
+
+    // Marca completado el set de combate (se dispara al limpiar un piso sin recibir daño).
+    void complete_combat(Player& player);
+
+    // Marca completado el set `id` (si faltaba) y dispara su premio. false si ya estaba completo.
+    bool complete_bundle(Player& player, BundleId id) override;
+
+    bool is_completed(BundleId id) const;
+    bool is_all_completed() const;
+    uint32_t completed_bundles() const;
+    void restore_completed(uint32_t mask);
+
+private:
+    World& world;
+    Market& market;
+    PlayerSessions& sessions;
+    std::vector<BundleStation> stations;
+    uint32_t completed_mask = 0;
+
+    const BundleStation* station_near(const Player& player) const;
+    // Devuelve vacío si alcanzó y consumió los requisitos; si no, el detalle de lo que falta.
+    std::string try_fulfill(Player& player, BundleId id) const;
+    void mark_completed(Player& player, BundleId id);
+    void apply_reward(Player& player, BundleId id);
+};
+
+#endif  // COMMUNITY_CENTER_H
