@@ -14,6 +14,7 @@ target_sources(taller_tests
     cell_command_test.cpp
     typing_command_test.cpp
     transicion_area_test.cpp
+    noche_test.cpp
     golpe_herramienta_test.cpp
     herramienta_en_mano_test.cpp
     sonidos_granja_test.cpp
@@ -153,6 +154,7 @@ target_sources(taller_tests
     ../client/gui/sprites/golpe_herramienta.cpp
     ../client/gui/sprites/herramienta_en_mano.cpp
     ../client/gui/mapa/transicion_area.cpp
+    ../client/gui/mapa/noche.cpp
     ../client/audio/sonidos_granja.cpp
     ../client/mapa-general/grilla_mapa.cpp
     ../client/mapa-general/mundo.cpp

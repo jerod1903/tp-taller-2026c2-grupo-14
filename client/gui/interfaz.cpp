@@ -13,6 +13,7 @@
 #include "client/constants.h"
 #include "client/gui/rutas.h"
 #include "client/gui/sprites/constantes_herramienta_en_mano.h"
+#include "client/gui/mapa/noche.h"
 #include "client/gui/sprites/golpe_herramienta.h"
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
@@ -329,13 +330,26 @@ void Interfaz::congelar_lienzo(std::chrono::steady_clock::time_point ahora) {
     transicion.empezar(ahora);
 }
 
-void Interfaz::oscurecer(uint8_t opacidad) {
+void Interfaz::oscurecer(uint8_t opacidad) { cubrir(SDL_Color{0, 0, 0, 255}, opacidad); }
+
+void Interfaz::cubrir(const SDL_Color& color, uint8_t opacidad) {
     if (opacidad == 0) {
         return;
     }
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(0, 0, 0, opacidad);
+    renderer.SetDrawColor(color.r, color.g, color.b, opacidad);
     renderer.FillRect(SDL2pp::Rect(0, 0, lienzo->GetWidth(), lienzo->GetHeight()));
+}
+
+void Interfaz::dibujar_noche(const EstadoJuego& estado, const std::string& area) {
+    if (!mapa) {
+        return;
+    }
+    std::optional<stardew::maps::AreaType> tipo = mapa->tipo_de(area);
+    if (!tipo || !AREAS_CON_NOCHE.contains(*tipo)) {
+        return;
+    }
+    cubrir(COLOR_NOCHE, opacidad_noche(estado.minuto_del_dia));
 }
 
 std::optional<Sprite> Interfaz::sprite_golpe(const EntidadGrafica& entidad,
@@ -492,6 +506,7 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
     if (es_granja) {
         dibujar_avisos(estado.granja, camara);
     }
+    dibujar_noche(estado, area);
 }
 
 SDL2pp::Rect Interfaz::calcular_camara(const EntidadGrafica& propio) {
