@@ -23,7 +23,7 @@ std::vector<PlacedDecoration> placed(const Decorations& decorations) {
 
 uint32_t to_wire(float cells) { return static_cast<uint32_t>(std::lround(cells * POSITION_SCALE)); }
 
-PlayerState state_of(uint32_t player_id, const Player& player) {
+PlayerState state_of(uint32_t player_id, const Player& player, const Cabin& cabin) {
     Position delta = step(Position{0, 0}, player.get_direction());
     return PlayerState{player_id,
                        player.get_location().get_name(),
@@ -34,7 +34,8 @@ PlayerState state_of(uint32_t player_id, const Player& player) {
                        static_cast<uint16_t>(player.get_health()),
                        static_cast<uint16_t>(player.get_energy()),
                        static_cast<uint32_t>(player.get_gold()),
-                       player.is_unconscious()};
+                       player.is_unconscious(),
+                       cabin.is_in_bed(player)};
 }
 
 EntityState entity_of(uint32_t player_id, const Player& player) {
@@ -124,7 +125,7 @@ Snapshot SnapshotBuilder::build(uint32_t tick, const World& world) {
     Snapshot snapshot{
             tick, clock.get_day(), static_cast<uint16_t>(clock.get_minute_of_day()), {}, {}};
     for (const auto& [player_id, player]: world.get_players()) {
-        snapshot.players.push_back(state_of(player_id, *player));
+        snapshot.players.push_back(state_of(player_id, *player, world.get_cabin()));
         snapshot.entities.push_back(entity_of(player_id, *player));
     }
     for (const std::unique_ptr<Animal>& animal: world.get_animals()) {

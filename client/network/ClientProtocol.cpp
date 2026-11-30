@@ -30,7 +30,7 @@
 //     LocationData:  worldId, tickRate u16, maxPlayers u8, maxEnergy u16, maxHealth u16
 //     Snapshot:      tick u32, day u16, minuteOfDay u16,
 //                    count u16, (playerId u32, areaId, x u32, y u32, dirX u8, dirY u8,
-//                    health u16, energy u16, gold u32, unconscious u8)*,
+//                    health u16, energy u16, gold u32, unconscious u8, inBed u8)*,
 //                    count u16, (entityId u32, type u8, areaId, x u32, y u32, dirX u8, dirY u8,
 //                    emote u8, action u8)*
 //     GameEnded:     reason u8
@@ -266,6 +266,7 @@ PlayerState ClientProtocol::recvPlayerState() {
     player.energy = ensure(baseProtocol.recv_u16());
     player.gold = ensure(baseProtocol.recv_u32());
     player.unconscious = ensure(baseProtocol.recv_u8()) != 0;
+    player.inBed = ensure(baseProtocol.recv_u8()) != 0;
     return player;
 }
 

@@ -307,8 +307,9 @@ inline constexpr int SEPARACION_NOMBRE = 1;
 inline constexpr SDL_Color COLOR_NOMBRE = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_SOMBRA_NOMBRE = {0, 0, 0, 255};
 
-inline constexpr int TAMANO_FUENTE_INDICADOR = 38;
+inline constexpr int TAMANO_FUENTE_INDICADOR_POR_ESCALA = 8;
 inline constexpr SDL_Color COLOR_TECLA_INDICADOR = {120, 230, 120, 255};
+inline const char* const TEXTO_EN_LA_CAMA = "Listo para dormir";
 
 struct Indicador {
     const char* tecla;
