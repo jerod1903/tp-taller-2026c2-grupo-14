@@ -117,9 +117,8 @@ std::vector<Capa> ConstructorCapas::capas(uint32_t player_id,
 }
 
 SDL2pp::Texture& ConstructorCapas::cara(uint32_t player_id, const CharacterAppearance& apariencia) {
-    auto ya_armada = caras.find(player_id);
-    if (ya_armada != caras.end()) {
-        return ya_armada->second;
+    if (caras.contains(player_id)) {
+        return caras.at(player_id);
     }
     SDL2pp::Texture textura(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
                             hojas::HAT_SIZE.x, hojas::HAT_SIZE.y);
@@ -135,7 +134,8 @@ SDL2pp::Texture& ConstructorCapas::cara(uint32_t player_id, const CharacterAppea
     }
     SDL_SetRenderTarget(renderer.Get(), destino_anterior);
     renderer.SetDrawColor(color_anterior);
-    return caras.emplace(player_id, std::move(textura)).first->second;
+    caras.emplace(player_id, std::move(textura));
+    return caras.at(player_id);
 }
 
 void ConstructorCapas::olvidar(uint32_t player_id) {
@@ -144,20 +144,20 @@ void ConstructorCapas::olvidar(uint32_t player_id) {
 }
 
 SDL2pp::Texture& ConstructorCapas::brazos_de(uint32_t player_id, uint16_t camisa) {
-    auto ya_armados = brazos.find(player_id);
-    if (ya_armados != brazos.end()) {
-        return ya_armados->second;
+    if (brazos.contains(player_id)) {
+        return brazos.at(player_id);
     }
     std::map<uint32_t, uint32_t> reemplazos = colores_de_manga(pixeles_camisas, camisa);
     SDL2pp::Surface hoja = pixeles_cuerpo.Convert(SDL_PIXELFORMAT_ARGB8888);
     for (int y = 0; y < hoja.GetHeight(); ++y) {
         for (int x = hojas::ARMS_COLUMNS * hojas::FRAME_SIZE.x; x < hoja.GetWidth(); ++x) {
             uint32_t& actual = pixel(hoja, x, y);
-            auto reemplazo = reemplazos.find(actual & MASCARA_COLOR);
-            if (reemplazo != reemplazos.end()) {
-                actual = (actual & MASCARA_ALFA) | reemplazo->second;
+            uint32_t color = actual & MASCARA_COLOR;
+            if (reemplazos.contains(color)) {
+                actual = (actual & MASCARA_ALFA) | reemplazos.at(color);
             }
         }
     }
-    return brazos.try_emplace(player_id, renderer, hoja).first->second;
+    brazos.try_emplace(player_id, renderer, hoja);
+    return brazos.at(player_id);
 }

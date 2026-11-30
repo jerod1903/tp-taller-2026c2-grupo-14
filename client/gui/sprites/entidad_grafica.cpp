@@ -64,8 +64,10 @@ std::vector<Sprite> EntidadGrafica::sprites() const {
             espejado = espejada;
             bajada = cuadro.bajada_cabeza;
         }
-        int x = cuadro.espejado ? ancho_cuadro - capa.desplazamiento.x - capa.tamano.x :
-                                  capa.desplazamiento.x;
+        int x = capa.desplazamiento.x;
+        if (cuadro.espejado) {
+            x = ancho_cuadro - capa.desplazamiento.x - capa.tamano.x;
+        }
         SDL2pp::Rect destino(esquina.x + x, esquina.y + capa.desplazamiento.y + bajada,
                              capa.tamano.x, capa.tamano.y);
         SDL_Color tinte = capa.tinte;
@@ -111,10 +113,18 @@ void EntidadGrafica::tirar(bool tirada) { this->tirada = tirada; }
 void EntidadGrafica::sostener(std::optional<ItemType> item) { item_en_mano = item; }
 
 std::optional<ItemType> EntidadGrafica::en_mano() const {
-    return tirada ? std::nullopt : item_en_mano;
+    if (tirada) {
+        return std::nullopt;
+    }
+    return item_en_mano;
 }
 
-Emote EntidadGrafica::emote() const { return tirada ? Emote::None : emote_actual; }
+Emote EntidadGrafica::emote() const {
+    if (tirada) {
+        return Emote::None;
+    }
+    return emote_actual;
+}
 
 const std::string& EntidadGrafica::area() const { return posicion.area(); }
 

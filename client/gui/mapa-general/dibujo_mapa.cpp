@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <map>
 #include <vector>
 
 #include "client/constants.h"
@@ -38,43 +39,44 @@ SDL2pp::Texture textura_de_grilla(SDL2pp::Renderer& renderer, const GrillaMapa& 
 }
 
 std::optional<SDL_FPoint> jugador_en_grilla(const GrillaMapa& grilla, const PlayerState& jugador) {
-    auto lugar = grilla.areas.find(jugador.areaId);
-    if (lugar == grilla.areas.end()) {
+    if (!grilla.areas.contains(jugador.areaId)) {
         return std::nullopt;
     }
+    const LugarArea& lugar = grilla.areas.at(jugador.areaId);
     // El servidor manda el centro del jugador en milésimas de casilla
-    return SDL_FPoint{static_cast<float>(lugar->second.x) +
+    return SDL_FPoint{static_cast<float>(lugar.x) +
                               static_cast<float>(jugador.x) / static_cast<float>(POSITION_SCALE),
-                      static_cast<float>(lugar->second.y) +
+                      static_cast<float>(lugar.y) +
                               static_cast<float>(jugador.y) / static_cast<float>(POSITION_SCALE)};
 }
 
-void recorrer_jugadores(const std::vector<PlayerState>& jugadores, uint32_t id_propio,
-                        const std::function<void(const PlayerState&, bool)>& hacer) {
+std::vector<const PlayerState*> en_orden_de_dibujo(const std::vector<PlayerState>& jugadores,
+                                                   uint32_t id_propio) {
+    std::vector<const PlayerState*> orden;
     const PlayerState* propio = nullptr;
     for (const PlayerState& jugador: jugadores) {
         if (jugador.playerId == id_propio) {
             propio = &jugador;
         } else {
-            hacer(jugador, false);
+            orden.push_back(&jugador);
         }
     }
     if (propio) {
-        hacer(*propio, true);
+        orden.push_back(propio);
     }
+    return orden;
 }
 
 void dibujar_jugador_en_mapa(SDL2pp::Renderer& renderer, ConstructorCapas& caras,
                              const std::map<uint32_t, PlayerInfo>& info_jugadores,
                              uint32_t player_id, const SDL_FPoint& centro, int lado) {
-    auto info = info_jugadores.find(player_id);
-    if (info == info_jugadores.end()) {
+    if (!info_jugadores.contains(player_id)) {
         const int radio = std::max(1, lado / 4);
         dibujar_circulo(renderer, centro, radio + 1, COLOR_BORDE_PUNTO);
         dibujar_circulo(renderer, centro, radio, COLOR_PUNTO_JUGADOR);
         return;
     }
-    SDL2pp::Texture& cara = caras.cara(player_id, info->second.appearance);
+    SDL2pp::Texture& cara = caras.cara(player_id, info_jugadores.at(player_id).appearance);
     const int esquina_x = static_cast<int>(std::lround(centro.x)) - lado / 2;
     const int esquina_y = static_cast<int>(std::lround(centro.y)) - lado / 2;
     renderer.Copy(cara, SDL2pp::NullOpt, SDL2pp::Rect(esquina_x, esquina_y, lado, lado));

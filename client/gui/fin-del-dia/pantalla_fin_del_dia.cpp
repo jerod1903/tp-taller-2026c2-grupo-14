@@ -25,7 +25,11 @@ void PantallaFinDelDia::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point&
     fuente_titulo.dibujar_centrado(
             renderer, TITULO_FIN_DEL_DIA + std::to_string(fin.day), COLOR_TITULO_PAUSA,
             SDL2pp::Point(centro_x, rect.y - 2 * SEPARACION_TEXTOS_FIN_DEL_DIA));
-    fuente.dibujar_centrado(renderer, fin.slept ? TEXTO_DURMIO : TEXTO_NO_DURMIO, COLOR_TEXTO_BOTON,
+    const char* como_durmio = TEXTO_NO_DURMIO;
+    if (fin.slept) {
+        como_durmio = TEXTO_DURMIO;
+    }
+    fuente.dibujar_centrado(renderer, como_durmio, COLOR_TEXTO_BOTON,
                             SDL2pp::Point(centro_x, rect.y - SEPARACION_TEXTOS_FIN_DEL_DIA));
     SDL2pp::Point centro_boton(centro_x, rect.y + rect.h / 2);
     if (listo) {

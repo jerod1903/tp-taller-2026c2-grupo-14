@@ -18,17 +18,8 @@ struct Sprite {
     double angulo = 0.0;
     SDL2pp::Point pivote = SDL2pp::Point(0, 0);
 
-    int base() const { return apoyo ? *apoyo : destino.y + destino.h; }
-
-    void dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Rect& camara) const {
-        if (destino.Intersects(camara)) {
-            textura->SetColorMod(tinte.r, tinte.g, tinte.b);
-            renderer.Copy(
-                    *textura, origen,
-                    SDL2pp::Rect(destino.x - camara.x, destino.y - camara.y, destino.w, destino.h),
-                    angulo, pivote, espejado ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-        }
-    }
+    int base() const;
+    void dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Rect& camara) const;
 };
 
 #endif

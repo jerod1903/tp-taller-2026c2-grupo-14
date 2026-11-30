@@ -46,12 +46,11 @@ void ReproductorSonidos::cerrar() {
 }
 
 void ReproductorSonidos::reproducir(Sonido sonido) {
-    auto encontrado = sonidos.find(sonido);
-    if (!mixer || encontrado == sonidos.end()) {
+    if (!mixer || !sonidos.contains(sonido)) {
         return;
     }
     try {
-        mixer->PlayChannel(-1, encontrado->second);
+        mixer->PlayChannel(-1, sonidos.at(sonido));
     } catch (const SDL2pp::Exception&) {}
 }
 
@@ -75,13 +74,12 @@ void ReproductorSonidos::poner_musica(const std::string& ruta) {
         return;
     }
     sonando = ruta;
-    auto encontrada = musicas.find(ruta);
-    if (apagada || encontrada == musicas.end()) {
+    if (apagada || !musicas.contains(ruta)) {
         mixer->HaltMusic();
         return;
     }
     try {
-        mixer->FadeInMusic(encontrada->second, -1, static_cast<int>(FUNDIDO_MUSICA.count()));
+        mixer->FadeInMusic(musicas.at(ruta), -1, static_cast<int>(FUNDIDO_MUSICA.count()));
     } catch (const SDL2pp::Exception&) {}
 }
 

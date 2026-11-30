@@ -225,5 +225,9 @@ void LectorEntrada::leer_chat(const SDL_Event& evento, Entrada& entrada) {
 
 void LectorEntrada::alternar_pantalla_completa() {
     pantalla_completa = !pantalla_completa;
-    ventana.SetFullscreen(pantalla_completa ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    if (pantalla_completa) {
+        ventana.SetFullscreen(SDL_WINDOW_FULLSCREEN_DESKTOP);
+    } else {
+        ventana.SetFullscreen(0);
+    }
 }

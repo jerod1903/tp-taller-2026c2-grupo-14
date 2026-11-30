@@ -189,7 +189,11 @@ void GameLoop::aplicar_fin_del_dia(const ServerGameMessage& mensaje) {
 
 void GameLoop::aplicar_cofre(const ServerGameMessage& mensaje) {
     const ChestState& cofre = std::get<ChestState>(mensaje);
-    estado.cofre = cofre.open ? std::optional(cofre.slots) : std::nullopt;
+    if (cofre.open) {
+        estado.cofre = cofre.slots;
+    } else {
+        estado.cofre.reset();
+    }
 }
 
 void GameLoop::aplicar_lugares_interactivos(const ServerGameMessage& mensaje) {

@@ -17,7 +17,10 @@ const SDL_Color& color_barra(int porcentaje) {
     if (porcentaje <= PORCENTAJE_BARRA_BAJA) {
         return COLOR_BARRA_BAJA;
     }
-    return porcentaje <= PORCENTAJE_BARRA_MEDIA ? COLOR_BARRA_MEDIA : COLOR_BARRA_ALTA;
+    if (porcentaje <= PORCENTAJE_BARRA_MEDIA) {
+        return COLOR_BARRA_MEDIA;
+    }
+    return COLOR_BARRA_ALTA;
 }
 
 int en_pixeles(int medida, float escala) {
@@ -126,7 +129,11 @@ void Hud::escribir(SDL2pp::Renderer& renderer, const std::string& texto, int x, 
     SDL2pp::Texture sombra = fuente.renderizar(renderer, texto, COLOR_SOMBRA_HUD);
     SDL2pp::Texture frente = fuente.renderizar(renderer, texto, COLOR_TEXTO_HUD);
     SDL2pp::Point tamano = frente.GetSize();
-    SDL2pp::Point esquina(a_la_derecha ? x - tamano.x : x, centro_y - tamano.y / 2);
+    int izquierda = x;
+    if (a_la_derecha) {
+        izquierda = x - tamano.x;
+    }
+    SDL2pp::Point esquina(izquierda, centro_y - tamano.y / 2);
     renderer.Copy(sombra, SDL2pp::NullOpt, SDL2pp::Rect(esquina + SDL2pp::Point(1, 1), tamano));
     renderer.Copy(frente, SDL2pp::NullOpt, SDL2pp::Rect(esquina, tamano));
 }

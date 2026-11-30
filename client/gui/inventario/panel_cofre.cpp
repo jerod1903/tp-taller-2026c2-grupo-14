@@ -1,6 +1,7 @@
 #include "client/gui/inventario/panel_cofre.h"
 
 #include <algorithm>
+#include <vector>
 
 #include "client/constants.h"
 #include "client/gui/hud/marco.h"
@@ -10,7 +11,12 @@ namespace {
 constexpr int PASO = TAMANO_CASILLERO + SEPARACION_CASILLEROS;
 
 // Ancho de una fila de esa cantidad de casilleros
-int ancho_fila(int cantidad) { return cantidad > 0 ? cantidad * PASO - SEPARACION_CASILLEROS : 0; }
+int ancho_fila(int cantidad) {
+    if (cantidad <= 0) {
+        return 0;
+    }
+    return cantidad * PASO - SEPARACION_CASILLEROS;
+}
 
 int filas_cofre(int cantidad) { return (cantidad + COLUMNAS_COFRE - 1) / COLUMNAS_COFRE; }
 }  // namespace

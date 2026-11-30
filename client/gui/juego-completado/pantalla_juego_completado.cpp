@@ -13,8 +13,11 @@ namespace {
 std::string enumerar(const std::vector<std::string>& nombres) {
     std::string texto;
     for (std::size_t i = 0; i < nombres.size(); ++i) {
-        if (i > 0) {
-            texto += i + 1 == nombres.size() ? " y " : ", ";
+        bool es_el_ultimo = i + 1 == nombres.size();
+        if (i > 0 && es_el_ultimo) {
+            texto += " y ";
+        } else if (i > 0) {
+            texto += ", ";
         }
         texto += nombres[i];
     }
@@ -44,8 +47,12 @@ void PantallaJuegoCompletado::dibujar(SDL2pp::Renderer& renderer,
     fuente_titulo.dibujar_centrado(
             renderer, TITULO_JUEGO_COMPLETADO, COLOR_TITULO_PAUSA,
             SDL2pp::Point(centro_x, rect.y - 3 * SEPARACION_TEXTOS_FIN_DEL_DIA));
-    std::string en_dias =
-            TEXTO_COMPLETADO_EN + std::to_string(dias) + (dias == 1 ? TEXTO_DIA : TEXTO_DIAS);
+    std::string en_dias = TEXTO_COMPLETADO_EN + std::to_string(dias);
+    if (dias == 1) {
+        en_dias += TEXTO_DIA;
+    } else {
+        en_dias += TEXTO_DIAS;
+    }
     fuente.dibujar_centrado(renderer, en_dias, COLOR_TEXTO_BOTON,
                             SDL2pp::Point(centro_x, rect.y - 2 * SEPARACION_TEXTOS_FIN_DEL_DIA));
     if (!jugadores.empty()) {

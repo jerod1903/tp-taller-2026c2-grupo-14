@@ -18,6 +18,15 @@ using stardew::maps::ElementType;
 using stardew::maps::TILE_SPRITES;
 using stardew::maps::TileType;
 
+namespace {
+void cargar_hoja(std::map<std::string, SDL2pp::Texture>& cargadas, SDL2pp::Renderer& renderer,
+                 const char* hoja) {
+    if (!cargadas.contains(hoja)) {
+        cargadas.try_emplace(hoja, renderer, std::string(CARPETA_ASSETS) + hoja);
+    }
+}
+}  // namespace
+
 Mapa::Mapa(SDL2pp::Renderer& renderer, const stardew::maps::MapDefinition& mundo,
            int max_jugadores):
         hojas(cargar_hojas(renderer)),
@@ -27,16 +36,11 @@ Mapa::Mapa(SDL2pp::Renderer& renderer, const stardew::maps::MapDefinition& mundo
 
 std::map<std::string, SDL2pp::Texture> Mapa::cargar_hojas(SDL2pp::Renderer& renderer) {
     std::map<std::string, SDL2pp::Texture> cargadas;
-    auto cargar = [&](const char* hoja) {
-        if (!cargadas.contains(hoja)) {
-            cargadas.try_emplace(hoja, renderer, std::string(CARPETA_ASSETS) + hoja);
-        }
-    };
     for (const auto& [tipo, sprite]: TILE_SPRITES) {
-        cargar(sprite.sheet);
+        cargar_hoja(cargadas, renderer, sprite.sheet);
     }
     for (const auto& [tipo, sprite]: ELEMENT_SPRITES) {
-        cargar(sprite.sheet);
+        cargar_hoja(cargadas, renderer, sprite.sheet);
     }
     return cargadas;
 }
@@ -99,15 +103,15 @@ void Mapa::agregar_areas(stardew::maps::MapDefinition definicion,
 
 std::optional<Sprite> Mapa::sprite_elemento(ElementType tipo, int x, int y, int ancho,
                                             int alto) const {
-    auto grafico = graficos_elementos.find(tipo);
-    if (grafico == graficos_elementos.end()) {
+    if (!graficos_elementos.contains(tipo)) {
         return std::nullopt;
     }
-    const SDL2pp::Rect& origen = grafico->second.origen;
+    const ElementoGrafico& grafico = graficos_elementos.at(tipo);
+    const SDL2pp::Rect& origen = grafico.origen;
     int ancho_px = ancho * TAMANO_TILE;
     int alto_px = origen.h * ancho_px / origen.w;
     SDL2pp::Rect destino(x * TAMANO_TILE, (y + alto) * TAMANO_TILE - alto_px, ancho_px, alto_px);
-    return Sprite{&grafico->second.textura, origen, destino, grafico->second.espejado};
+    return Sprite{&grafico.textura, origen, destino, grafico.espejado};
 }
 
 void Mapa::elegir_area(const std::string& area_id) {
@@ -126,21 +130,21 @@ std::optional<stardew::maps::AreaType> Mapa::tipo_de(const std::string& area_id)
 
 void Mapa::dibujar_tile(SDL2pp::Renderer& renderer, TileType tipo, int columna, int fila,
                         const SDL2pp::Rect& camara) {
-    auto grafico = graficos.find(tipo);
-    if (grafico == graficos.end()) {
+    if (!graficos.contains(tipo)) {
         return;
     }
-    if (grafico->second.debajo) {
-        dibujar_tile(renderer, *grafico->second.debajo, columna, fila, camara);
+    TileGrafico& grafico = graficos.at(tipo);
+    if (grafico.debajo) {
+        dibujar_tile(renderer, *grafico.debajo, columna, fila, camara);
     }
-    const SDL2pp::Rect& origen = grafico->second.origen;
+    const SDL2pp::Rect& origen = grafico.origen;
     SDL2pp::Rect destino(columna * TAMANO_TILE - camara.x, fila * TAMANO_TILE - camara.y,
                          TAMANO_TILE, origen.h);
     SDL_RendererFlip volteo = SDL_FLIP_NONE;
-    if (grafico->second.espejado) {
+    if (grafico.espejado) {
         volteo = SDL_FLIP_HORIZONTAL;
     }
-    renderer.Copy(grafico->second.textura, origen, destino, 0.0, SDL2pp::NullOpt, volteo);
+    renderer.Copy(grafico.textura, origen, destino, 0.0, SDL2pp::NullOpt, volteo);
 }
 
 void Mapa::dibujar_suelo(SDL2pp::Renderer& renderer, const SDL2pp::Rect& camara) {

@@ -23,13 +23,11 @@ SDL2pp::Rect cuadro_cultivo(CropType cultivo, int columna) {
 }
 
 std::optional<SDL2pp::Rect> recorte_cultivo(const InventorySlot& slot) {
-    auto semilla = SEMILLAS.find(slot.item);
-    if (semilla != SEMILLAS.end()) {
-        return cuadro_cultivo(semilla->second, COLUMNA_SEMILLAS);
+    if (SEMILLAS.contains(slot.item)) {
+        return cuadro_cultivo(SEMILLAS.at(slot.item), COLUMNA_SEMILLAS);
     }
-    auto producto = PRODUCTOS_CULTIVO.find(slot.item);
-    if (producto != PRODUCTOS_CULTIVO.end()) {
-        return cuadro_cultivo(producto->second, COLUMNAS_CALIDAD.at(slot.quality));
+    if (PRODUCTOS_CULTIVO.contains(slot.item)) {
+        return cuadro_cultivo(PRODUCTOS_CULTIVO.at(slot.item), COLUMNAS_CALIDAD.at(slot.quality));
     }
     return std::nullopt;
 }
@@ -82,7 +80,11 @@ void BarraInventario::dibujar_casillero(SDL2pp::Renderer& renderer, const Invent
                                         const SDL2pp::Rect& caja, bool seleccionado) {
     pintar(renderer, COLOR_FONDO_CASILLERO);
     renderer.FillRect(caja);
-    pintar(renderer, seleccionado ? COLOR_SELECCIONADO : COLOR_BORDE_CASILLERO);
+    if (seleccionado) {
+        pintar(renderer, COLOR_SELECCIONADO);
+    } else {
+        pintar(renderer, COLOR_BORDE_CASILLERO);
+    }
     renderer.DrawRect(caja);
     if (seleccionado) {
         renderer.DrawRect(SDL2pp::Rect(caja.x - 1, caja.y - 1, caja.w + 2, caja.h + 2));
@@ -103,25 +105,22 @@ void BarraInventario::dibujar_icono(SDL2pp::Renderer& renderer, const InventoryS
         copiar_centrado(renderer, hoja_cultivos, *recorte, caja);
         return;
     }
-    auto mineral = ICONOS_MINERALES.find(slot.item);
-    if (mineral != ICONOS_MINERALES.end()) {
-        copiar_centrado(renderer, hoja_minerales, mineral->second, caja);
+    if (ICONOS_MINERALES.contains(slot.item)) {
+        copiar_centrado(renderer, hoja_minerales, ICONOS_MINERALES.at(slot.item), caja);
         return;
     }
-    auto hoja_mueble = hojas_muebles.find(slot.item);
-    if (hoja_mueble != hojas_muebles.end()) {
+    if (hojas_muebles.contains(slot.item)) {
         const stardew::maps::SpriteRect& rect =
                 stardew::maps::ELEMENT_SPRITES.at(decoration_spec(slot.item)->sprite).rect;
-        copiar_ajustado(renderer, hoja_mueble->second,
+        copiar_ajustado(renderer, hojas_muebles.at(slot.item),
                         SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height), caja);
         return;
     }
-    auto icono = iconos.find(slot.item);
-    if (icono == iconos.end()) {
+    if (!iconos.contains(slot.item)) {
         return;
     }
-    copiar_centrado(renderer, icono->second,
-                    SDL2pp::Rect(SDL2pp::Point(0, 0), icono->second.GetSize()), caja);
+    SDL2pp::Texture& icono = iconos.at(slot.item);
+    copiar_centrado(renderer, icono, SDL2pp::Rect(SDL2pp::Point(0, 0), icono.GetSize()), caja);
 }
 
 void BarraInventario::dibujar_numero(SDL2pp::Renderer& renderer, int numero,

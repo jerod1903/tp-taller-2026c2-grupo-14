@@ -13,7 +13,10 @@ Pose pose_de(const EntityState& estado) {
         case EntityAction::None:
             break;
     }
-    return estado.dirX == 0 && estado.dirY == 0 ? Pose::Quieto : Pose::Caminando;
+    if (estado.dirX == 0 && estado.dirY == 0) {
+        return Pose::Quieto;
+    }
+    return Pose::Caminando;
 }
 
 std::map<Pose, HojaDePose> hojas_de(const HojaDePose& base,
