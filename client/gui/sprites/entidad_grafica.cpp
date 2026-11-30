@@ -122,14 +122,14 @@ SDL2pp::Point EntidadGrafica::pies() const { return posicion.pies(); }
 
 Orientacion EntidadGrafica::mirando() const { return animador.cuadro().orientacion; }
 
-std::optional<float> EntidadGrafica::avance_ataque(
-        std::chrono::steady_clock::time_point ahora) const {
+std::optional<float> EntidadGrafica::avance_ataque(std::chrono::steady_clock::time_point ahora,
+                                                   std::chrono::duration<float> duracion) const {
     if (!inicio_ataque) {
         return std::nullopt;
     }
     float pasado = std::chrono::duration<float>(ahora - *inicio_ataque).count();
-    if (pasado >= DURACION_GOLPE_ESPADA.count()) {
+    if (pasado >= duracion.count()) {
         return std::nullopt;
     }
-    return pasado / DURACION_GOLPE_ESPADA.count();
+    return pasado / duracion.count();
 }

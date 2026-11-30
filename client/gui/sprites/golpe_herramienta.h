@@ -1,15 +1,16 @@
-#ifndef GOLPE_ESPADA_H
-#define GOLPE_ESPADA_H
+#ifndef GOLPE_HERRAMIENTA_H
+#define GOLPE_HERRAMIENTA_H
 
 #include "client/gui/sprites/animador_sprites.h"
+#include "client/gui/sprites/constantes_golpe_herramienta.h"
 
-struct GolpeEspada {
+struct GolpeHerramienta {
     double angulo;
     int dx;
     int dy;
     bool detras;
 };
 
-GolpeEspada golpe_espada_de(Orientacion mirando, float avance);
+GolpeHerramienta golpe_de(const Golpe& golpe, Orientacion mirando, float avance);
 
 #endif

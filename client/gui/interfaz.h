@@ -65,8 +65,8 @@ private:
     void dibujar_ordenados(std::vector<Sprite>& sprites, const SDL2pp::Rect& camara);
     void dibujar_globos(const std::string& area, const SDL2pp::Rect& camara);
     void dibujar_avisos(const FarmState& granja, const SDL2pp::Rect& camara);
-    std::optional<Sprite> sprite_golpe_espada(const EntidadGrafica& entidad,
-                                              std::chrono::steady_clock::time_point ahora);
+    std::optional<Sprite> sprite_golpe(const EntidadGrafica& entidad,
+                                       std::chrono::steady_clock::time_point ahora);
     std::optional<Sprite> sprite_en_mano(const EntidadGrafica& entidad,
                                          std::chrono::steady_clock::time_point ahora);
     void dibujar_tierra(const FarmState& granja, const SDL2pp::Rect& camara);

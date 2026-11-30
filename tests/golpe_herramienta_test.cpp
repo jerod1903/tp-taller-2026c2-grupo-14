@@ -1,32 +1,45 @@
-#include "client/gui/sprites/golpe_espada.h"
-
-#include <tuple>
+#include "client/gui/sprites/golpe_herramienta.h"
 
 #include <gtest/gtest.h>
 
-#include "client/gui/sprites/constantes_golpe_espada.h"
+namespace {
+const Golpe& espada() { return GOLPES.at(ItemType::Sword); }
+const Golpe& pico() { return GOLPES.at(ItemType::Pickaxe); }
+}  // namespace
 
-TEST(GolpeEspadaTest, EnLaMitadApuntaAlMedioDelBarrido) {
-    GolpeEspada golpe = golpe_espada_de(Orientacion::Derecha, 0.5f);
-    EXPECT_DOUBLE_EQ(golpe.angulo, std::get<0>(POSICIONES_GOLPE_ESPADA.at(Orientacion::Derecha)));
+TEST(GolpeHerramientaTest, EnLaMitadApuntaAlMedioDelBarrido) {
+    GolpeHerramienta golpe = golpe_de(espada(), Orientacion::Derecha, 0.5f);
+    EXPECT_DOUBLE_EQ(golpe.angulo, espada().posiciones.at(Orientacion::Derecha).angulo_medio);
 }
 
-TEST(GolpeEspadaTest, BarreDeUnLadoAlOtro) {
-    double medio = std::get<0>(POSICIONES_GOLPE_ESPADA.at(Orientacion::Abajo));
-    EXPECT_DOUBLE_EQ(golpe_espada_de(Orientacion::Abajo, 0.0f).angulo,
-                     medio - BARRIDO_GOLPE_ESPADA / 2);
-    EXPECT_DOUBLE_EQ(golpe_espada_de(Orientacion::Abajo, 1.0f).angulo,
-                     medio + BARRIDO_GOLPE_ESPADA / 2);
+TEST(GolpeHerramientaTest, BarreDeUnLadoAlOtro) {
+    double medio = espada().posiciones.at(Orientacion::Abajo).angulo_medio;
+    EXPECT_DOUBLE_EQ(golpe_de(espada(), Orientacion::Abajo, 0.0f).angulo,
+                     medio - espada().barrido / 2);
+    EXPECT_DOUBLE_EQ(golpe_de(espada(), Orientacion::Abajo, 1.0f).angulo,
+                     medio + espada().barrido / 2);
 }
 
-TEST(GolpeEspadaTest, MirandoArribaQuedaDetras) {
-    EXPECT_TRUE(golpe_espada_de(Orientacion::Arriba, 0.5f).detras);
-    EXPECT_FALSE(golpe_espada_de(Orientacion::Abajo, 0.5f).detras);
+TEST(GolpeHerramientaTest, MirandoArribaQuedaDetras) {
+    EXPECT_TRUE(golpe_de(espada(), Orientacion::Arriba, 0.5f).detras);
+    EXPECT_FALSE(golpe_de(espada(), Orientacion::Abajo, 0.5f).detras);
+    EXPECT_TRUE(golpe_de(pico(), Orientacion::Arriba, 0.5f).detras);
 }
 
-TEST(GolpeEspadaTest, IzquierdaEsElEspejoDeDerecha) {
-    GolpeEspada derecha = golpe_espada_de(Orientacion::Derecha, 0.5f);
-    GolpeEspada izquierda = golpe_espada_de(Orientacion::Izquierda, 0.5f);
+TEST(GolpeHerramientaTest, IzquierdaEsElEspejoDeDerecha) {
+    GolpeHerramienta derecha = golpe_de(espada(), Orientacion::Derecha, 0.5f);
+    GolpeHerramienta izquierda = golpe_de(espada(), Orientacion::Izquierda, 0.5f);
     EXPECT_EQ(izquierda.dx, -derecha.dx);
     EXPECT_EQ(izquierda.dy, derecha.dy);
+}
+
+TEST(GolpeHerramientaTest, ElPicoAIzquierdaGiraAlReves) {
+    double inicio = golpe_de(pico(), Orientacion::Izquierda, 0.0f).angulo;
+    double fin = golpe_de(pico(), Orientacion::Izquierda, 1.0f).angulo;
+    EXPECT_GT(inicio, fin);
+}
+
+TEST(GolpeHerramientaTest, SoloTienenGolpeLasHerramientasDeLaTabla) {
+    EXPECT_TRUE(GOLPES.contains(ItemType::Pickaxe));
+    EXPECT_FALSE(GOLPES.contains(ItemType::Milk));
 }
