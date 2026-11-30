@@ -39,6 +39,7 @@ target_sources(taller_server
     game/interactions/milk.cpp
     game/interactions/harvest.cpp
     game/interactions/pick_up.cpp
+    game/interactions/go_to_sleep.cpp
     game/interactions/open_nearby_chest.cpp
     game/cell_actions/cell_action.cpp
     game/cell_actions/talk_to_merchant.cpp
@@ -146,6 +147,7 @@ target_sources(taller_server
     game/interactions/milk.h
     game/interactions/harvest.h
     game/interactions/pick_up.h
+    game/interactions/go_to_sleep.h
     game/interactions/open_nearby_chest.h
     game/cell_actions/cell_action.h
     game/cell_actions/talk_to_merchant.h

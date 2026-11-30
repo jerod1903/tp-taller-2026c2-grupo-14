@@ -48,6 +48,10 @@ public:
     PlayerDecoration& decor() override { return *this; }
     void ready_for_next_day(uint32_t player_id) override { ready.push_back(player_id); }
     void end_day() override { ++days_ended; }
+    bool go_to_sleep(const Player&) override {
+        ++sleep_attempts;
+        return can_sleep;
+    }
 
     Player* find_player(uint32_t player_id) override {
         return player_id == PLAYER_ID ? &player : nullptr;
@@ -152,6 +156,8 @@ public:
     // Los que dieron el Ok para pasar de día
     std::vector<uint32_t> ready;
     int days_ended = 0;
+    bool can_sleep = false;
+    int sleep_attempts = 0;
     std::vector<uint32_t> entered_portal;
 
     // Las celdas que se clickearon y lo que contesta talk (nullopt: no había nadie ahí).
