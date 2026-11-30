@@ -45,6 +45,7 @@ struct EstadoJuego {
     bool juego_completado = false;
     CommunityState comunidad{};
     InteractionSpots lugares_interactivos{};
+    RewardParcelState paquete_recompensa{};
 };
 
 #endif

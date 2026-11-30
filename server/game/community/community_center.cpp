@@ -95,6 +95,13 @@ float min_distance_to_station(const Player& player, const BundleStation& station
     return best;
 }
 
+bool pack_has_items(const Inventory& pack) {
+    const std::vector<InventorySlot>& slots = pack.get_state().slots;
+    return std::any_of(slots.begin(), slots.end(), [](const InventorySlot& slot) {
+        return slot.item != ItemType::Empty && slot.quantity > 0;
+    });
+}
+
 }  // namespace
 
 CommunityCenter::CommunityCenter(World& world, Market& market, PlayerSessions& sessions,
@@ -129,6 +136,7 @@ void CommunityCenter::claim_pending(Player& player) {
         }
     }
     sessions.send_to(player.get_id(), player.get_inventory_state());
+    send_parcel_state(player);
 }
 
 void CommunityCenter::complete_combat(Player& player) {
@@ -307,7 +315,63 @@ void CommunityCenter::apply_reward(Player& player, BundleId id) {
 }
 
 void CommunityCenter::send_state(uint32_t player_id) {
+    if (Player* player = world.find_player(player_id)) {
+        if (pack_has_items(player->reward_pack())) {
+            send_parcel_state(*player);
+        }
+    }
     sessions.send_to(player_id, state_for(player_id));
+}
+
+const Outcome& CommunityCenter::pick_up_parcel(Player& player) {
+    Farm& farm = world.get_farm();
+    if (&player.get_location() != &farm) {
+        return Outcome::not_here();
+    }
+    Inventory& pack = player.reward_pack();
+    if (!pack_has_items(pack)) {
+        return Outcome::not_here();
+    }
+    Position cell = farm.reward_parcel_cell();
+    float dx = player.get_x() - (static_cast<float>(cell.x) + CELL_CENTER);
+    float dy = player.get_y() - (static_cast<float>(cell.y) + CELL_CENTER);
+    if (std::hypot(dx, dy) > server_config().community.reward_pack_reach) {
+        return Outcome::not_here();
+    }
+
+    const uint8_t slot_count = static_cast<uint8_t>(pack.get_state().slots.size());
+    uint8_t moved_total = 0;
+    for (uint8_t slot = 0; slot < slot_count; ++slot) {
+        moved_total = static_cast<uint8_t>(moved_total + player.take_slot(pack, slot));
+    }
+
+    if (moved_total == 0) {
+        sessions.send_to(player.get_id(),
+                         ChatMessage{ChatKind::System, "", ServerConstants::REWARD_PARCEL_NO_ROOM});
+        return Outcome::done();
+    }
+
+    sessions.send_to(player.get_id(), player.get_inventory_state());
+    send_parcel_state(player);
+    if (pack_has_items(pack)) {
+        sessions.send_to(player.get_id(),
+                         ChatMessage{ChatKind::System, "", ServerConstants::REWARD_PARCEL_PARTIAL});
+    }
+    return Outcome::done();
+}
+
+RewardParcelState CommunityCenter::parcel_state_for(const Player& player) const {
+    if (!pack_has_items(player.reward_pack())) {
+        return RewardParcelState{};
+    }
+    const Farm& farm = world.get_farm();
+    Position cell = farm.reward_parcel_cell();
+    return RewardParcelState{true, farm.get_name(), static_cast<uint16_t>(cell.x),
+                             static_cast<uint16_t>(cell.y)};
+}
+
+void CommunityCenter::send_parcel_state(const Player& player) const {
+    sessions.send_to(player.get_id(), parcel_state_for(player));
 }
 
 CommunityState CommunityCenter::state_for(uint32_t player_id) const {

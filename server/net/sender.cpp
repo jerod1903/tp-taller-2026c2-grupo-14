@@ -62,6 +62,9 @@ bool Sender::send(const GameMessage& message) {
     if (const InteractionSpots* spots = std::get_if<InteractionSpots>(&message)) {
         return protocol.send_interaction_spots(*spots);
     }
+    if (const RewardParcelState* parcel = std::get_if<RewardParcelState>(&message)) {
+        return protocol.send_reward_parcel(*parcel);
+    }
     return protocol.send_snapshot(std::get<Snapshot>(message));
 }
 

@@ -175,6 +175,8 @@ public:
     PlayerCommunity& community() override { return *this; }
 
     const Outcome& donate(Player&) override { return Outcome::not_here(); }
+    
+    const Outcome& pick_up_parcel(Player&) override { return Outcome::not_here(); }
 
     void claim_pending(Player&) override {}
     

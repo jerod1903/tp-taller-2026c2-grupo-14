@@ -54,6 +54,7 @@ enum class GameMsg : uint8_t {
     GameCompleted,
     CommunityState,
     InteractionSpots,
+    RewardParcelState,
 };
 
 // El mundo de la partida, cuántos Snapshots por segundo manda el servidor, el máximo de jugadores
@@ -365,9 +366,21 @@ struct CommunityState {
     bool operator==(const CommunityState&) const = default;
 };
 
+// Paquete de recompensas del centro comunitario en la granja para este jugador (cuando no le
+// entraron todas en el inventario). Llega al entrar y cada vez que aparece, cambia o se vacía.
+// En el cable: tag GameMsg::RewardParcelState, u8 present, areaId, u16 x, u16 y.
+struct RewardParcelState {
+    bool present = false;
+    std::string areaId = "";
+    uint16_t x = 0;
+    uint16_t y = 0;
+
+    bool operator==(const RewardParcelState&) const = default;
+};
+
 // Con qué puede interactuar el jugador: una puerta (se cruza con la X), un comerciante (se le habla
 // con un click), un cofre (se abre con la E) o una cama (se duerme en ella).
-enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed };
+enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed, RewardParcel };
 
 struct InteractionSpot {
     std::string areaId;

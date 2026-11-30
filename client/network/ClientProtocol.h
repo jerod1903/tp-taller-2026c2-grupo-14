@@ -73,6 +73,7 @@ private:
     DungeonState recvDungeonState();
     DayEnded recvDayEnded();
     CommunityState recvCommunityState();
+    RewardParcelState recvRewardParcelState();
 
     BaseProtocol baseProtocol;
 };

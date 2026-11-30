@@ -36,6 +36,7 @@ private:
     void aplicar_juego_completado(const ServerGameMessage& mensaje);
     void aplicar_comunidad(const ServerGameMessage& mensaje);
     void aplicar_lugares_interactivos(const ServerGameMessage& mensaje);
+    void aplicar_paquete_recompensa(const ServerGameMessage& mensaje);
     void aplicar_fin_partida(const ServerGameMessage& mensaje);
     Enviador& enviador;
     Recibidor& recibidor;

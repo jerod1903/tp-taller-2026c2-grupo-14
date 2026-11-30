@@ -206,6 +206,7 @@ InteractionSpots SnapshotBuilder::interaction_spots(World& world, const Market& 
             {InteractionKind::Merchant, to_tenths(server_config().market.reach)},
             {InteractionKind::Chest, to_tenths(server_config().inventory.chest_reach)},
             {InteractionKind::Bed, ServerConstants::BED_REACH_TENTHS},
+            {InteractionKind::RewardParcel, to_tenths(server_config().community.reward_pack_reach)},
     };
     return spots;
 }

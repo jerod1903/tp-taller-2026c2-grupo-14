@@ -35,6 +35,10 @@ public:
     // Manda el estado del centro comunitario (sets y progreso propio de pelea) a ese jugador.
     virtual void send_state(uint32_t player_id) = 0;
 
+    // Intenta recoger los ítems del paquete de recompensas junto a la puerta de la cabaña.
+    // Outcome::not_here() si no está en la granja cerca del paquete o no tiene paquete pendiente.
+    virtual const Outcome& pick_up_parcel(Player& player) = 0;
+
     virtual ~PlayerCommunity() = default;
 };
 

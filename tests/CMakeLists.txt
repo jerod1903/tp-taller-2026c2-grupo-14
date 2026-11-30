@@ -115,6 +115,8 @@ target_sources(taller_tests
     ../server/game/tools/watering_can.cpp
     ../server/game/tools/pickaxe.cpp
     ../server/game/cheats/cheat.cpp
+    ../server/game/cheats/cheat.cpp
+    ../server/game/cheats/bundle_cheat.cpp
     ../server/game/cheats/seeds_cheat.cpp
     ../server/game/cheats/add_gold_cheat.cpp
     ../server/game/cheats/lose_gold_cheat.cpp
@@ -149,7 +151,7 @@ target_sources(taller_tests
     ../server/persistence/toml_saves.cpp
     ../server/game/community/community_center.cpp
     ../server/game/interactions/donate_to_bundle.cpp
-    ../server/game/cheats/bundle_cheat.cpp
+    ../server/game/interactions/pick_up_parcel.cpp
     # Código del cliente bajo test (sin Qt)
     ../client/config/client_config.cpp
     ../client/network/ClientProtocol.cpp

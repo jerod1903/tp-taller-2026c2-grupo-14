@@ -87,6 +87,11 @@ std::vector<Interactuable> ControladorIndicadores::interactuables_del_area(
     if (area == estado.cabana.areaId) {
         agregar_cofres(estado.cabana.decorations, interactuables);
     }
+    if (estado.paquete_recompensa.present && estado.paquete_recompensa.areaId == area) {
+        interactuables.push_back(Interactuable{
+                InteractionKind::RewardParcel,
+                SDL2pp::Point(estado.paquete_recompensa.x, estado.paquete_recompensa.y)});
+    }
     return interactuables;
 }
 

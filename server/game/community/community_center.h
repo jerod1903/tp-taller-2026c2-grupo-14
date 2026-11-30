@@ -34,7 +34,8 @@ public:
     bool complete_bundle(Player& player, BundleId id) override;
 
     void send_state(uint32_t player_id) override;
-    
+    const Outcome& pick_up_parcel(Player& player) override;
+
     bool is_completed(BundleId id) const;
     bool is_all_completed() const;
     uint32_t completed_bundles() const;
@@ -48,12 +49,16 @@ private:
     uint32_t completed_mask = 0;
     
     CommunityState state_for(uint32_t player_id) const;
+    RewardParcelState parcel_state_for(const Player& player) const;
+    void send_parcel_state(const Player& player) const;
 
     const BundleStation* station_near(const Player& player) const;
     // Devuelve vacío si alcanzó y consumió los requisitos; si no, el detalle de lo que falta.
     std::string try_fulfill(Player& player, BundleId id) const;
     void mark_completed(Player& player, BundleId id);
     void apply_reward(Player& player, BundleId id);
+
+    
 };
 
 #endif  // COMMUNITY_CENTER_H

@@ -110,6 +110,7 @@ target_sources(taller_server
     game/community/community_center.cpp
     game/interactions/donate_to_bundle.cpp
     game/cheats/bundle_cheat.cpp
+    game/interactions/pick_up_parcel.cpp
     PUBLIC
     # .h files
     consts.h
@@ -235,4 +236,5 @@ target_sources(taller_server
     game/community/community_center.h
     game/interactions/donate_to_bundle.h
     game/cheats/bundle_cheat.h
+    game/interactions/pick_up_parcel.h
     )

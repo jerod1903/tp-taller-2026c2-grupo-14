@@ -278,3 +278,34 @@ void Farm::update(float dt) {
     collect_drops();
     cabin->update(dt);
 }
+
+Position Farm::reward_parcel_cell() const {
+    if (cabin_door.empty()) {
+        return Position{0, 0};
+    }
+    const Position& left_door = cabin_door.front();
+    const Position& right_door = cabin_door.back();
+    const std::vector<Position> preferred = {
+            Position{left_door.x - 1, left_door.y + 1},
+            Position{right_door.x + 1, right_door.y + 1},
+            Position{left_door.x - 1, left_door.y},
+            Position{right_door.x + 1, right_door.y},
+            Position{left_door.x, left_door.y + 1},
+    };
+    for (const Position& candidate: preferred) {
+        if (grid.in_bounds(candidate) && is_walkable(candidate)) {
+            return candidate;
+        }
+    }
+    for (const Position& door: cabin_door) {
+        for (int dy = -1; dy <= 1; ++dy) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                Position candidate{door.x + dx, door.y + dy};
+                if (grid.in_bounds(candidate) && is_walkable(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+    }
+    return Position{left_door.x, left_door.y + 1};
+}

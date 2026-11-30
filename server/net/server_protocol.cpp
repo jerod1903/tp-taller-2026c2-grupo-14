@@ -226,6 +226,13 @@ bool ServerProtocol::send_chat_message(const ChatMessage& message) {
            baseProtocol.send_string(message.to);
 }
 
+bool ServerProtocol::send_reward_parcel(const RewardParcelState& parcel) {
+    return send_game_msg(GameMsg::RewardParcelState) &&
+           baseProtocol.send_u8(parcel.present ? 1 : 0) &&
+           baseProtocol.send_string(parcel.areaId) && baseProtocol.send_u16(parcel.x) &&
+           baseProtocol.send_u16(parcel.y);
+}
+
 bool ServerProtocol::send_farm_state(const FarmState& farm) {
     return send_game_msg(GameMsg::FarmState) && baseProtocol.send_string(farm.areaId) &&
            send_count(farm.tiles.size()) &&

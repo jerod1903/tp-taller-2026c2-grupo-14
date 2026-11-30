@@ -41,6 +41,10 @@ public:
     Cabin& get_cabin();
     const Cabin& get_cabin() const;
 
+    // Celda libre en la granja junto a la puerta de la cabaña donde aparece el paquete de
+    // recompensas del centro comunitario.
+    Position reward_parcel_cell() const;
+
     // La cama del jugador en la cabaña.
     SpawnPoint bed_spawn(uint32_t player_id);
 

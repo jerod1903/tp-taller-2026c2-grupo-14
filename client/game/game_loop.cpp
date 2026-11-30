@@ -118,6 +118,7 @@ void GameLoop::procesar_mensajes() {
             {indice<GameCompleted>(), &GameLoop::aplicar_juego_completado},
             {indice<CommunityState>(), &GameLoop::aplicar_comunidad},
             {indice<InteractionSpots>(), &GameLoop::aplicar_lugares_interactivos},
+            {indice<RewardParcelState>(), &GameLoop::aplicar_paquete_recompensa},
             {indice<GameEnded>(), &GameLoop::aplicar_fin_partida},
     };
     const bool recibidor_vivo = recibidor.is_alive();
@@ -208,4 +209,8 @@ void GameLoop::aplicar_comunidad(const ServerGameMessage& mensaje) {
 void GameLoop::aplicar_fin_partida(const ServerGameMessage& mensaje) {
     fin = std::get<GameEnded>(mensaje).reason;
     corriendo = false;
+}
+
+void GameLoop::aplicar_paquete_recompensa(const ServerGameMessage& mensaje) {
+    estado.paquete_recompensa = std::get<RewardParcelState>(mensaje);
 }

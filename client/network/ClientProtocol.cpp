@@ -193,6 +193,8 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return recvCommunityState();
         case GameMsg::InteractionSpots:
             return recvInteractionSpots();
+        case GameMsg::RewardParcelState:
+            return recvRewardParcelState();    
     }
     throw std::runtime_error("mensaje de partida desconocido");
 }
@@ -461,4 +463,13 @@ CommunityState ClientProtocol::recvCommunityState() {
     state.combat.orcGroup = ensure(baseProtocol.recv_u8()) != 0;
     state.combat.skullSurvived = ensure(baseProtocol.recv_u8()) != 0;
     return state;
+}
+
+RewardParcelState ClientProtocol::recvRewardParcelState() {
+    RewardParcelState parcel{};
+    parcel.present = ensure(baseProtocol.recv_u8()) != 0;
+    parcel.areaId = ensure(baseProtocol.recv_string());
+    parcel.x = ensure(baseProtocol.recv_u16());
+    parcel.y = ensure(baseProtocol.recv_u16());
+    return parcel;
 }

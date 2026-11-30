@@ -139,9 +139,12 @@ void Player::select_inventory_slot(uint8_t slot) { inventory.select_slot(slot); 
 InventoryState Player::get_inventory_state() const { return inventory.get_state(); }
 
 SavedPlayer Player::saved() const {
-    SavedPlayer result{gold, health, energy, inventory.get_state()};
-    result.pending = pending;
-    return result;
+    return SavedPlayer{gold,
+                       health,
+                       energy,
+                       inventory.get_state(),
+                       pending,
+                       reward_pack_inventory.get_state().slots};
 }
 
 void Player::restore(const SavedPlayer& saved) {
@@ -150,6 +153,9 @@ void Player::restore(const SavedPlayer& saved) {
     energy = saved.energy;
     inventory.restore(saved.inventory);
     pending |= saved.pending;
+    if (!saved.reward_pack.empty()) {
+        reward_pack_inventory.restore(InventoryState{0, saved.reward_pack});
+    }
 }
 
 void Player::set_typing(bool typing) { this->typing = typing; }

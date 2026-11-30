@@ -276,3 +276,83 @@ TEST_F(CommunityCenterTest, SendStateAndCompletionDeliverIndividualCommunityStat
     EXPECT_EQ(received_by_p1, 1);
     EXPECT_EQ(received_by_p2, 1);
 }
+
+TEST_F(CommunityCenterTest, CropsOverflowSpawnsParcelAtCabinDoorAndPickUpMovesToInventory) {
+    Player& p = spawn_in_center(1, "santi", Position{12, 6});
+    const uint8_t max_stack = server_config().inventory.max_stack;
+    const int seeds_reward = server_config().community.seeds_reward;
+    const uint8_t last_slot = static_cast<uint8_t>(ServerConstants::PLAYER_INVENTORY_SIZE - 1);
+
+    // Llenar todos los slots disponibles (descontando herramientas iniciales) y liberar 1 al final.
+    while (p.receive(ItemType::Milk, max_stack) == 0) {}
+    p.select_inventory_slot(last_slot);
+    p.remove_selected(max_stack);
+
+    ASSERT_TRUE(center.complete_bundle(p, BundleId::Crops));
+
+    // 1er tipo de semilla entra en el slot libre; los otros 3 quedan en el paquete de la granja.
+    EXPECT_EQ(p.count(ItemType::StrawberrySeeds), seeds_reward);
+    EXPECT_EQ(p.count(ItemType::ScallionSeeds), 0);
+    EXPECT_EQ(p.count(ItemType::PotatoSeeds), 0);
+    EXPECT_EQ(p.count(ItemType::PumpkinSeeds), 0);
+    EXPECT_EQ(p.reward_pack().count(ItemType::ScallionSeeds), seeds_reward);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PotatoSeeds), seeds_reward);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PumpkinSeeds), seeds_reward);
+
+    const Position parcel_cell = world->get_farm().reward_parcel_cell();
+    auto last_parcel_sent = [&]() -> std::optional<RewardParcelState> {
+        for (auto it = context.sent.rbegin(); it != context.sent.rend(); ++it) {
+            if (it->first == 1) {
+                if (const auto* parcel = std::get_if<RewardParcelState>(&it->second)) {
+                    return *parcel;
+                }
+            }
+        }
+        return std::nullopt;
+    };
+
+    std::optional<RewardParcelState> parcel = last_parcel_sent();
+    ASSERT_TRUE(parcel.has_value());
+    EXPECT_TRUE(parcel->present);
+    EXPECT_EQ(parcel->areaId, world->get_farm().get_name());
+    EXPECT_EQ(parcel->x, static_cast<uint16_t>(parcel_cell.x));
+    EXPECT_EQ(parcel->y, static_cast<uint16_t>(parcel_cell.y));
+
+    // Parar al jugador junto al paquete en la granja.
+    p.relocate(world->get_farm(), parcel_cell);
+    p.place_at(center_of(parcel_cell));
+
+    // Sin espacio libre: avisa que no entra, no mueve nada y mantiene el paquete.
+    EXPECT_TRUE(center.pick_up_parcel(p).apply(p, context, 0));
+    EXPECT_EQ(last_system_message_to(1), ServerConstants::REWARD_PARCEL_NO_ROOM);
+    EXPECT_EQ(p.count(ItemType::ScallionSeeds), 0);
+    EXPECT_EQ(p.reward_pack().count(ItemType::ScallionSeeds), seeds_reward);
+
+    // Liberar 1 slot: retiro parcial de un tipo de semilla, avisa que queda resto y sigue presente.
+    p.select_inventory_slot(last_slot);
+    p.remove_selected(max_stack);
+    EXPECT_TRUE(center.pick_up_parcel(p).apply(p, context, 0));
+    EXPECT_EQ(last_system_message_to(1), ServerConstants::REWARD_PARCEL_PARTIAL);
+    EXPECT_EQ(p.count(ItemType::ScallionSeeds), seeds_reward);
+    EXPECT_EQ(p.reward_pack().count(ItemType::ScallionSeeds), 0);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PotatoSeeds), seeds_reward);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PumpkinSeeds), seeds_reward);
+    parcel = last_parcel_sent();
+    ASSERT_TRUE(parcel.has_value());
+    EXPECT_TRUE(parcel->present);
+
+    // Liberar 2 slots más: retira las semillas restantes y desaparece el paquete.
+    p.select_inventory_slot(static_cast<uint8_t>(last_slot - 1));
+    p.remove_selected(max_stack);
+    p.select_inventory_slot(static_cast<uint8_t>(last_slot - 2));
+    p.remove_selected(max_stack);
+    EXPECT_TRUE(center.pick_up_parcel(p).apply(p, context, 0));
+    EXPECT_EQ(p.count(ItemType::PotatoSeeds), seeds_reward);
+    EXPECT_EQ(p.count(ItemType::PumpkinSeeds), seeds_reward);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PotatoSeeds), 0);
+    EXPECT_EQ(p.reward_pack().count(ItemType::PumpkinSeeds), 0);
+
+    parcel = last_parcel_sent();
+    ASSERT_TRUE(parcel.has_value());
+    EXPECT_FALSE(parcel->present);
+}
