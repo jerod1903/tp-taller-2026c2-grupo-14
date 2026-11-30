@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -51,6 +52,7 @@ enum class GameMsg : uint8_t {
     DayEnded,
     ChestState,
     GameCompleted,
+    InteractionSpots,
 };
 
 // El mundo de la partida, cuántos Snapshots por segundo manda el servidor, el máximo de jugadores
@@ -307,6 +309,31 @@ struct DungeonState {
     std::vector<GroundItem> items = {};
 
     bool operator==(const DungeonState&) const = default;
+};
+
+// Con qué puede interactuar el jugador: una puerta (se cruza con la X), un comerciante (se le habla
+// con un click), un cofre (se abre con la E) o una cama (se duerme en ella).
+enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed };
+
+struct InteractionSpot {
+    std::string areaId;
+    uint16_t x;
+    uint16_t y;
+    InteractionKind kind;
+
+    bool operator==(const InteractionSpot&) const = default;
+};
+
+// Se manda una vez al entrar: las puertas y los comerciantes, y hasta dónde llega el jugador para
+// cada tipo, en décimas de casilla de centro a centro. Los cofres y las camas los saca el cliente
+// del estado.
+// En el cable: tag GameMsg::InteractionSpots, u16 cantidad y, por cada lugar, areaId, u16 x, u16 y,
+// u8 kind; después u8 cantidad y, por cada tipo, u8 kind y u8 alcance.
+struct InteractionSpots {
+    std::vector<InteractionSpot> spots = {};
+    std::map<InteractionKind, uint8_t> reachTenths = {};
+
+    bool operator==(const InteractionSpots&) const = default;
 };
 
 #endif  // GAME_DTO_H
