@@ -9,5 +9,6 @@ bool UseTool::try_at(Player& player, GameContext& context, const Position& cell)
         return false;
     }
     player.spend_energy(tool->energy_cost());
+    player.show_action();
     return true;
 }

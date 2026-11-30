@@ -268,7 +268,8 @@ bool ServerProtocol::send_dungeon_state(const DungeonState& dungeon) {
            std::all_of(dungeon.ores.begin(), dungeon.ores.end(),
                        [this](const OreDeposit& ore) {
                            return baseProtocol.send_u16(ore.x) && baseProtocol.send_u16(ore.y) &&
-                                  baseProtocol.send_u8(static_cast<uint8_t>(ore.ore));
+                                  baseProtocol.send_u8(static_cast<uint8_t>(ore.ore)) &&
+                                  baseProtocol.send_u8(ore.hitsTaken);
                        }) &&
            send_count(dungeon.items.size()) &&
            std::all_of(dungeon.items.begin(), dungeon.items.end(), [this](const GroundItem& item) {

@@ -226,6 +226,7 @@ protected:
             client->recv_u16();
             client->recv_u16();
             client->recv_u8();
+            client->recv_u8();
         }
         uint16_t items = client->recv_u16().value_or(0);
         for (uint16_t i = 0; i < items; ++i) {

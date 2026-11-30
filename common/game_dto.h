@@ -295,7 +295,8 @@ struct ChestState {
 struct OreDeposit {
     uint16_t x;
     uint16_t y;
-    ItemType ore;  // Coal, Lapis, Silver, GoldOre
+    ItemType ore;            // Coal, Lapis, Silver, GoldOre
+    uint8_t hitsTaken = 0;  // golpes de pico que ya recibió
 
     bool operator==(const OreDeposit&) const = default;
 };

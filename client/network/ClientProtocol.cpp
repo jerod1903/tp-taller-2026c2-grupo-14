@@ -373,6 +373,7 @@ DungeonState ClientProtocol::recvDungeonState() {
         ore.x = ensure(baseProtocol.recv_u16());
         ore.y = ensure(baseProtocol.recv_u16());
         ore.ore = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
+        ore.hitsTaken = ensure(baseProtocol.recv_u8());
         dungeon.ores.push_back(ore);
     }
     uint16_t item_count = ensure(baseProtocol.recv_u16());

@@ -169,9 +169,12 @@ CabinState SnapshotBuilder::cabin_state(const Cabin& cabin) {
 
 DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {
     DungeonState state{level.get_name(), {}, {}};
+    const ServerConfig::Mining& mining = server_config().mining;
     for (const auto& [pos, node]: level.get_ores()) {
-        state.ores.push_back(
-                OreDeposit{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), node.ore});
+        int hits_taken = mining.of(node.ore).hits - node.hits_left;
+        state.ores.push_back(OreDeposit{static_cast<uint16_t>(pos.x),
+                                        static_cast<uint16_t>(pos.y), node.ore,
+                                        static_cast<uint8_t>(hits_taken)});
     }
     for (const auto& [pos, item]: level.get_ground_items()) {
         state.items.push_back(

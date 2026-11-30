@@ -4,10 +4,9 @@
 
 #include "client/audio/constantes_musica.h"
 
-Musica musica_de(const std::string& area, bool es_mina) {
-    if (es_mina) {
-        return Musica::Caverna;
+std::string musica_de(std::optional<stardew::maps::AreaType> tipo) {
+    if (tipo && MUSICA_DE_AREAS.contains(*tipo)) {
+        return MUSICA_DE_AREAS.at(*tipo);
     }
-    auto interior = MUSICA_DE_INTERIORES.find(area);
-    return interior != MUSICA_DE_INTERIORES.end() ? interior->second : Musica::GranjaYPueblo;
+    return MUSICA_POR_DEFECTO;
 }

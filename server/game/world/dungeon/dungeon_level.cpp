@@ -166,6 +166,7 @@ DungeonLevel::StrikeResult DungeonLevel::strike_ore(const Position& pos, float r
         return {Strike::NoOre};
     }
     if (--node->hits_left > 0) {
+        changed = true;
         return {Strike::Chipped};
     }
     ItemType ore = node->ore;

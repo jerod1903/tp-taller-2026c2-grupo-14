@@ -68,6 +68,13 @@ TEST_F(PickaxeTest, StrikingOreAheadConsumesEnergyAndGivesItem) {
     EXPECT_EQ(dungeon.ore_at(coal_pos), nullptr);
 }
 
+TEST_F(PickaxeTest, MiningShowsThePlayerUsingThePickaxe) {
+    CellCommand(FakeGameContext::PLAYER_ID,
+                 CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
+            .execute(context);
+    EXPECT_EQ(context.player.action(), EntityAction::Attacking);
+}
+
 TEST_F(PickaxeTest, ClickingAnotherCellOrNonDungeonLocationDoesNothing) {
     const int energy_before = context.player.get_energy();
     const Position other{player_pos.x + 1, player_pos.y};

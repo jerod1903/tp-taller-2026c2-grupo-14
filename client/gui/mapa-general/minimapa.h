@@ -17,8 +17,8 @@ public:
     Minimapa(SDL2pp::Renderer& renderer, GrillaMapa grilla);
 
     // caras: de donde salen las caras de los jugadores. escala_hud: la del HUD (escala_del_hud)
-    void dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, ConstructorCapas& caras,
-                 int escala_hud);
+    void dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, const PlayerState& propio,
+                 ConstructorCapas& caras, int escala_hud);
 
 private:
     GrillaMapa grilla;

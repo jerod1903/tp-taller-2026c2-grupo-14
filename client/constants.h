@@ -24,18 +24,12 @@
 #include "common/lobby_dto.h"
 #include "common/map/MapSprites.h"
 
-inline constexpr int CANTIDAD_ARGUMENTOS = 4;
-inline const char* const MUNDO_PRUEBA = "valle";
-inline const char* const NOMBRE_PARTIDA_PRUEBA = "prueba";
-inline constexpr CharacterAppearance APARIENCIA_PRUEBA{0, 0, 0, 0, 0};
-
 inline const char* const MENSAJE_SIN_SONIDO = "Sin sonido: ";
 inline const char* const MENSAJE_SIN_MUSICA = "Sin musica: ";
 inline const std::chrono::milliseconds FUNDIDO_MUSICA(1000);
 inline const char* const FUNCION_INICIO_AUDIO = "SDL_InitSubSystem";
 
 inline const std::chrono::duration<float> DURACION_TRANSICION(0.5f);
-inline const std::chrono::duration<float> DURACION_GOLPE_ESPADA(0.25f);
 inline const FormatoAnimacion FORMATO_PERSONAJE{stardew::character::FRAME_SIZE.x,
                                                 stardew::character::FRAME_SIZE.y,
                                                 {{Orientacion::Abajo, {0, false}},
@@ -192,6 +186,7 @@ inline const std::map<EntityType, SDL_Color> TINTES = {
         {EntityType::GreenSkull, {110, 255, 140, 255}},
         {EntityType::GreenFlame, {110, 255, 140, 255}},
 };
+inline constexpr SDL_Color TINTE_HERIDO = {255, 90, 90, 255};
 
 inline constexpr std::size_t MAX_MENSAJES_GUARDADOS = 50;
 
@@ -239,11 +234,16 @@ inline const std::map<ItemType, CropType> PRODUCTOS_CULTIVO = {
         {ItemType::Pumpkin, CropType::Pumpkin},
 };
 
-inline const std::map<ItemType, SDL2pp::Rect> VETAS_MINERALES = {
-        {ItemType::Silver, SDL2pp::Rect(72, 11, 18, 16)},
-        {ItemType::Coal, SDL2pp::Rect(72, 43, 18, 16)},
-        {ItemType::Lapis, SDL2pp::Rect(72, 75, 18, 16)},
-        {ItemType::GoldOre, SDL2pp::Rect(72, 107, 18, 16)},
+inline const std::map<ItemType, std::vector<SDL2pp::Rect>> ETAPAS_VETAS = {
+        {ItemType::Silver,
+         {SDL2pp::Rect(4, 2, 26, 25), SDL2pp::Rect(37, 5, 24, 22), SDL2pp::Rect(72, 11, 18, 16)}},
+        {ItemType::Coal,
+         {SDL2pp::Rect(4, 34, 26, 25), SDL2pp::Rect(37, 37, 24, 22), SDL2pp::Rect(72, 43, 18, 16)}},
+        {ItemType::Lapis,
+         {SDL2pp::Rect(4, 66, 26, 25), SDL2pp::Rect(37, 69, 24, 22), SDL2pp::Rect(72, 75, 18, 16)}},
+        {ItemType::GoldOre,
+         {SDL2pp::Rect(4, 98, 26, 25), SDL2pp::Rect(37, 101, 24, 22),
+          SDL2pp::Rect(72, 107, 18, 16)}},
 };
 
 inline const std::map<ItemType, SDL2pp::Rect> ICONOS_MINERALES = {
@@ -352,10 +352,11 @@ inline const int TAMANO_TILE = stardew::maps::TILE_SIZE;
 
 inline constexpr int TAMANO_FUENTE_TITULO = 36;
 inline const char* const TITULO_PAUSA = "Pausa";
-inline const std::vector<BotonPausa> BOTONES_PAUSA = {{OpcionPausa::Reanudar, "Reanudar", true},
-                                                      {OpcionPausa::Musica, "Apagar musica", true},
-                                                      {OpcionPausa::Invitar, "Invitar", true},
-                                                      {OpcionPausa::Salir, "Salir", true}};
+inline const std::vector<BotonPausa> BOTONES_PAUSA = {
+        {OpcionPausa::Reanudar, "Reanudar", true, true},
+        {OpcionPausa::Musica, "Apagar musica", true, false},
+        {OpcionPausa::Invitar, "Invitar", true, true},
+        {OpcionPausa::Salir, "Salir", true, true}};
 inline const char* const TEXTO_PRENDER_MUSICA = "Prender musica";
 inline constexpr int SEPARACION_BOTONES = 12;
 inline constexpr int SEPARACION_TITULO_PAUSA = 40;
