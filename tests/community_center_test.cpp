@@ -245,3 +245,34 @@ TEST_F(CommunityCenterTest, CompleteBundleAwardsOnceAndCompletingAllBroadcastsGa
     }
     EXPECT_EQ(game_completed_count, 1);
 }
+
+TEST_F(CommunityCenterTest, SendStateAndCompletionDeliverIndividualCommunityStateViaSendTo) {
+    Player& p1 = spawn_in_center(1, "santi", Position{12, 6});
+    world->spawn_player(2, "jero");
+
+    center.send_state(1);
+    ASSERT_FALSE(context.sent.empty());
+    ASSERT_TRUE(std::holds_alternative<CommunityState>(context.sent.back().second));
+    const auto& initial = std::get<CommunityState>(context.sent.back().second);
+    ASSERT_EQ(initial.bundles.size(), 5u);
+    EXPECT_FALSE(initial.bundles[0].completed);
+
+    context.sent.clear();
+    EXPECT_TRUE(center.complete_bundle(p1, BundleId::Metals));
+
+    int received_by_p1 = 0;
+    int received_by_p2 = 0;
+    for (const auto& [target_id, msg]: context.sent) {
+        if (const auto* state = std::get_if<CommunityState>(&msg)) {
+            EXPECT_TRUE(state->bundles[static_cast<std::size_t>(BundleId::Metals)].completed);
+            EXPECT_FALSE(state->bundles[static_cast<std::size_t>(BundleId::Crops)].completed);
+            if (target_id == 1) {
+                ++received_by_p1;
+            } else if (target_id == 2) {
+                ++received_by_p2;
+            }
+        }
+    }
+    EXPECT_EQ(received_by_p1, 1);
+    EXPECT_EQ(received_by_p2, 1);
+}

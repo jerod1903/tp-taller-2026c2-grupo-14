@@ -4,17 +4,10 @@
 #include <array>
 #include <cstdint>
 
+#include "common/game_dto.h"
 #include "server/game/interactions/outcome.h"
 
 class Player;
-
-enum class BundleId : uint8_t {
-    Crops = 0,
-    Metals = 1,
-    Animals = 2,
-    Money = 3,
-    Combat = 4,
-};
 
 constexpr std::array<BundleId, 5> ALL_BUNDLES = {
         BundleId::Crops, BundleId::Metals, BundleId::Animals, BundleId::Money, BundleId::Combat,
@@ -38,6 +31,9 @@ public:
 
     // Marca completado el set `id` (si faltaba) y dispara su premio. false si ya estaba completo.
     virtual bool complete_bundle(Player& player, BundleId id) = 0;
+
+    // Manda el estado del centro comunitario (sets y progreso propio de pelea) a ese jugador.
+    virtual void send_state(uint32_t player_id) = 0;
 
     virtual ~PlayerCommunity() = default;
 };

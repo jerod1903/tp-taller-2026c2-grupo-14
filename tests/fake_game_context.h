@@ -153,16 +153,25 @@ public:
     std::optional<ChatMessage> greeting;
     // Los comandos que recibió trade y lo que contesta.
     std::vector<std::string> commands;
+    
     TradeReply trade_reply{ChatMessage{ChatKind::Merchant, "Marnie", "ok"}, false};
 
     std::vector<BundleId> completed_bundles;
+
     PlayerCommunity& community() override { return *this; }
+
     const Outcome& donate(Player&) override { return Outcome::not_here(); }
+
     void claim_pending(Player&) override {}
+    
     bool complete_bundle(Player&, BundleId id) override {
         completed_bundles.push_back(id);
         return true;
     }
+
+    std::vector<uint32_t> community_state_sent_to;
+
+    void send_state(uint32_t player_id) override { community_state_sent_to.push_back(player_id); }
 };
 
 #endif  // FAKE_GAME_CONTEXT_H

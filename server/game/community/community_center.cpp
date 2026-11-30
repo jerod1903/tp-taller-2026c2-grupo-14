@@ -265,6 +265,10 @@ void CommunityCenter::mark_completed(Player& player, BundleId id) {
         static_cast<void>(player_id);
         claim_pending(*connected_player);
     }
+    for (const auto& [player_id, connected_player]: world.get_players()) {
+        claim_pending(*connected_player);
+        send_state(player_id);
+    }
     sessions.broadcast(
             ChatMessage{ChatKind::System, "",
                         "¡" + player.get_name() + " completó el set de " + bundle_name(id) + "!"});
@@ -300,4 +304,43 @@ void CommunityCenter::apply_reward(Player& player, BundleId id) {
             player.boost_max_stats(COMBAT_STAT_BOOST);
             break;
     }
+}
+
+void CommunityCenter::send_state(uint32_t player_id) {
+    sessions.send_to(player_id, state_for(player_id));
+}
+
+CommunityState CommunityCenter::state_for(uint32_t player_id) const {
+    static_cast<void>(player_id);
+    const ServerConfig::Community& cfg = server_config().community;
+    const uint16_t crops = static_cast<uint16_t>(cfg.crops_required);
+    return CommunityState{
+            {
+                    BundleState{BundleId::Crops,
+                                is_completed(BundleId::Crops),
+                                {{ItemType::Strawberry, crops},
+                                 {ItemType::Scallion, crops},
+                                 {ItemType::Potato, crops},
+                                 {ItemType::Pumpkin, crops}},
+                                0},
+                    BundleState{BundleId::Metals,
+                                is_completed(BundleId::Metals),
+                                {{ItemType::Coal, static_cast<uint16_t>(cfg.coal)},
+                                 {ItemType::Lapis, static_cast<uint16_t>(cfg.lapis)},
+                                 {ItemType::Silver, static_cast<uint16_t>(cfg.silver)},
+                                 {ItemType::GoldOre, static_cast<uint16_t>(cfg.gold_ore)}},
+                                0},
+                    BundleState{BundleId::Animals,
+                                is_completed(BundleId::Animals),
+                                {{ItemType::Milk, static_cast<uint16_t>(cfg.milk)},
+                                 {ItemType::Egg, static_cast<uint16_t>(cfg.eggs)}},
+                                0},
+                    BundleState{BundleId::Money,
+                                is_completed(BundleId::Money),
+                                {},
+                                static_cast<uint32_t>(cfg.money)},
+                    BundleState{BundleId::Combat, is_completed(BundleId::Combat), {}, 0},
+            },
+            CombatProgress{},
+    };
 }

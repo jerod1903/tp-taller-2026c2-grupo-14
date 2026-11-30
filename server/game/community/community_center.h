@@ -33,6 +33,8 @@ public:
     // Marca completado el set `id` (si faltaba) y dispara su premio. false si ya estaba completo.
     bool complete_bundle(Player& player, BundleId id) override;
 
+    void send_state(uint32_t player_id) override;
+    
     bool is_completed(BundleId id) const;
     bool is_all_completed() const;
     uint32_t completed_bundles() const;
@@ -44,6 +46,8 @@ private:
     PlayerSessions& sessions;
     std::vector<BundleStation> stations;
     uint32_t completed_mask = 0;
+    
+    CommunityState state_for(uint32_t player_id) const;
 
     const BundleStation* station_near(const Player& player) const;
     // Devuelve vacío si alcanzó y consumió los requisitos; si no, el detalle de lo que falta.

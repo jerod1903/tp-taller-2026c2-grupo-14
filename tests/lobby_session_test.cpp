@@ -182,21 +182,41 @@ protected:
                   std::optional<uint16_t>(static_cast<uint16_t>(server_config().player.health)));
     }
 
-    // Saltea el FarmState y los DungeonState que manda el servidor al entrar, antes de los
+    // Saltea FarmState, DungeonState y CommunityState que manda el servidor al entrar, antes de los
     // snapshots.
     Snapshot recv_snapshot() {
         std::optional<uint8_t> tag = client->recv_u8();
         while (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState)) ||
-               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState))) {
+               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState)) ||
+               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::CommunityState))) {
             if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState))) {
                 recv_farm_state_body();
-            } else {
+            } else if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState))) {
                 recv_dungeon_state_body();
+            } else {
+                recv_community_state_body();
             }
             tag = client->recv_u8();
         }
         EXPECT_EQ(tag, std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::Snapshot)));
         return recv_snapshot_body();
+    }
+
+    void recv_community_state_body() {
+        uint16_t bundles = client->recv_u16().value_or(0);
+        for (uint16_t i = 0; i < bundles; ++i) {
+            client->recv_u8();  // id
+            client->recv_u8();  // completed
+            uint16_t items = client->recv_u16().value_or(0);
+            for (uint16_t j = 0; j < items; ++j) {
+                client->recv_u8();   // item
+                client->recv_u16();  // quantity
+            }
+            client->recv_u32();  // minGold
+        }
+        for (int field = 0; field < 5; ++field) {
+            client->recv_u8();  // CombatProgress (5 u8)
+        }
     }
 
     // Decodifica lo que manda ServerProtocol::send_farm_state, sin el tag, y lo descarta.
@@ -349,6 +369,8 @@ protected:
                 recv_farm_state_body();
             } else if (*tag == static_cast<uint8_t>(GameMsg::DungeonState)) {
                 recv_dungeon_state_body();
+            } else if (*tag == static_cast<uint8_t>(GameMsg::CommunityState)) {
+                recv_community_state_body();
             } else {
                 break;
             }
@@ -382,6 +404,8 @@ protected:
                 recv_player_info_body();
             } else if (*tag == static_cast<uint8_t>(GameMsg::DungeonState)) {
                 recv_dungeon_state_body();
+            } else if (*tag == static_cast<uint8_t>(GameMsg::CommunityState)) {
+                recv_community_state_body();    
             } else {
                 return std::nullopt;
             }

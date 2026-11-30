@@ -332,4 +332,10 @@ TEST_F(GameTest, StopEndsTheThread) {
     EXPECT_FALSE(game.is_alive());
 }
 
+TEST_F(GameTest, JoinedPlayerReceivesInitialCommunityState) {
+    std::shared_ptr<Outbox> outbox = join(0);
+    CommunityState state = next<CommunityState>(*outbox);
+    EXPECT_EQ(state.bundles.size(), 5u);
+}
+
 }  // namespace
