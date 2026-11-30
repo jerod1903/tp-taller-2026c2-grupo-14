@@ -42,6 +42,7 @@ struct EstadoJuego {
     std::optional<std::vector<InventorySlot>> cofre = std::nullopt;
     // Llegó GameCompleted y todavía no cerró la felicitación (es solo del cliente)
     bool juego_completado = false;
+    CommunityState comunidad{};
 };
 
 #endif

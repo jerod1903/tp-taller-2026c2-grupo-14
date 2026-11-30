@@ -8,6 +8,7 @@
 
 #include "client/audio/controlador_sonidos.h"
 #include "client/game/entrada.h"
+#include "client/gui/comunidad/panel_comunidad.h"
 #include "client/gui/fin-del-dia/pantalla_fin_del_dia.h"
 #include "client/gui/inventario/panel_cofre.h"
 #include "client/gui/juego-completado/pantalla_juego_completado.h"
@@ -29,7 +30,7 @@ public:
                   ControladorSonidos& controlador_sonidos, MenuPausa& menu_pausa,
                   PantallaFinDelDia& pantalla_fin_del_dia,
                   PantallaJuegoCompletado& pantalla_juego_completado, PanelCofre& panel_cofre,
-                  std::optional<MapaGeneral>& mapa_general);
+                  PanelComunidad& panel_comunidad, std::optional<MapaGeneral>& mapa_general);
     Entrada leer(const Vista& vista_actual);
     const std::optional<std::string>& borrador_chat() const;
 
@@ -44,6 +45,7 @@ private:
     void leer_juego_completado(const SDL_Event& evento, Entrada& entrada);
     void leer_teclas_de_aviso(const SDL_Event& evento, Entrada& entrada);
     void leer_mapa_general(const SDL_Event& evento);
+    void leer_comunidad(const SDL_Event& evento);
     void leer_cofre(const SDL_Event& evento, Entrada& entrada);
     bool mapa_general_abierto() const;
     ClickRequest casilla_clickeada(int x, int y) const;
@@ -55,6 +57,7 @@ private:
     PantallaFinDelDia& pantalla_fin_del_dia;
     PantallaJuegoCompletado& pantalla_juego_completado;
     PanelCofre& panel_cofre;
+    PanelComunidad& panel_comunidad;
     std::optional<MapaGeneral>& mapa_general;
     Vista vista{1, 1, std::nullopt, false, false, false};
     std::optional<std::string> borrador;

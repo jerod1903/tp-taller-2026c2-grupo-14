@@ -46,9 +46,10 @@ Interfaz::Interfaz():
         menu_pausa(renderer, fuente, fuente_titulo),
         pantalla_fin_del_dia(renderer, fuente, fuente_titulo),
         pantalla_juego_completado(renderer, fuente, fuente_titulo),
+        panel_comunidad(renderer, fuente, fuente_titulo),
         hud(renderer),
         lector(ventana, renderer, controlador_sonidos, menu_pausa, pantalla_fin_del_dia,
-               pantalla_juego_completado, panel_cofre, mapa_general),
+               pantalla_juego_completado, panel_cofre, panel_comunidad, mapa_general),
         globo(renderer),
         transicion(DURACION_TRANSICION) {
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
@@ -291,6 +292,10 @@ std::vector<std::string> Interfaz::nombres_jugadores(const EstadoJuego& estado) 
 }
 
 void Interfaz::dibujar_pantallas(const EstadoJuego& estado) {
+    if (panel_comunidad.abierto()) {
+        panel_comunidad.dibujar(renderer, renderer.GetOutputSize(), estado.comunidad,
+                                escala_interfaz);
+    }
     if (estado.fin_del_dia) {
         pantalla_fin_del_dia.dibujar(renderer, renderer.GetOutputSize(), *estado.fin_del_dia,
                                      estado.listo_para_manana);
@@ -313,54 +318,6 @@ void Interfaz::dibujar_inventario(const EstadoJuego& estado) {
     renderer.SetScale(1, 1);
 }
 
-<<<<<<< HEAD
-void Interfaz::actualizar_nombres(const EstadoJuego& estado) {
-    std::erase_if(nombres, [&estado](const auto& par) {
-        return !estado.info_jugadores.contains(par.first);
-    });
-    for (const auto& [id, info]: estado.info_jugadores) {
-        if (info.characterName.empty()) {
-            continue;
-        }
-        auto cartel = nombres.find(id);
-        if (cartel != nombres.end() && cartel->second.texto == info.characterName) {
-            continue;
-        }
-        nombres.insert_or_assign(
-                id,
-                CartelNombre{info.characterName,
-                             fuente_nombres.renderizar(renderer, info.characterName, COLOR_NOMBRE),
-                             fuente_nombres.renderizar(renderer, info.characterName,
-                                                       COLOR_SOMBRA_NOMBRE)});
-    }
-}
-
-int Interfaz::alto_nombre() const {
-    return (fuente_nombres.alto_linea() + escala - 1) / escala + SEPARACION_NOMBRE;
-}
-
-void Interfaz::dibujar_nombres(const std::string& area,
-                               std::chrono::steady_clock::time_point ahora) {
-    if (!camara || transicion.activa(ahora)) {
-        return;
-    }
-    for (auto& [id, cartel]: nombres) {
-        auto entidad = entidades.find({EntityType::Player, id});
-        if (entidad == entidades.end() || entidad->second.area() != area) {
-            continue;
-        }
-        SDL2pp::Point cabeza = entidad->second.cabeza();
-        SDL2pp::Point tamano = cartel.letras.GetSize();
-        SDL2pp::Point punta((cabeza.x - camara->x) * escala,
-                            (cabeza.y - SEPARACION_NOMBRE - camara->y) * escala);
-        SDL2pp::Rect destino(punta.x - tamano.x / 2, punta.y - tamano.y, tamano.x, tamano.y);
-        renderer.Copy(cartel.sombra, SDL2pp::NullOpt, destino + SDL2pp::Point(1, 1));
-        renderer.Copy(cartel.letras, SDL2pp::NullOpt, destino);
-    }
-}
-
-=======
->>>>>>> origin/develop
 void Interfaz::congelar_lienzo(std::chrono::steady_clock::time_point ahora) {
     if (!lienzo) {
         return;
@@ -424,16 +381,9 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
         return std::nullopt;
     }
     SDL2pp::Point pies = entidad.pies();
-<<<<<<< HEAD
-    Sprite sprite{
-            &textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
-            SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, tamano.x, tamano.y),
-            herramienta->espejada};
-=======
     Sprite sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
                   SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, ancho, alto),
                   herramienta->espejada};
->>>>>>> origin/develop
     sprite.apoyo = herramienta->detras ? pies.y - 1 : pies.y + 1;
     return sprite;
 }

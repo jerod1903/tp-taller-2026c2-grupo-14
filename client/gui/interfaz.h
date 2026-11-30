@@ -18,6 +18,7 @@
 #include "client/gui/calculadores/calculador_camara.h"
 #include "client/gui/chat/fuente.h"
 #include "client/gui/chat/panel_chat.h"
+#include "client/gui/comunidad/panel_comunidad.h"
 #include "client/gui/fin-del-dia/pantalla_fin_del_dia.h"
 #include "client/gui/hud/hud.h"
 #include "client/gui/inventario/barra_inventario.h"
@@ -120,6 +121,7 @@ private:
     PantallaJuegoCompletado pantalla_juego_completado;
     // Si se está mostrando (se decide al dibujar, con el estado)
     bool juego_completado_abierto = false;
+    PanelComunidad panel_comunidad;
     Hud hud;
     LectorEntrada lector;
     Globo globo;
