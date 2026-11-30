@@ -305,6 +305,22 @@ inline constexpr int TAMANO_FUENTE_NOMBRE = 18;
 inline constexpr int SEPARACION_NOMBRE = 1;
 inline constexpr SDL_Color COLOR_NOMBRE = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_SOMBRA_NOMBRE = {0, 0, 0, 255};
+
+inline constexpr int TAMANO_FUENTE_INDICADOR = 45;
+inline constexpr SDL_Color COLOR_TECLA_INDICADOR = {120, 230, 120, 255};
+
+struct Indicador {
+    const char* tecla;
+    const char* accion;
+    int alto_casillas;
+};
+
+inline const std::map<InteractionKind, Indicador> INDICADORES = {
+        {InteractionKind::Door, {"X", "", 1}},
+        {InteractionKind::Merchant, {"Click", "hablar", 2}},
+        {InteractionKind::Chest, {"E", "abrir", 1}},
+        {InteractionKind::Bed, {"", "Dormir", 1}},
+};
 inline constexpr int RELLENO_GLOBO = 2;
 inline constexpr int ALTO_PALITO = 3;
 inline constexpr SDL_Color COLOR_FONDO_GLOBO = {255, 255, 255, 255};
