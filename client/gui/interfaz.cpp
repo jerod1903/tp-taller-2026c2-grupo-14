@@ -221,6 +221,12 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         }
         area_anterior = it_jugador->second.area();
     }
+    if (estado.dia != dia_anterior) {
+        if (dia_anterior != 0) {
+            congelar_lienzo(ahora);
+        }
+        dia_anterior = estado.dia;
+    }
     bool hay_area = mapa && it_jugador != entidades.end();
     int ancho_area = 0;
     int alto_area = 0;

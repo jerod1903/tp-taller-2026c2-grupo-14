@@ -131,6 +131,7 @@ private:
     TransicionArea transicion;
     std::optional<SDL2pp::Texture> congelado;
     std::string area_anterior;
+    uint16_t dia_anterior = 0;
     std::map<ItemType, SDL2pp::Texture> objetos_piso;
     std::set<uint32_t> vestidos;
 };
