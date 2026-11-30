@@ -182,24 +182,27 @@ protected:
                   std::optional<uint16_t>(static_cast<uint16_t>(server_config().player.health)));
     }
 
-    // Saltea el FarmState y los DungeonState que manda el servidor al entrar, antes de los
-    // snapshots.
+    // Saltea los estados de las áreas que manda el servidor al entrar, antes de los snapshots.
     Snapshot recv_snapshot() {
-        std::optional<uint8_t> tag = client->recv_u8();
-        while (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState)) ||
-               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState)) ||
-               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::InteractionSpots))) {
-            if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState))) {
-                recv_farm_state_body();
-            } else if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState))) {
-                recv_dungeon_state_body();
-            } else {
-                recv_interaction_spots_body();
-            }
-            tag = client->recv_u8();
-        }
+        std::optional<uint8_t> tag;
+        while ((tag = client->recv_u8()) && skip_area_state(*tag)) {}
         EXPECT_EQ(tag, std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::Snapshot)));
         return recv_snapshot_body();
+    }
+
+    bool skip_area_state(uint8_t tag) {
+        if (tag == static_cast<uint8_t>(GameMsg::FarmState)) {
+            recv_farm_state_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::DungeonState)) {
+            recv_dungeon_state_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::CabinState)) {
+            recv_cabin_state_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::InteractionSpots)) {
+            recv_interaction_spots_body();
+        } else {
+            return false;
+        }
+        return true;
     }
 
     // Decodifica lo que manda ServerProtocol::send_farm_state, sin el tag, y lo descarta.
@@ -215,6 +218,21 @@ protected:
         }
         uint16_t items = client->recv_u16().value_or(0);
         for (uint16_t i = 0; i < items; ++i) {
+            client->recv_u16();
+            client->recv_u16();
+            client->recv_u8();
+        }
+        recv_decorations();
+    }
+
+    void recv_cabin_state_body() {
+        client->recv_string();
+        recv_decorations();
+    }
+
+    void recv_decorations() {
+        uint16_t decorations = client->recv_u16().value_or(0);
+        for (uint16_t i = 0; i < decorations; ++i) {
             client->recv_u16();
             client->recv_u16();
             client->recv_u8();
@@ -358,21 +376,7 @@ protected:
     // Descarta lo que estaba en camino hasta el GameEnded y devuelve su motivo.
     std::optional<EndReason> recv_game_ended() {
         std::optional<uint8_t> tag;
-        while ((tag = client->recv_u8())) {
-            if (*tag == static_cast<uint8_t>(GameMsg::Snapshot)) {
-                recv_snapshot_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::PlayerInfo)) {
-                recv_player_info_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::InventoryState)) {
-                recv_inventory_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::FarmState)) {
-                recv_farm_state_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::DungeonState)) {
-                recv_dungeon_state_body();
-            } else {
-                break;
-            }
-        }
+        while ((tag = client->recv_u8()) && skip_message(*tag)) {}
         if (tag != std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::GameEnded))) {
             return std::nullopt;
         }
@@ -392,21 +396,24 @@ protected:
                 chat.to = client->recv_string().value_or("");
                 return chat;
             }
-            if (*tag == static_cast<uint8_t>(GameMsg::Snapshot)) {
-                recv_snapshot_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::FarmState)) {
-                recv_farm_state_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::InventoryState)) {
-                recv_inventory_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::PlayerInfo)) {
-                recv_player_info_body();
-            } else if (*tag == static_cast<uint8_t>(GameMsg::DungeonState)) {
-                recv_dungeon_state_body();
-            } else {
+            if (!skip_message(*tag)) {
                 return std::nullopt;
             }
         }
         return std::nullopt;
+    }
+
+    bool skip_message(uint8_t tag) {
+        if (tag == static_cast<uint8_t>(GameMsg::Snapshot)) {
+            recv_snapshot_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::PlayerInfo)) {
+            recv_player_info_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::InventoryState)) {
+            recv_inventory_body();
+        } else {
+            return skip_area_state(tag);
+        }
+        return true;
     }
 
     void send_invite() { ASSERT_TRUE(client->send_u8(static_cast<uint8_t>(GameOp::Invite))); }
