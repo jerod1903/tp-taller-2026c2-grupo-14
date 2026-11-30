@@ -36,6 +36,7 @@ private:
     void ajustar_tamano(int escala_interfaz);
     TextoIndicador& texto_de(InteractionKind tipo);
     TextoIndicador& texto_en_la_cama();
+    TextoIndicador& texto_dormir_solo();
     bool esta_en_su_cama(const EstadoJuego& estado) const;
     std::optional<CartelNombre> crear_cartel(const std::string& texto, const SDL_Color& color);
     void dibujar_texto(TextoIndicador& texto, int centro_x, int abajo);
@@ -44,6 +45,7 @@ private:
     int escala_de_la_fuente = 0;
     std::map<InteractionKind, TextoIndicador> textos;
     std::optional<TextoIndicador> en_la_cama;
+    std::optional<TextoIndicador> dormir_solo;
 };
 
 #endif

@@ -54,7 +54,11 @@ void ControladorIndicadores::dibujar(const EstadoJuego& estado,
                 ((interactuable.casilla.y + 1 - indicador.alto_casillas) * TAMANO_TILE - camara.y) *
                 escala;
         if (interactuable.tipo == InteractionKind::Bed && en_su_cama) {
-            dibujar_texto(texto_en_la_cama(), centro_x, abajo);
+            if (estado.jugadores.size() == 1) {
+                dibujar_texto(texto_dormir_solo(), centro_x, abajo);
+            } else {
+                dibujar_texto(texto_en_la_cama(), centro_x, abajo);
+            }
         } else {
             dibujar_texto(texto_de(interactuable.tipo), centro_x, abajo);
         }
@@ -94,6 +98,7 @@ void ControladorIndicadores::ajustar_tamano(int escala_interfaz) {
     fuente.emplace(RUTA_FUENTE, TAMANO_FUENTE_INDICADOR_POR_ESCALA * escala_interfaz);
     textos.clear();
     en_la_cama.reset();
+    dormir_solo.reset();
 }
 
 ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_de(InteractionKind tipo) {
@@ -116,6 +121,16 @@ ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_en_la_cama
                                     std::nullopt};
     }
     return *en_la_cama;
+}
+
+ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_dormir_solo() {
+    if (!dormir_solo) {
+        std::string resto = std::string(" para ") + INDICADOR_DORMIR_SOLO.accion;
+        dormir_solo = TextoIndicador{
+                crear_cartel(INDICADOR_DORMIR_SOLO.tecla, COLOR_TECLA_INDICADOR),
+                crear_cartel(resto, COLOR_NOMBRE)};
+    }
+    return *dormir_solo;
 }
 
 bool ControladorIndicadores::esta_en_su_cama(const EstadoJuego& estado) const {

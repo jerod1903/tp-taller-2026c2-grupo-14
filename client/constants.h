@@ -323,6 +323,7 @@ inline const std::map<InteractionKind, Indicador> INDICADORES = {
         {InteractionKind::Chest, {"E", "abrir", 1}},
         {InteractionKind::Bed, {"", "Dormir", 1}},
 };
+inline const Indicador INDICADOR_DORMIR_SOLO = {"E", "dormir", 1};
 inline constexpr int RELLENO_GLOBO = 2;
 inline constexpr int ALTO_PALITO = 3;
 inline constexpr SDL_Color COLOR_FONDO_GLOBO = {255, 255, 255, 255};
