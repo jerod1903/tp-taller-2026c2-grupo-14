@@ -78,6 +78,9 @@ void Mapa::agregar_areas(stardew::maps::MapDefinition definicion,
         cargadas[area.id].tiles = std::move(area.tiles);
     }
     for (const stardew::maps::MapElement& elemento: definicion.elements) {
+        if (elemento.type == stardew::maps::ElementType::Chest) {
+            continue;
+        }
         auto area = cargadas.find(elemento.areaId);
         std::optional<Sprite> sprite =
                 elemento.type ? sprite_elemento(*elemento.type, elemento.x, elemento.y,

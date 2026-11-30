@@ -70,7 +70,7 @@ private:
     void alternar_pantalla_completa();
     static Capa capa_animal(SDL2pp::Texture& hoja, const FormatoAnimacion& formato);
     void dibujar_area(const EntidadGrafica& propio, const FarmState& granja,
-                      const std::map<std::string, DungeonState>& mina,
+                      const CabinState& cabana, const std::map<std::string, DungeonState>& mina,
                       std::chrono::steady_clock::time_point ahora);
     std::optional<Sprite> sprite_golpe_espada(const EntidadGrafica& entidad,
                                               std::chrono::steady_clock::time_point ahora);

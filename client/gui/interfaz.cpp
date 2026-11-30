@@ -21,6 +21,7 @@
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
 #include "client/mapa-general/mundo.h"
+#include "common/decoration.h"
 #include "common/map/CabinInterior.h"
 
 Interfaz::Interfaz():
@@ -461,7 +462,7 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         if (transicion.oscureciendo(ahora) && congelado) {
             renderer.Copy(*congelado);
         } else {
-            dibujar_area(propio->second, estado.granja, estado.mina, ahora);
+            dibujar_area(propio->second, estado.granja, estado.cabana, estado.mina, ahora);
         }
         oscurecer(transicion.opacidad(ahora));
     }
@@ -695,6 +696,7 @@ void Interfaz::dibujar_tierra(const FarmState& granja, const SDL2pp::Rect& camar
 }
 
 void Interfaz::dibujar_area(const EntidadGrafica& propio, const FarmState& granja,
+                            const CabinState& cabana,
                             const std::map<std::string, DungeonState>& mina,
                             std::chrono::steady_clock::time_point ahora) {
     const std::string& area = propio.area();
@@ -736,6 +738,22 @@ void Interfaz::dibujar_area(const EntidadGrafica& propio, const FarmState& granj
         }
         for (const GroundItem& objeto: granja.items) {
             if (std::optional<Sprite> sprite = sprite_objeto(objeto)) {
+                sprites.push_back(*sprite);
+            }
+        }
+    }
+    for (const auto& [area_muebles, muebles]:
+         {std::pair<const std::string&, const std::vector<PlacedDecoration>&>{granja.areaId,
+                                                                             granja.decorations},
+          {cabana.areaId, cabana.decorations}}) {
+        if (!mapa || area_muebles != area) {
+            continue;
+        }
+        for (const PlacedDecoration& mueble: muebles) {
+            std::optional<stardew::maps::ElementType> tipo = decoration_sprite(mueble.item);
+            std::optional<Sprite> sprite =
+                    tipo ? mapa->sprite_elemento(*tipo, mueble.x, mueble.y, 1, 1) : std::nullopt;
+            if (sprite) {
                 sprites.push_back(*sprite);
             }
         }
