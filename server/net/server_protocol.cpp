@@ -267,6 +267,28 @@ bool ServerProtocol::send_day_ended(const DayEnded& day) {
 
 bool ServerProtocol::send_game_completed() { return send_game_msg(GameMsg::GameCompleted); }
 
+bool ServerProtocol::send_community_state(const CommunityState& community) {
+    return send_game_msg(GameMsg::CommunityState) && send_count(community.bundles.size()) &&
+           std::all_of(community.bundles.begin(), community.bundles.end(),
+                       [this](const BundleState& bundle) {
+                           return baseProtocol.send_u8(static_cast<uint8_t>(bundle.id)) &&
+                                  baseProtocol.send_u8(bundle.completed ? 1 : 0) &&
+                                  send_count(bundle.items.size()) &&
+                                  std::all_of(bundle.items.begin(), bundle.items.end(),
+                                              [this](const BundleRequirement& req) {
+                                                  return baseProtocol.send_u8(
+                                                                 static_cast<uint8_t>(req.item)) &&
+                                                         baseProtocol.send_u16(req.quantity);
+                                              }) &&
+                                  baseProtocol.send_u32(bundle.minGold);
+                       }) &&
+           baseProtocol.send_u8(community.combat.skeletonStreak) &&
+           baseProtocol.send_u8(community.combat.skeletonTarget) &&
+           baseProtocol.send_u8(community.combat.vampirePair ? 1 : 0) &&
+           baseProtocol.send_u8(community.combat.orcGroup ? 1 : 0) &&
+           baseProtocol.send_u8(community.combat.skullSurvived ? 1 : 0);
+}
+
 bool ServerProtocol::send_game_ended(const GameEnded& ended) {
     return send_game_msg(GameMsg::GameEnded) &&
            baseProtocol.send_u8(static_cast<uint8_t>(ended.reason));

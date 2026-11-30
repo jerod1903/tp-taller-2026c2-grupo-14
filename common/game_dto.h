@@ -48,6 +48,7 @@ enum class GameMsg : uint8_t {
     DayEnded,
     ChestState,
     GameCompleted,
+    CommunityState,
 };
 
 // El mundo de la partida, cuántos Snapshots por segundo manda el servidor, el máximo de jugadores
@@ -303,6 +304,58 @@ struct DungeonState {
     std::vector<GroundItem> items = {};
 
     bool operator==(const DungeonState&) const = default;
+};
+
+// Cada uno de los 5 sets del centro comunitario.
+enum class BundleId : uint8_t {
+    Crops = 0,
+    Metals = 1,
+    Animals = 2,
+    Money = 3,
+    Combat = 4,
+};
+
+// Un ítem pedido por un set (por ej. 10 carbón o 3 frutillas).
+struct BundleRequirement {
+    ItemType item;
+    uint16_t quantity;
+
+    bool operator==(const BundleRequirement&) const = default;
+};
+
+// Estado de un set para el panel: en los sets de entrega trae `items` o `minGold`; el progreso
+// individual de Combat viaja en CommunityState::combat.
+struct BundleState {
+    BundleId id;
+    bool completed = false;
+    std::vector<BundleRequirement> items = {};
+    uint32_t minGold = 0;  // > 0 solo en Money: hay que tener más de esto para donar
+
+    bool operator==(const BundleState&) const = default;
+};
+
+// Progreso individual del jugador en los 4 logros del set de combate.
+struct CombatProgress {
+    uint8_t skeletonStreak = 0;  // salas consecutivas matando al menos un esqueleto
+    uint8_t skeletonTarget = 3;
+    bool vampirePair = false;
+    bool orcGroup = false;
+    bool skullSurvived = false;
+
+    bool operator==(const CombatProgress&) const = default;
+};
+
+// Estado del centro comunitario para un jugador: los 5 sets y su progreso propio en combate.
+// Se manda completo al entrar y cada vez que cambia algo.
+// En el cable: tag GameMsg::CommunityState, u16 cantidad de sets y, por cada set, u8 id,
+// u8 completed, u16 cantidad de items (u8 item, u16 quantity) y u32 minGold; después
+// CombatProgress: u8 skeletonStreak, u8 skeletonTarget, u8 vampirePair, u8 orcGroup,
+// u8 skullSurvived.
+struct CommunityState {
+    std::vector<BundleState> bundles = {};
+    CombatProgress combat{};
+
+    bool operator==(const CommunityState&) const = default;
 };
 
 #endif  // GAME_DTO_H

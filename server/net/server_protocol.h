@@ -53,6 +53,7 @@ public:
     bool send_day_ended(const DayEnded& day);
     bool send_chest_state(const ChestState& chest);
     bool send_game_completed();
+    bool send_community_state(const CommunityState& community);
 
     void shutdown();
 

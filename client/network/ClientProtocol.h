@@ -69,6 +69,7 @@ private:
     FarmState recvFarmState();
     DungeonState recvDungeonState();
     DayEnded recvDayEnded();
+    CommunityState recvCommunityState();
 
     BaseProtocol baseProtocol;
 };

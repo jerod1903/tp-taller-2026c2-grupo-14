@@ -379,3 +379,33 @@ TEST_F(ClientGameProtocolTest, RecvFarmStateConsumesExactlyItsPayload) {
     ServerGameMessage next = client->recvGameMessage();
     ASSERT_TRUE(std::holds_alternative<GameEnded>(next));
 }
+
+TEST_F(ClientGameProtocolTest, RecvsCommunityState) {
+    ServerProtocol server(std::move(*server_socket));
+    const CommunityState state{
+            {{BundleId::Crops,
+              false,
+              {{ItemType::Strawberry, 3},
+               {ItemType::Scallion, 3},
+               {ItemType::Potato, 3},
+               {ItemType::Pumpkin, 3}},
+              0},
+             {BundleId::Money, true, {}, 10000}},
+            CombatProgress{2, 3, true, false, true},
+    };
+    ASSERT_TRUE(server.send_community_state(state));
+    ServerGameMessage message = client->recvGameMessage();
+    ASSERT_TRUE(std::holds_alternative<CommunityState>(message));
+    EXPECT_EQ(std::get<CommunityState>(message), state);
+}
+
+TEST_F(ClientGameProtocolTest, RecvCommunityStateConsumesExactlyItsPayload) {
+    ServerProtocol server(std::move(*server_socket));
+    ASSERT_TRUE(server.send_community_state(
+            CommunityState{{{BundleId::Combat, false, {}, 0}},
+                           CombatProgress{1, 3, false, true, false}}));
+    ASSERT_TRUE(server.send_game_ended(GameEnded{EndReason::Left}));
+    EXPECT_TRUE(std::holds_alternative<CommunityState>(client->recvGameMessage()));
+    ServerGameMessage next = client->recvGameMessage();
+    ASSERT_TRUE(std::holds_alternative<GameEnded>(next));
+}
