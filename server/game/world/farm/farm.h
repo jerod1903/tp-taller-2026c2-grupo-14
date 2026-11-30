@@ -14,6 +14,7 @@
 #include "server/game/characters/animals/animal.h"
 #include "server/game/world/farm/cabin.h"
 #include "server/game/world/farm/crop.h"
+#include "server/game/world/farm/decorated_area.h"
 #include "server/game/world/farm/decorations.h"
 #include "server/game/world/location.h"
 #include "server/game/world/position.h"
@@ -27,7 +28,7 @@ struct Plot {
     Crop crop;
 };
 
-class Farm: public Location {
+class Farm: public Location, public DecoratedArea {
 public:
     // La Farm es dueña de la Cabin. Va en unique_ptr porque una Location no se puede mover.
     // Enlaza las dos puertas: cabin_door en la granja <-> door_pos en la cabaña.
@@ -71,8 +72,11 @@ public:
     // Las celdas trabajadas, por posición.
     const std::map<Position, Plot>& get_plots() const;
 
-    Decorations& get_decorations();
-    const Decorations& get_decorations() const;
+    bool place_decoration(const Position& cell, ItemType item) override;
+    std::optional<ItemType> remove_decoration(const Position& cell) override;
+    Chest* chest_at(const Position& cell) override;
+    std::map<Position, const Chest*> get_chests() const override;
+    const Decorations& get_decorations() const override;
 
     // Como cualquier Location, pero un mueble no se pisa.
     bool is_walkable(const Position& pos) const override;

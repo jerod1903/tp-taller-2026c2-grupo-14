@@ -22,6 +22,7 @@ public:
     std::optional<ChestUpdate> transfer(Player& player, ChestSide from, uint8_t slot) override;
     std::optional<ChestUpdate> split(Player& player, ChestSide side, uint8_t slot) override;
     void close(const Player& player) override;
+    bool is_open(const Location& location, const Position& cell) const;
 
     // Cierra los cofres de quienes ya no pueden usarlos: se fueron de la partida, cambiaron de
     // Location, se alejaron, quedaron inconscientes o el cofre ya no está. Devuelve a los que

@@ -4,6 +4,7 @@
 #include <iterator>
 #include <optional>
 #include <vector>
+#include <algorithm>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/player.h"
@@ -31,13 +32,13 @@ ChestAccess::ChestAccess(World& world): world(world) {}
 
 std::optional<ChestState> ChestAccess::open(Player& player) {
     Location& location = player.get_location();
-    Decorations* decorations = world.decorations_of(location);
-    if (decorations == nullptr) {
+    DecoratedArea* area = world.decorated_area_of(location);
+    if (area == nullptr) {
         return std::nullopt;
     }
     std::optional<Position> nearest;
-    for (const auto& [cell, decoration]: decorations->get()) {
-        if (decoration->as_chest() != nullptr && can_reach(player, location, cell) &&
+    for (const auto& [cell, chest]: area->get_chests()) {
+        if (can_reach(player, location, cell) &&
             (!nearest || distance(player, cell) < distance(player, *nearest))) {
             nearest = cell;
         }
@@ -46,7 +47,7 @@ std::optional<ChestState> ChestAccess::open(Player& player) {
         return std::nullopt;
     }
     open_chests.insert_or_assign(player.get_id(), OpenChest{&location, *nearest});
-    return decorations->chest_at(*nearest)->state();
+    return area->chest_at(*nearest)->state();
 }
 
 std::optional<ChestUpdate> ChestAccess::transfer(Player& player, ChestSide from, uint8_t slot) {
@@ -88,6 +89,12 @@ std::optional<ChestUpdate> ChestAccess::split(Player& player, ChestSide side, ui
 
 void ChestAccess::close(const Player& player) { open_chests.erase(player.get_id()); }
 
+bool ChestAccess::is_open(const Location& location, const Position& cell) const {
+    return std::any_of(open_chests.begin(), open_chests.end(), [&](const auto& entry) {
+        return entry.second.location == &location && entry.second.cell == cell;
+    });
+}
+
 std::vector<uint32_t> ChestAccess::close_unreachable() {
     std::vector<uint32_t> closed;
     for (auto it = open_chests.begin(); it != open_chests.end();) {
@@ -113,8 +120,8 @@ Chest* ChestAccess::chest_of(const Player& player) {
     if (!can_reach(player, *open.location, open.cell)) {
         return nullptr;
     }
-    Decorations* decorations = world.decorations_of(*open.location);
-    return decorations == nullptr ? nullptr : decorations->chest_at(open.cell);
+    DecoratedArea* area = world.decorated_area_of(*open.location);
+    return area == nullptr ? nullptr : area->chest_at(open.cell);
 }
 
 std::vector<uint32_t> ChestAccess::viewers_of(const OpenChest& chest) const {

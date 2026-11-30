@@ -4,7 +4,6 @@
 #include <map>
 #include <memory>
 #include <optional>
-#include <vector>
 
 #include "common/farm_dto.h"
 #include "server/game/storage/chest.h"
@@ -22,14 +21,10 @@ public:
     // El cofre de esa celda, o nullptr si no hay.
     Chest* chest_at(const Position& cell);
     const std::map<Position, std::unique_ptr<Decoration>>& get() const;
-    // Lo que se le manda al cliente.
-    std::vector<PlacedDecoration> state() const;
-    // true si se puso o se sacó un mueble desde la última vez que se preguntó.
-    bool take_changes();
+    std::map<Position, const Chest*> get_chests() const;
 
 private:
     std::map<Position, std::unique_ptr<Decoration>> decorations;
-    bool changed = false;
 };
 
 #endif  // DECORATIONS_H

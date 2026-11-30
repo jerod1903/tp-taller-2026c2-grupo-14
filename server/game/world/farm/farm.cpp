@@ -35,7 +35,22 @@ const Cabin& Farm::get_cabin() const { return *cabin; }
 
 SpawnPoint Farm::bed_spawn(uint32_t player_id) { return cabin->bed_spawn(player_id); }
 
-Decorations& Farm::get_decorations() { return decorations; }
+bool Farm::place_decoration(const Position& cell,
+                             ItemType item) {
+    bool placed = decorations.place(cell, item);
+    changed |= placed;
+    return placed;
+}
+
+std::optional<ItemType> Farm::remove_decoration(const Position& cell) {
+    std::optional<ItemType> removed = decorations.remove(cell);
+    changed |= removed.has_value();
+    return removed;
+}
+
+Chest* Farm::chest_at(const Position& cell) { return decorations.chest_at(cell); }
+
+std::map<Position, const Chest*> Farm::get_chests() const { return decorations.get_chests(); }
 
 const Decorations& Farm::get_decorations() const { return decorations; }
 
@@ -73,14 +88,12 @@ SavedFarm Farm::saved() const {
     for (const std::unique_ptr<Animal>& animal: animals) {
         saved.animals.push_back(animal->saved());
     }
-    for (const auto& [area, area_decorations]:
-         {std::pair<const std::string&, const Decorations&>{name, decorations},
-          {cabin->get_name(), cabin->get_decorations()}}) {
-        for (const auto& [cell, decoration]: area_decorations.get()) {
-            if (const Chest* chest = decoration->as_chest()) {
-                saved.chests.push_back(
-                        SavedChest{area, cell, chest->get_inventory().get_state().slots});
-            }
+    for (const auto& [area_name, area]:
+         {std::pair<const std::string&, const DecoratedArea&>{name, *this},
+          {cabin->get_name(), *cabin}}) {
+        for (const auto& [cell, chest]: area.get_chests()) {
+            saved.chests.push_back(
+                    SavedChest{area_name, cell, chest->get_inventory().get_state().slots});
         }
     }
     return saved;
@@ -102,11 +115,11 @@ void Farm::restore(const SavedFarm& saved) {
         }
     }
     for (const SavedChest& saved_chest: saved.chests) {
-        Decorations* area_decorations = nullptr;
+        DecoratedArea* area_decorations = nullptr;
         if (saved_chest.area == name) {
-            area_decorations = &decorations;
+            area_decorations = this;
         } else if (saved_chest.area == cabin->get_name()) {
-            area_decorations = &cabin->get_decorations();
+            area_decorations = cabin.get();
         }
         // Un cofre que ya no está en el mapa (o de un área desconocida) se ignora
         Chest* chest = area_decorations ? area_decorations->chest_at(saved_chest.cell) : nullptr;

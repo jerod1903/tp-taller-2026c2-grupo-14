@@ -61,12 +61,13 @@ public:
     Movement& get_movement();
 
     // Los muebles de esa Location si es la granja o la cabaña; si no, nullptr.
-    Decorations* decorations_of(const Location& location);
+    DecoratedArea* decorated_area_of(const Location& location);
     // Lanza std::out_of_range si el jugador no está.
     const Location& location_of(uint32_t player_id) const;
     const std::map<uint32_t, std::unique_ptr<Player>>& get_players() const;
     const std::vector<std::unique_ptr<Animal>>& get_animals() const;
     // Con las camas que ya tienen dueño.
+    Cabin& get_cabin();
     const Cabin& get_cabin() const;
     const GameClock& get_clock() const;
 

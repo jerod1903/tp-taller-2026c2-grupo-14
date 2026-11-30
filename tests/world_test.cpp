@@ -47,7 +47,7 @@ protected:
     }
 
     Farm& farm() { return world->get_farm(); }
-    Cabin& cabin() { return world->get_farm().get_cabin(); }
+    Cabin& cabin() { return world->get_cabin(); }
 
     std::unique_ptr<World> world = make_world();
     Player& player = world->add_player(std::make_unique<Player>(

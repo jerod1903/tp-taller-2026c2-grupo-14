@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "server/game/world/farm/decorated_area.h"
 #include "server/game/world/farm/decorations.h"
 #include "server/game/world/interior.h"
 #include "server/game/world/position.h"
@@ -14,7 +15,7 @@
 class Player;
 
 // El interior de la cabaña, con las camas. Vive dentro de la Farm.
-class Cabin: public Interior {
+class Cabin: public Interior, public DecoratedArea {
 public:
     // bed_slots: los tiles sleepable, en el orden en que se ocupan.
     Cabin(std::string name, Grid grid, const Position& door_pos,
@@ -32,8 +33,11 @@ public:
     bool is_in_bed(const Player& player) const;
     std::size_t bed_slot_count() const;
 
-    Decorations& get_decorations();
-    const Decorations& get_decorations() const;
+    bool place_decoration(const Position& cell, ItemType item) override;
+    std::optional<ItemType> remove_decoration(const Position& cell) override;
+    Chest* chest_at(const Position& cell) override;
+    std::map<Position, const Chest*> get_chests() const override;
+    const Decorations& get_decorations() const override;
 
     // Como cualquier Location, pero no se pisa la cabecera de una cama con dueño ni un mueble.
     bool is_walkable(const Position& pos) const override;

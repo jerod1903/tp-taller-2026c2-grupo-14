@@ -47,7 +47,22 @@ bool Cabin::is_in_bed(const Player& player) const {
 
 std::size_t Cabin::bed_slot_count() const { return bed_slots.size(); }
 
-Decorations& Cabin::get_decorations() { return decorations; }
+bool Cabin::place_decoration(const Position& cell,
+                             ItemType item) {
+    bool placed = decorations.place(cell, item);
+    changed |= placed;
+    return placed;
+}
+
+std::optional<ItemType> Cabin::remove_decoration(const Position& cell) {
+    std::optional<ItemType> removed = decorations.remove(cell);
+    changed |= removed.has_value();
+    return removed;
+}
+
+Chest* Cabin::chest_at(const Position& cell) { return decorations.chest_at(cell); }
+
+std::map<Position, const Chest*> Cabin::get_chests() const { return decorations.get_chests(); }
 
 const Decorations& Cabin::get_decorations() const { return decorations; }
 

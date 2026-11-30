@@ -4,12 +4,22 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "server/game/world/dungeon/flame.h"
 #include "server/game/world/dungeon/traps/trap.h"
 #include "server/game/world/point.h"
 
 namespace {
+std::vector<PlacedDecoration> placed(const Decorations& decorations) {
+    std::vector<PlacedDecoration> all;
+    for (const auto& [pos, decoration]: decorations.get()) {
+        all.push_back(PlacedDecoration{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y),
+                                       decoration->get_item()});
+    }
+    return all;
+}
+
 uint32_t to_wire(float cells) { return static_cast<uint32_t>(std::lround(cells * POSITION_SCALE)); }
 
 PlayerState state_of(uint32_t player_id, const Player& player) {
@@ -105,6 +115,7 @@ EntityState bed_of(uint32_t player_id, const Position& slot, const std::string& 
                        0,
                        0};
 }
+
 }  // namespace
 
 Snapshot SnapshotBuilder::build(uint32_t tick, const World& world) {
@@ -148,7 +159,12 @@ FarmState SnapshotBuilder::farm_state(const Farm& farm) {
         state.items.push_back(
                 GroundItem{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), item});
     }
+    state.decorations = placed(farm.get_decorations());
     return state;
+}
+
+CabinState SnapshotBuilder::cabin_state(const Cabin& cabin) {
+    return CabinState{cabin.get_name(), placed(cabin.get_decorations())};
 }
 
 DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {

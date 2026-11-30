@@ -2,8 +2,6 @@
 
 #include <memory>
 #include <optional>
-#include <utility>
-#include <vector>
 
 #include "common/decoration.h"
 
@@ -21,7 +19,6 @@ bool Decorations::place(const Position& cell, ItemType item) {
         return false;
     }
     decorations.emplace(cell, make_decoration(item));
-    changed = true;
     return true;
 }
 
@@ -32,7 +29,6 @@ std::optional<ItemType> Decorations::remove(const Position& cell) {
     }
     ItemType item = it->second->get_item();
     decorations.erase(it);
-    changed = true;
     return item;
 }
 
@@ -47,13 +43,12 @@ const std::map<Position, std::unique_ptr<Decoration>>& Decorations::get() const 
     return decorations;
 }
 
-std::vector<PlacedDecoration> Decorations::state() const {
-    std::vector<PlacedDecoration> placed;
-    for (const auto& [cell, decoration]: decorations) {
-        placed.push_back(PlacedDecoration{static_cast<uint16_t>(cell.x),
-                                          static_cast<uint16_t>(cell.y), decoration->get_item()});
+std::map<Position, const Chest*> Decorations::get_chests() const {
+    std::map<Position, const Chest*> chests;
+    for (const auto& [cell, decoration] : decorations) {
+        if (const Chest* chest = decoration->as_chest()) {
+            chests.emplace(cell, chest);
+        }
     }
-    return placed;
+    return chests;
 }
-
-bool Decorations::take_changes() { return std::exchange(changed, false); }

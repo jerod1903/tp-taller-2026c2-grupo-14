@@ -110,12 +110,12 @@ Player* World::player_at(const Location& location, const Position& cell) {
     return nullptr;
 }
 
-Decorations* World::decorations_of(const Location& location) {
+DecoratedArea* World::decorated_area_of(const Location& location) {
     if (&location == farm.get()) {
-        return &farm->get_decorations();
+        return farm.get();
     }
     if (&location == &farm->get_cabin()) {
-        return &farm->get_cabin().get_decorations();
+        return &farm->get_cabin();
     }
     return nullptr;
 }
@@ -174,6 +174,8 @@ const std::map<uint32_t, std::unique_ptr<Player>>& World::get_players() const { 
 const std::vector<std::unique_ptr<Animal>>& World::get_animals() const {
     return farm->get_animals();
 }
+
+Cabin& World::get_cabin() { return farm->get_cabin(); }
 
 const Cabin& World::get_cabin() const { return farm->get_cabin(); }
 
