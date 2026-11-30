@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "common/game_dto.h"
+#include "server/game/commerce/market.h"
 #include "server/game/world/world.h"
 
 // Pasa el estado del World a lo que viaja al cliente: posiciones en milésimas de celda, una
@@ -16,6 +17,9 @@ public:
     static FarmState farm_state(const Farm& farm);
     static DungeonState dungeon_state(const DungeonLevel& level);
     static CabinState cabin_state(const Cabin& cabin);
+    // Las puertas de todas las Locations, los comerciantes y el alcance de cada tipo. No cambia
+    // durante la partida: se arma una vez.
+    static InteractionSpots interaction_spots(World& world, const Market& market);
 };
 
 #endif  // SNAPSHOT_BUILDER_H

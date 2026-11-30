@@ -29,7 +29,8 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         chests(*world),
         gift_offers(*world),
         decorations(*world, chests),
-        player_sessions(std::move(world_id), *world) {
+        player_sessions(std::move(world_id), *world,
+                        SnapshotBuilder::interaction_spots(*world, market)) {
     if (saved) {
         world->restore(*saved);
     }

@@ -16,7 +16,7 @@
 // World y le manda la ubicación, quiénes están y su inventario; al salir lo saca.
 class Sessions: public PlayerSessions {
 public:
-    Sessions(std::string world_id, World& world);
+    Sessions(std::string world_id, World& world, InteractionSpots spots);
 
     void add_player(uint32_t player_id, const GameMember& member,
                     std::shared_ptr<Outbox> outbox) override;
@@ -33,6 +33,7 @@ private:
     };
     const std::string world_id;
     World& world;
+    InteractionSpots spots;  // se le manda a cada uno al entrar
     std::map<uint32_t, ConnectedPlayer> players;
 
     // Saca su personaje del mundo sin cerrar la outbox.

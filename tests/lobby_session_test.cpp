@@ -187,11 +187,14 @@ protected:
     Snapshot recv_snapshot() {
         std::optional<uint8_t> tag = client->recv_u8();
         while (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState)) ||
-               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState))) {
+               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState)) ||
+               tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::InteractionSpots))) {
             if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::FarmState))) {
                 recv_farm_state_body();
-            } else {
+            } else if (tag == std::optional<uint8_t>(static_cast<uint8_t>(GameMsg::DungeonState))) {
                 recv_dungeon_state_body();
+            } else {
+                recv_interaction_spots_body();
             }
             tag = client->recv_u8();
         }
@@ -214,6 +217,22 @@ protected:
         for (uint16_t i = 0; i < items; ++i) {
             client->recv_u16();
             client->recv_u16();
+            client->recv_u8();
+        }
+    }
+
+    // Decodifica lo que manda ServerProtocol::send_interaction_spots, sin el tag, y lo descarta.
+    void recv_interaction_spots_body() {
+        uint16_t spots = client->recv_u16().value_or(0);
+        for (uint16_t i = 0; i < spots; ++i) {
+            client->recv_string();
+            client->recv_u16();
+            client->recv_u16();
+            client->recv_u8();
+        }
+        uint8_t reaches = client->recv_u8().value_or(0);
+        for (uint8_t i = 0; i < reaches; ++i) {
+            client->recv_u8();
             client->recv_u8();
         }
     }

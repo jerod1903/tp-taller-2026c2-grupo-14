@@ -105,3 +105,13 @@ const Outcome& Location::pick_up(Player& player) {
 }
 
 bool Location::take_changes() { return std::exchange(changed, false); }
+
+std::vector<Position> Location::action_portal_cells() const {
+    std::vector<Position> cells;
+    for (const Portal& portal: portals) {
+        if (portal.trigger == PortalTrigger::Action) {
+            cells.push_back(portal.origin);
+        }
+    }
+    return cells;
+}

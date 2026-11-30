@@ -24,6 +24,8 @@ public:
 
     // nullptr si no hay ninguno con ese nombre.
     const Merchant* find_merchant(const std::string& name) const;
+    // Dónde está cada comerciante, para que el cliente indique que se le puede hablar.
+    std::vector<InteractionSpot> merchant_spots() const;
 
 private:
     const Location& location;

@@ -9,8 +9,8 @@
 #include "server/config/server_config.h"
 #include "server/game/snapshot_builder.h"
 
-Sessions::Sessions(std::string world_id, World& world):
-        world_id(std::move(world_id)), world(world) {}
+Sessions::Sessions(std::string world_id, World& world, InteractionSpots spots):
+        world_id(std::move(world_id)), world(world), spots(std::move(spots)) {}
 
 void Sessions::add_player(uint32_t player_id, const GameMember& member,
                           std::shared_ptr<Outbox> outbox) {
@@ -36,6 +36,7 @@ void Sessions::add_player(uint32_t player_id, const GameMember& member,
     for (int depth = 0; depth < Dungeon::LEVEL_COUNT; ++depth) {
         send(*outbox, SnapshotBuilder::dungeon_state(dungeon.level(depth)));
     }
+    send(*outbox, spots);
 
     players.emplace(player_id, ConnectedPlayer{std::move(outbox), std::move(info)});
 }

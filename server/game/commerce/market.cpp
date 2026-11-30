@@ -182,3 +182,13 @@ TradeReply Market::sell(Player& player, const Merchant& merchant, const std::str
     return reply(merchant, "¡Gracias! Te pago " + std::to_string(total) + " monedas",
                  inventory_changed);
 }
+
+std::vector<InteractionSpot> Market::merchant_spots() const {
+    std::vector<InteractionSpot> spots;
+    for (const Merchant& merchant: merchants) {
+        const Position& pos = merchant.get_position();
+        spots.push_back(InteractionSpot{location.get_name(), static_cast<uint16_t>(pos.x),
+                                        static_cast<uint16_t>(pos.y), InteractionKind::Merchant});
+    }
+    return spots;
+}
