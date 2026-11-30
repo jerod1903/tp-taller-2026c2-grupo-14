@@ -57,10 +57,10 @@ BarraInventario::BarraInventario(SDL2pp::Renderer& renderer):
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
         iconos.try_emplace(item, renderer, ruta);
     }
-    for (const auto& [item, tipo]: decoration_sprites()) {
+    for (const auto& [item, spec]: decoration_specs()) {
         hojas_muebles.try_emplace(
                 item, renderer,
-                std::string(CARPETA_ASSETS) + stardew::maps::ELEMENT_SPRITES.at(tipo).sheet);
+                std::string(CARPETA_ASSETS) + stardew::maps::ELEMENT_SPRITES.at(spec.sprite).sheet);
     }
 }
 
@@ -111,7 +111,7 @@ void BarraInventario::dibujar_icono(SDL2pp::Renderer& renderer, const InventoryS
     auto hoja_mueble = hojas_muebles.find(slot.item);
     if (hoja_mueble != hojas_muebles.end()) {
         const stardew::maps::SpriteRect& rect =
-                stardew::maps::ELEMENT_SPRITES.at(*decoration_sprite(slot.item)).rect;
+                stardew::maps::ELEMENT_SPRITES.at(decoration_spec(slot.item)->sprite).rect;
         copiar_ajustado(renderer, hoja_mueble->second,
                         SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height), caja);
         return;

@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "common/farm_dto.h"
 #include "server/game/storage/chest.h"
@@ -12,6 +13,8 @@
 
 // Los muebles puestos en un área (la granja o la cabaña), uno por celda. Los cofres son muebles
 // con inventario.
+std::vector<Position> footprint(const Position& anchor, ItemType item);
+
 class Decorations {
 public:
     bool place(const Position& cell, ItemType item);
@@ -19,6 +22,7 @@ public:
     void clear();
 
     bool contains(const Position& cell) const;
+    std::optional<Position> anchor_at(const Position& cell) const;
     // El cofre de esa celda, o nullptr si no hay.
     Chest* chest_at(const Position& cell);
     const std::map<Position, std::unique_ptr<Decoration>>& get() const;

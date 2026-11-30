@@ -1,5 +1,6 @@
 #include "server/game/decoration/decoration_rules.h"
 
+#include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
@@ -37,15 +38,21 @@ public:
     }
 };
 
+bool is_free_for_decoration(const DecorationRequest& request, const Position& cell) {
+    const Location& location = request.location;
+    bool sleepable = location.get_grid().in_bounds(cell) &&
+                     location.get_grid().at(cell).get_type() == TileType::Sleepable;
+    return location.is_free(cell) && !sleepable && !location.get_ground_items().contains(cell) &&
+           !request.area.has_plot(cell);
+}
+
 class FreeCell: public DecorationRule {
 public:
     std::optional<std::string> reject(const DecorationRequest& request) const override {
-        const Location& location = request.location;
-        const Position& cell = request.cell;
-        bool sleepable = location.get_grid().in_bounds(cell) &&
-                         location.get_grid().at(cell).get_type() == TileType::Sleepable;
-        if (!location.is_free(cell) || sleepable || location.get_ground_items().contains(cell) ||
-            request.area.has_plot(cell)) {
+        std::vector<Position> cells = footprint(request.cell, request.player.selected_item());
+        if (!std::all_of(cells.begin(), cells.end(), [&request](const Position& cell) {
+                return is_free_for_decoration(request, cell);
+            })) {
             return ServerConstants::DECORATION_CELL_TAKEN;
         }
         return std::nullopt;
@@ -86,7 +93,8 @@ public:
 class RoomInInventory: public DecorationRule {
 public:
     std::optional<std::string> reject(const DecorationRequest& request) const override {
-        ItemType item = request.area.get_decorations().get().at(request.cell)->get_item();
+        const Decorations& decorations = request.area.get_decorations();
+        ItemType item = decorations.get().at(*decorations.anchor_at(request.cell))->get_item();
         if (request.player.room_for(item) == 0) {
             return ServerConstants::DECORATION_NO_ROOM;
         }

@@ -750,9 +750,11 @@ void Interfaz::dibujar_area(const EntidadGrafica& propio, const FarmState& granj
             continue;
         }
         for (const PlacedDecoration& mueble: muebles) {
-            std::optional<stardew::maps::ElementType> tipo = decoration_sprite(mueble.item);
+            std::optional<DecorationSpec> spec = decoration_spec(mueble.item);
             std::optional<Sprite> sprite =
-                    tipo ? mapa->sprite_elemento(*tipo, mueble.x, mueble.y, 1, 1) : std::nullopt;
+                    spec ? mapa->sprite_elemento(spec->sprite, mueble.x, mueble.y, spec->width,
+                                                 spec->height) :
+                           std::nullopt;
             if (sprite) {
                 sprites.push_back(*sprite);
             }

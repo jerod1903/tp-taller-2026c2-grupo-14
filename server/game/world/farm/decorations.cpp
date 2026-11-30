@@ -1,7 +1,9 @@
 #include "server/game/world/farm/decorations.h"
 
 #include <memory>
+#include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "common/decoration.h"
 
@@ -14,8 +16,25 @@ std::unique_ptr<Decoration> make_decoration(ItemType item) {
 }
 }  // namespace
 
+std::vector<Position> footprint(const Position& anchor, ItemType item) {
+    std::optional<DecorationSpec> spec = decoration_spec(item);
+    std::vector<Position> cells;
+    if (!spec) {
+        return cells;
+    }
+    for (int dy = 0; dy < spec->height; ++dy) {
+        for (int dx = 0; dx < spec->width; ++dx) {
+            cells.push_back(Position{anchor.x + dx, anchor.y + dy});
+        }
+    }
+    return cells;
+}
+
 bool Decorations::place(const Position& cell, ItemType item) {
-    if (!is_decoration(item) || decorations.contains(cell)) {
+    std::vector<Position> cells = footprint(cell, item);
+    if (!is_decoration(item) ||
+        std::any_of(cells.begin(), cells.end(),
+                    [this](const Position& taken) { return contains(taken); })) {
         return false;
     }
     decorations.emplace(cell, make_decoration(item));
@@ -23,7 +42,11 @@ bool Decorations::place(const Position& cell, ItemType item) {
 }
 
 std::optional<ItemType> Decorations::remove(const Position& cell) {
-    auto it = decorations.find(cell);
+    std::optional<Position> anchor = anchor_at(cell);
+    if (!anchor) {
+        return std::nullopt;
+    }
+    auto it = decorations.find(*anchor);
     if (it == decorations.end() || !it->second->can_remove()) {
         return std::nullopt;
     }
@@ -36,10 +59,24 @@ void Decorations::clear() {
     decorations.clear();
 }
 
-bool Decorations::contains(const Position& cell) const { return decorations.contains(cell); }
+bool Decorations::contains(const Position& cell) const { return anchor_at(cell).has_value(); }
+
+std::optional<Position> Decorations::anchor_at(const Position& cell) const {
+    for (const auto& [anchor, decoration]: decorations) {
+        std::vector<Position> cells = footprint(anchor, decoration->get_item());
+        if (std::find(cells.begin(), cells.end(), cell) != cells.end()) {
+            return anchor;
+        }
+    }
+    return std::nullopt;
+}
 
 Chest* Decorations::chest_at(const Position& cell) {
-    auto it = decorations.find(cell);
+    std::optional<Position> anchor = anchor_at(cell);
+    if (!anchor) {
+        return nullptr;
+    }
+    auto it = decorations.find(*anchor);
     return it == decorations.end() ? nullptr : it->second->as_chest();
 }
 
