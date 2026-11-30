@@ -17,7 +17,7 @@ tired_energy = 0.1       # con esta fracción de su energía o menos camina a mi
 bad_night_recovery = 0.5 # fracción de vida y energía con la que despierta si no durmió en su cama
 sword_damage = 10        # vida que le saca a un enemigo cada golpe de espada
 attack_cooldown = 0.5    # segundos entre golpe y golpe de espada
-attack_time = 0.25       # segundos que se lo ve atacando después de cada golpe de espada
+attack_time = 0.25       # segundos que se lo ve usando la espada o una herramienta
 hurt_time = 0.4          # segundos que se lo ve herido después de recibir un golpe
 weak_health = 0.2        # con esta fracción de su vida o menos pega menos
 weak_damage = 0.5        # fracción de su daño que pega cuando está así de débil
@@ -211,7 +211,41 @@ lose_gold = 100              # cuánto oro quita "$lose_gold" sin cantidad
 reach = 2.5              # hasta donde se le habla a un comerciante, de centro a centro, en casillas
 cow_buyback = 40         # lo que paga Marnie por una vaca (no puede superar su price)
 chicken_buyback = 10
-chest_price = 100        # lo que cobra Robin por un cofre (el enunciado no lo fija)
+
+[[market.decorations]]
+name = "cofre"
+item = "chest"
+price = 100
+
+[[market.decorations]]
+name = "barril"
+item = "barrel"
+price = 60
+
+[[market.decorations]]
+name = "cajon"
+item = "crate"
+price = 40
+
+[[market.decorations]]
+name = "estatua"
+item = "statue"
+price = 250
+
+[[market.decorations]]
+name = "lampara"
+item = "lamp"
+price = 120
+
+[[market.decorations]]
+name = "flores"
+item = "flowers"
+price = 30
+
+[[market.decorations]]
+name = "antorcha"
+item = "torch"
+price = 50
 
 
 # Minería. Los golpes de pico salen de "tiempo hasta conseguir el material" del enunciado (poco,

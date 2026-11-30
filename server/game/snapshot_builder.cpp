@@ -4,15 +4,26 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "server/consts.h"
 #include "server/game/world/dungeon/flame.h"
 #include "server/game/world/dungeon/traps/trap.h"
 #include "server/game/world/point.h"
 
 namespace {
+std::vector<PlacedDecoration> placed(const Decorations& decorations) {
+    std::vector<PlacedDecoration> all;
+    for (const auto& [pos, decoration]: decorations.get()) {
+        all.push_back(PlacedDecoration{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y),
+                                       decoration->get_item()});
+    }
+    return all;
+}
+
 uint32_t to_wire(float cells) { return static_cast<uint32_t>(std::lround(cells * POSITION_SCALE)); }
 
-PlayerState state_of(uint32_t player_id, const Player& player) {
+PlayerState state_of(uint32_t player_id, const Player& player, const Cabin& cabin) {
     Position delta = step(Position{0, 0}, player.get_direction());
     return PlayerState{player_id,
                        player.get_location().get_name(),
@@ -23,7 +34,8 @@ PlayerState state_of(uint32_t player_id, const Player& player) {
                        static_cast<uint16_t>(player.get_health()),
                        static_cast<uint16_t>(player.get_energy()),
                        static_cast<uint32_t>(player.get_gold()),
-                       player.is_unconscious()};
+                       player.is_unconscious(),
+                       cabin.is_in_bed(player)};
 }
 
 EntityState entity_of(uint32_t player_id, const Player& player) {
@@ -105,6 +117,7 @@ EntityState bed_of(uint32_t player_id, const Position& slot, const std::string& 
                        0,
                        0};
 }
+
 }  // namespace
 
 Snapshot SnapshotBuilder::build(uint32_t tick, const World& world) {
@@ -112,7 +125,7 @@ Snapshot SnapshotBuilder::build(uint32_t tick, const World& world) {
     Snapshot snapshot{
             tick, clock.get_day(), static_cast<uint16_t>(clock.get_minute_of_day()), {}, {}};
     for (const auto& [player_id, player]: world.get_players()) {
-        snapshot.players.push_back(state_of(player_id, *player));
+        snapshot.players.push_back(state_of(player_id, *player, world.get_cabin()));
         snapshot.entities.push_back(entity_of(player_id, *player));
     }
     for (const std::unique_ptr<Animal>& animal: world.get_animals()) {
@@ -148,18 +161,51 @@ FarmState SnapshotBuilder::farm_state(const Farm& farm) {
         state.items.push_back(
                 GroundItem{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), item});
     }
+    state.decorations = placed(farm.get_decorations());
     return state;
+}
+
+CabinState SnapshotBuilder::cabin_state(const Cabin& cabin) {
+    return CabinState{cabin.get_name(), placed(cabin.get_decorations())};
 }
 
 DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {
     DungeonState state{level.get_name(), {}, {}};
+    const ServerConfig::Mining& mining = server_config().mining;
     for (const auto& [pos, node]: level.get_ores()) {
-        state.ores.push_back(
-                OreDeposit{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), node.ore});
+        int hits_taken = mining.of(node.ore).hits - node.hits_left;
+        state.ores.push_back(OreDeposit{static_cast<uint16_t>(pos.x),
+                                        static_cast<uint16_t>(pos.y), node.ore,
+                                        static_cast<uint8_t>(hits_taken)});
     }
     for (const auto& [pos, item]: level.get_ground_items()) {
         state.items.push_back(
                 GroundItem{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), item});
     }
     return state;
+}
+
+namespace {
+uint8_t to_tenths(float cells) { return static_cast<uint8_t>(std::lround(cells * 10.0f)); }
+}  // namespace
+
+InteractionSpots SnapshotBuilder::interaction_spots(World& world, const Market& market) {
+    InteractionSpots spots;
+    for (const Location* location: world.get_locations()) {
+        for (const Position& cell: location->action_portal_cells()) {
+            spots.spots.push_back(InteractionSpot{location->get_name(),
+                                                  static_cast<uint16_t>(cell.x),
+                                                  static_cast<uint16_t>(cell.y),
+                                                  InteractionKind::Door});
+        }
+    }
+    std::vector<InteractionSpot> merchants = market.merchant_spots();
+    spots.spots.insert(spots.spots.end(), merchants.begin(), merchants.end());
+    spots.reachTenths = {
+            {InteractionKind::Door, ServerConstants::DOOR_REACH_TENTHS},
+            {InteractionKind::Merchant, to_tenths(server_config().market.reach)},
+            {InteractionKind::Chest, to_tenths(server_config().inventory.chest_reach)},
+            {InteractionKind::Bed, ServerConstants::BED_REACH_TENTHS},
+    };
+    return spots;
 }

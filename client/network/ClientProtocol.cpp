@@ -20,7 +20,9 @@
 //   LoadGame:        op, gameId u32                              -> status u8
 //   EnableMultiplayer: op, gameId u32                            -> status u8, inviteCode
 //   FarmState:     areaId, count u16, (x u16, y u16, soil u8, crop u8, stage u8, needsWater u8,
-//                    readyToHarvest u8)*
+//                    readyToHarvest u8)*, count u16, (x u16, y u16, item u8)*,
+//                    count u16, (x u16, y u16, item u8)*
+//   CabinState:    areaId, count u16, (x u16, y u16, item u8)*
 //
 // Durante la partida:
 //   Acciones del jugador: tag GameOp u8 y su payload, ver la tabla de GameOp en common/game_dto.h
@@ -28,7 +30,7 @@
 //     LocationData:  worldId, tickRate u16, maxPlayers u8, maxEnergy u16, maxHealth u16
 //     Snapshot:      tick u32, day u16, minuteOfDay u16,
 //                    count u16, (playerId u32, areaId, x u32, y u32, dirX u8, dirY u8,
-//                    health u16, energy u16, gold u32, unconscious u8)*,
+//                    health u16, energy u16, gold u32, unconscious u8, inBed u8)*,
 //                    count u16, (entityId u32, type u8, areaId, x u32, y u32, dirX u8, dirY u8,
 //                    emote u8, action u8)*
 //     GameEnded:     reason u8
@@ -177,6 +179,8 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return recvChatMessage();
         case GameMsg::FarmState:
             return recvFarmState();
+        case GameMsg::CabinState:
+            return recvCabinState();
         case GameMsg::DungeonState:
             return recvDungeonState();
         case GameMsg::DayEnded:
@@ -187,6 +191,8 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return GameCompleted{};
         case GameMsg::CommunityState:
             return recvCommunityState();
+        case GameMsg::InteractionSpots:
+            return recvInteractionSpots();
     }
     throw std::runtime_error("mensaje de partida desconocido");
 }
@@ -262,6 +268,7 @@ PlayerState ClientProtocol::recvPlayerState() {
     player.energy = ensure(baseProtocol.recv_u16());
     player.gold = ensure(baseProtocol.recv_u32());
     player.unconscious = ensure(baseProtocol.recv_u8()) != 0;
+    player.inBed = ensure(baseProtocol.recv_u8()) != 0;
     return player;
 }
 
@@ -338,7 +345,47 @@ FarmState ClientProtocol::recvFarmState() {
         item.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
         farm.items.push_back(item);
     }
+    farm.decorations = recvDecorations();
     return farm;
+}
+
+CabinState ClientProtocol::recvCabinState() {
+    CabinState cabin{};
+    cabin.areaId = ensure(baseProtocol.recv_string());
+    cabin.decorations = recvDecorations();
+    return cabin;
+}
+
+InteractionSpots ClientProtocol::recvInteractionSpots() {
+    InteractionSpots spots{};
+    uint16_t spot_count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < spot_count; ++i) {
+        InteractionSpot spot{};
+        spot.areaId = ensure(baseProtocol.recv_string());
+        spot.x = ensure(baseProtocol.recv_u16());
+        spot.y = ensure(baseProtocol.recv_u16());
+        spot.kind = static_cast<InteractionKind>(ensure(baseProtocol.recv_u8()));
+        spots.spots.push_back(spot);
+    }
+    uint8_t reach_count = ensure(baseProtocol.recv_u8());
+    for (uint8_t i = 0; i < reach_count; ++i) {
+        InteractionKind kind = static_cast<InteractionKind>(ensure(baseProtocol.recv_u8()));
+        spots.reachTenths[kind] = ensure(baseProtocol.recv_u8());
+    }
+    return spots;
+}
+
+std::vector<PlacedDecoration> ClientProtocol::recvDecorations() {
+    std::vector<PlacedDecoration> decorations;
+    uint16_t count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < count; ++i) {
+        PlacedDecoration decoration{};
+        decoration.x = ensure(baseProtocol.recv_u16());
+        decoration.y = ensure(baseProtocol.recv_u16());
+        decoration.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
+        decorations.push_back(decoration);
+    }
+    return decorations;
 }
 
 DungeonState ClientProtocol::recvDungeonState() {
@@ -350,6 +397,7 @@ DungeonState ClientProtocol::recvDungeonState() {
         ore.x = ensure(baseProtocol.recv_u16());
         ore.y = ensure(baseProtocol.recv_u16());
         ore.ore = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
+        ore.hitsTaken = ensure(baseProtocol.recv_u8());
         dungeon.ores.push_back(ore);
     }
     uint16_t item_count = ensure(baseProtocol.recv_u16());

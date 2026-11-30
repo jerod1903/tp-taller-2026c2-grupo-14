@@ -1,4 +1,4 @@
-#include "server/game/clicks/use_tool.h"
+#include "server/game/cell_actions/use_tool.h"
 
 #include "server/game/characters/player.h"
 #include "server/game/tools/tool.h"
@@ -9,5 +9,6 @@ bool UseTool::try_at(Player& player, GameContext& context, const Position& cell)
         return false;
     }
     player.spend_energy(tool->energy_cost());
+    player.show_action();
     return true;
 }

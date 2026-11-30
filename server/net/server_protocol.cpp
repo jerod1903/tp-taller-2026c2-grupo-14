@@ -179,7 +179,8 @@ bool ServerProtocol::send_player_state(const PlayerState& player) {
            baseProtocol.send_u8(static_cast<uint8_t>(player.dirY)) &&
            baseProtocol.send_u16(player.health) && baseProtocol.send_u16(player.energy) &&
            baseProtocol.send_u32(player.gold) &&
-           baseProtocol.send_u8(static_cast<uint8_t>(player.unconscious));
+           baseProtocol.send_u8(static_cast<uint8_t>(player.unconscious)) &&
+           baseProtocol.send_u8(static_cast<uint8_t>(player.inBed));
 }
 
 bool ServerProtocol::send_entity_state(const EntityState& entity) {
@@ -241,7 +242,25 @@ bool ServerProtocol::send_farm_state(const FarmState& farm) {
            std::all_of(farm.items.begin(), farm.items.end(), [this](const GroundItem& item) {
                return baseProtocol.send_u16(item.x) && baseProtocol.send_u16(item.y) &&
                       baseProtocol.send_u8(static_cast<uint8_t>(item.item));
-           });
+           }) &&
+           send_count(farm.decorations.size()) &&
+           std::all_of(farm.decorations.begin(), farm.decorations.end(),
+                          [this](const PlacedDecoration& decoration) {
+                              return baseProtocol.send_u16(decoration.x) &&
+                                     baseProtocol.send_u16(decoration.y) &&
+                                     baseProtocol.send_u8(static_cast<uint8_t>(decoration.item));
+                          });
+}
+
+bool ServerProtocol::send_cabin_state(const CabinState& cabin) {
+    return send_game_msg(GameMsg::CabinState) && baseProtocol.send_string(cabin.areaId) &&
+           send_count(cabin.decorations.size()) &&
+           std::all_of(cabin.decorations.begin(), cabin.decorations.end(),
+                       [this](const PlacedDecoration& decoration) {
+                           return baseProtocol.send_u16(decoration.x) &&
+                                  baseProtocol.send_u16(decoration.y) &&
+                                  baseProtocol.send_u8(static_cast<uint8_t>(decoration.item));
+                       });
 }
 
 bool ServerProtocol::send_dungeon_state(const DungeonState& dungeon) {
@@ -250,7 +269,8 @@ bool ServerProtocol::send_dungeon_state(const DungeonState& dungeon) {
            std::all_of(dungeon.ores.begin(), dungeon.ores.end(),
                        [this](const OreDeposit& ore) {
                            return baseProtocol.send_u16(ore.x) && baseProtocol.send_u16(ore.y) &&
-                                  baseProtocol.send_u8(static_cast<uint8_t>(ore.ore));
+                                  baseProtocol.send_u8(static_cast<uint8_t>(ore.ore)) &&
+                                  baseProtocol.send_u8(ore.hitsTaken);
                        }) &&
            send_count(dungeon.items.size()) &&
            std::all_of(dungeon.items.begin(), dungeon.items.end(), [this](const GroundItem& item) {
@@ -294,6 +314,22 @@ bool ServerProtocol::send_game_ended(const GameEnded& ended) {
            baseProtocol.send_u8(static_cast<uint8_t>(ended.reason));
 }
 
+bool ServerProtocol::send_interaction_spots(const InteractionSpots& spots) {
+    return send_game_msg(GameMsg::InteractionSpots) && send_count(spots.spots.size()) &&
+           std::all_of(spots.spots.begin(), spots.spots.end(),
+                       [this](const InteractionSpot& spot) {
+                           return baseProtocol.send_string(spot.areaId) &&
+                                  baseProtocol.send_u16(spot.x) && baseProtocol.send_u16(spot.y) &&
+                                  baseProtocol.send_u8(static_cast<uint8_t>(spot.kind));
+                       }) &&
+           baseProtocol.send_u8(static_cast<uint8_t>(spots.reachTenths.size())) &&
+           std::all_of(spots.reachTenths.begin(), spots.reachTenths.end(),
+                       [this](const auto& reach) {
+                           return baseProtocol.send_u8(static_cast<uint8_t>(reach.first)) &&
+                                  baseProtocol.send_u8(reach.second);
+                       });
+}
+
 bool ServerProtocol::send_game_msg(GameMsg msg) {
     return baseProtocol.send_u8(static_cast<uint8_t>(msg));
 }
@@ -319,14 +355,14 @@ std::optional<CharacterAppearance> ServerProtocol::recv_appearance() {
     return CharacterAppearance{*hair_style, *hair_color, *shirt, *pants, *hat};
 }
 
-std::optional<ClickRequest> ServerProtocol::recv_click() {
+std::optional<CellRequest> ServerProtocol::recv_cell() {
     std::optional<uint16_t> x = baseProtocol.recv_u16();
     if (!x)
         return std::nullopt;
     std::optional<uint16_t> y = baseProtocol.recv_u16();
     if (!y)
         return std::nullopt;
-    return ClickRequest{*x, *y};
+    return CellRequest{*x, *y};
 }
 
 std::optional<ChestSlotRequest> ServerProtocol::recv_chest_slot() {

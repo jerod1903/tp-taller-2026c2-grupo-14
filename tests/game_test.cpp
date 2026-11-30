@@ -15,6 +15,7 @@
 #include "common/logger.h"
 #include "common/map/CabinInterior.h"
 #include "server/config/server_config.h"
+#include "server/game/commands/interact_command.h"
 #include "server/game/commands/join_command.h"
 #include "server/game/commands/leave_command.h"
 #include "server/game/commands/move_command.h"
@@ -219,6 +220,13 @@ TEST_F(GameTest, JoinedPlayerStartsStillInItsBed) {
     EXPECT_EQ(player.dirY, 0);
     EXPECT_EQ(player.health, server_config().player.health);
     EXPECT_EQ(player.gold, static_cast<uint32_t>(server_config().player.gold));
+}
+
+TEST_F(GameTest, AloneInItsBedTheEEndsTheDay) {
+    std::shared_ptr<Outbox> outbox = join(0);
+    game.get_inbox().push(std::make_shared<InteractCommand>(0));
+    DayEnded day = next<DayEnded>(*outbox);
+    EXPECT_TRUE(day.slept);
 }
 
 TEST_F(GameTest, APlayerWithTheChatOpenTravelsWithTheTypingEmote) {

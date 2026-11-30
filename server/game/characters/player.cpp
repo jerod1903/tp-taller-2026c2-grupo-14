@@ -89,9 +89,11 @@ std::optional<int> Player::strike(Enemy& target) {
         return std::nullopt;
     }
     attack_cooldown_left = server_config().player.attack_cooldown;
-    attacking_left = server_config().player.attack_time;
+    show_action();
     return target.take_hit(attack_damage());
 }
+
+void Player::show_action() { attacking_left = server_config().player.attack_time; }
 
 void Player::take_damage(int amount) {
     ++hurt_total;

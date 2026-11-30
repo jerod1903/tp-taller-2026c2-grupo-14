@@ -14,6 +14,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "client/audio/sonido.h"
+#include "client/gui/mapa/constantes_noche.h"
 #include "client/gui/menu-pausa/menu_pausa.h"
 #include "client/gui/rutas.h"
 #include "client/gui/sprites/animador_sprites.h"
@@ -30,7 +31,6 @@ inline const std::chrono::milliseconds FUNDIDO_MUSICA(1000);
 inline const char* const FUNCION_INICIO_AUDIO = "SDL_InitSubSystem";
 
 inline const std::chrono::duration<float> DURACION_TRANSICION(0.5f);
-inline const std::chrono::duration<float> DURACION_GOLPE_ESPADA(0.25f);
 inline const FormatoAnimacion FORMATO_PERSONAJE{stardew::character::FRAME_SIZE.x,
                                                 stardew::character::FRAME_SIZE.y,
                                                 {{Orientacion::Abajo, {0, false}},
@@ -235,11 +235,16 @@ inline const std::map<ItemType, CropType> PRODUCTOS_CULTIVO = {
         {ItemType::Pumpkin, CropType::Pumpkin},
 };
 
-inline const std::map<ItemType, SDL2pp::Rect> VETAS_MINERALES = {
-        {ItemType::Silver, SDL2pp::Rect(72, 11, 18, 16)},
-        {ItemType::Coal, SDL2pp::Rect(72, 43, 18, 16)},
-        {ItemType::Lapis, SDL2pp::Rect(72, 75, 18, 16)},
-        {ItemType::GoldOre, SDL2pp::Rect(72, 107, 18, 16)},
+inline const std::map<ItemType, std::vector<SDL2pp::Rect>> ETAPAS_VETAS = {
+        {ItemType::Silver,
+         {SDL2pp::Rect(4, 2, 26, 25), SDL2pp::Rect(37, 5, 24, 22), SDL2pp::Rect(72, 11, 18, 16)}},
+        {ItemType::Coal,
+         {SDL2pp::Rect(4, 34, 26, 25), SDL2pp::Rect(37, 37, 24, 22), SDL2pp::Rect(72, 43, 18, 16)}},
+        {ItemType::Lapis,
+         {SDL2pp::Rect(4, 66, 26, 25), SDL2pp::Rect(37, 69, 24, 22), SDL2pp::Rect(72, 75, 18, 16)}},
+        {ItemType::GoldOre,
+         {SDL2pp::Rect(4, 98, 26, 25), SDL2pp::Rect(37, 101, 24, 22),
+          SDL2pp::Rect(72, 107, 18, 16)}},
 };
 
 inline const std::map<ItemType, SDL2pp::Rect> ICONOS_MINERALES = {
@@ -265,10 +270,12 @@ inline const std::map<ChatKind, SDL_Color> COLORES_CHAT = {
 
 // hud.cpp: los carteles con el dia y la hora, el oro y la energia. Las medidas van en pixeles de
 // los assets; el HUD se dibuja a una escala entera
-inline constexpr int HORA_INICIO_DIA = 6;      // el minuto 0 del dia son las 6:00
+inline constexpr SDL_Color COLOR_NOCHE = {10, 10, 45, 255};
+inline const std::set<stardew::maps::AreaType> AREAS_CON_NOCHE = {stardew::maps::AreaType::Farm,
+                                                                 stardew::maps::AreaType::Village};
 inline constexpr int PASO_MINUTOS_RELOJ = 10;  // la hora se muestra de a 10 minutos
 inline const char* const PREFIJO_DIA = "Día ";
-inline constexpr int TAMANO_FUENTE_HUD = 18;
+inline constexpr int TAMANO_FUENTE_HUD = 26;
 inline constexpr int MARGEN_HUD = 4;
 // botones_madera_enlazados.png: tres carteles de 96x32 (con la sombra), uno cada 40 (con las
 // cadenas); se usan los dos de arriba. El texto se centra en la cara, sin la sombra de abajo
@@ -279,11 +286,12 @@ inline constexpr int PASO_CARTELES = 40;
 inline constexpr int CANTIDAD_CARTELES = 2;
 inline constexpr int SEPARACION_CARTEL_ORO = 4;
 inline constexpr int RELLENO_CARTEL = 12;  // de la punta redonda al icono o al texto
+inline constexpr float AGRANDADO_CARTELES_HUD = 1.3f;
 // input_madera_panel.png: el marco de las barras de vida y energia, que se estira sin tocar el
 // borde. La de vida va a la izquierda de la de energia
 inline constexpr int BORDE_MARCO = 9;
-inline constexpr int ANCHO_BARRA_HUD = 26;
-inline constexpr int ALTO_BARRA_HUD = 80;
+inline constexpr int ANCHO_BARRA_HUD = 34;
+inline constexpr int ALTO_BARRA_HUD = 104;
 inline constexpr int PORCENTAJE_BARRA_MEDIA = 50;
 inline constexpr int PORCENTAJE_BARRA_BAJA = 20;
 inline constexpr int SEPARACION_BARRAS = 4;
@@ -301,6 +309,24 @@ inline constexpr int TAMANO_FUENTE_NOMBRE = 18;
 inline constexpr int SEPARACION_NOMBRE = 1;
 inline constexpr SDL_Color COLOR_NOMBRE = {255, 255, 255, 255};
 inline constexpr SDL_Color COLOR_SOMBRA_NOMBRE = {0, 0, 0, 255};
+
+inline constexpr int TAMANO_FUENTE_INDICADOR_POR_ESCALA = 8;
+inline constexpr SDL_Color COLOR_TECLA_INDICADOR = {120, 230, 120, 255};
+inline const char* const TEXTO_EN_LA_CAMA = "Listo para dormir";
+
+struct Indicador {
+    const char* tecla;
+    const char* accion;
+    int alto_casillas;
+};
+
+inline const std::map<InteractionKind, Indicador> INDICADORES = {
+        {InteractionKind::Door, {"X", "", 1}},
+        {InteractionKind::Merchant, {"Click", "hablar", 2}},
+        {InteractionKind::Chest, {"E", "abrir", 1}},
+        {InteractionKind::Bed, {"", "Dormir", 1}},
+};
+inline const Indicador INDICADOR_DORMIR_SOLO = {"E", "dormir", 1};
 inline constexpr int RELLENO_GLOBO = 2;
 inline constexpr int ALTO_PALITO = 3;
 inline constexpr SDL_Color COLOR_FONDO_GLOBO = {255, 255, 255, 255};

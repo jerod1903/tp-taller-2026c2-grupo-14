@@ -3,6 +3,7 @@ target_sources(taller_tests
     # .cpp files
     creature_test.cpp
     dungeon_test.cpp
+    go_to_sleep_test.cpp
     client_protocol_test.cpp
     config_test.cpp
     animador_sprites_test.cpp
@@ -10,10 +11,11 @@ target_sources(taller_tests
     character_sheets_test.cpp
     chat_command_test.cpp
     interact_command_test.cpp
-    click_command_test.cpp
+    cell_command_test.cpp
     typing_command_test.cpp
     transicion_area_test.cpp
-    golpe_espada_test.cpp
+    noche_test.cpp
+    golpe_herramienta_test.cpp
     herramienta_en_mano_test.cpp
     sonidos_granja_test.cpp
     grilla_mapa_test.cpp
@@ -73,6 +75,7 @@ target_sources(taller_tests
     ../server/game/world/dungeon/dungeon_level.cpp
     ../server/game/world/farm/cabin.cpp
     ../server/game/world/farm/crop.cpp
+    ../server/game/world/farm/decorations.cpp
     ../server/game/world/interior.cpp
     ../server/game/world/farm/farm.cpp
     ../server/game/world/farm/milking.cpp
@@ -99,8 +102,12 @@ target_sources(taller_tests
     ../server/game/commerce/merchant.cpp
     ../server/game/commerce/market.cpp
     ../server/game/storage/chest_access.cpp
+    ../server/game/decoration/decoration_access.cpp
+    ../server/game/decoration/decoration_rules.cpp
+    ../server/game/commands/place_decoration_command.cpp
+    ../server/game/commands/remove_decoration_command.cpp
     ../server/game/commands/typing_command.cpp
-    ../server/game/commands/click_command.cpp
+    ../server/game/commands/cell_command.cpp
     ../server/game/tools/tool.cpp
     ../server/game/tools/shovel.cpp
     ../server/game/tools/sword.cpp
@@ -118,14 +125,17 @@ target_sources(taller_tests
     ../server/game/interactions/milk.cpp
     ../server/game/interactions/harvest.cpp
     ../server/game/interactions/pick_up.cpp
+    ../server/game/interactions/go_to_sleep.cpp
     ../server/game/interactions/open_nearby_chest.cpp
-    ../server/game/clicks/click_action.cpp
-    ../server/game/clicks/talk_to_merchant.cpp
-    ../server/game/clicks/give_gift.cpp
+    ../server/game/cell_actions/cell_action.cpp
+    ../server/game/cell_actions/talk_to_merchant.cpp
+    ../server/game/cell_actions/give_gift.cpp
+    ../server/game/cell_actions/place_decoration.cpp
+    ../server/game/cell_actions/remove_decoration.cpp
     ../server/game/commands/gift_reply.cpp
     ../server/game/gifts/gifts.cpp
     ../server/game/storage/item_names.cpp
-    ../server/game/clicks/use_tool.cpp
+    ../server/game/cell_actions/use_tool.cpp
     ../server/game/commands/join_command.cpp
     ../server/game/commands/leave_command.cpp
     ../server/game/commands/enter_portal_command.cpp
@@ -145,9 +155,10 @@ target_sources(taller_tests
     ../client/network/ClientProtocol.cpp
     ../client/gui/sprites/animador_sprites.cpp
     ../client/gui/sprites/pose.cpp
-    ../client/gui/sprites/golpe_espada.cpp
+    ../client/gui/sprites/golpe_herramienta.cpp
     ../client/gui/sprites/herramienta_en_mano.cpp
     ../client/gui/mapa/transicion_area.cpp
+    ../client/gui/mapa/noche.cpp
     ../client/audio/sonidos_granja.cpp
     ../client/mapa-general/grilla_mapa.cpp
     ../client/mapa-general/mundo.cpp

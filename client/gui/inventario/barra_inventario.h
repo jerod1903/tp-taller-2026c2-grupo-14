@@ -21,6 +21,7 @@ private:
                        const SDL2pp::Rect& caja);
     void dibujar_numero(SDL2pp::Renderer& renderer, int numero, const SDL2pp::Point& esquina);
     std::map<ItemType, SDL2pp::Texture> iconos;
+    std::map<ItemType, SDL2pp::Texture> hojas_muebles;
     SDL2pp::Texture hoja_cultivos;
     SDL2pp::Texture hoja_minerales;
 };

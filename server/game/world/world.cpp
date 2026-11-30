@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -12,8 +13,7 @@
 namespace {
 // Si `cell` está pegada a la del jugador (también en diagonal), donde sea que esté.
 bool next_to(const Player& player, const Position& cell) {
-    const Position& here = player.get_position();
-    return std::abs(cell.x - here.x) <= 1 && std::abs(cell.y - here.y) <= 1;
+    return are_adjacent(player.get_position(), cell);
 }
 }  // namespace
 
@@ -26,6 +26,15 @@ World::World(std::unique_ptr<Farm> farm, std::unique_ptr<Town> town, Dungeon dun
 Farm& World::get_farm() { return *farm; }
 
 Town& World::get_town() { return *town; }
+
+std::vector<const Location*> World::get_locations() {
+    std::vector<const Location*> locations = {farm.get(), &farm->get_cabin(), town.get(),
+                                              &town->get_market(), &town->get_community_center()};
+    for (int depth = 0; depth < Dungeon::LEVEL_COUNT; ++depth) {
+        locations.push_back(&dungeon.level(depth));
+    }
+    return locations;
+}
 
 Dungeon& World::get_dungeon() { return dungeon; }
 
@@ -110,6 +119,16 @@ Player* World::player_at(const Location& location, const Position& cell) {
     return nullptr;
 }
 
+DecoratedArea* World::decorated_area_of(const Location& location) {
+    if (&location == farm.get()) {
+        return farm.get();
+    }
+    if (&location == &farm->get_cabin()) {
+        return &farm->get_cabin();
+    }
+    return nullptr;
+}
+
 bool World::reaches(const Player& player, const Position& cell) const {
     return &player.get_location() == farm.get() && next_to(player, cell);
 }
@@ -164,6 +183,8 @@ const std::map<uint32_t, std::unique_ptr<Player>>& World::get_players() const { 
 const std::vector<std::unique_ptr<Animal>>& World::get_animals() const {
     return farm->get_animals();
 }
+
+Cabin& World::get_cabin() { return farm->get_cabin(); }
 
 const Cabin& World::get_cabin() const { return farm->get_cabin(); }
 

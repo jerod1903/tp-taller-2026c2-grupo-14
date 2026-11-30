@@ -10,6 +10,10 @@ target_sources(taller_server
     game/commands/chest_transfer_command.cpp
     game/commands/close_chest_command.cpp
     game/commands/chest_split_command.cpp
+    game/commands/place_decoration_command.cpp
+    game/commands/remove_decoration_command.cpp
+    game/decoration/decoration_access.cpp
+    game/decoration/decoration_rules.cpp
     game/day_vote.cpp
     game/commands/command_factory.cpp
     game/commands/interact_command.cpp
@@ -17,7 +21,7 @@ target_sources(taller_server
     game/commerce/market.cpp
     game/storage/chest_access.cpp
     game/commands/typing_command.cpp
-    game/commands/click_command.cpp
+    game/commands/cell_command.cpp
     game/tools/tool.cpp
     game/tools/shovel.cpp
     game/tools/sword.cpp
@@ -35,14 +39,17 @@ target_sources(taller_server
     game/interactions/milk.cpp
     game/interactions/harvest.cpp
     game/interactions/pick_up.cpp
+    game/interactions/go_to_sleep.cpp
     game/interactions/open_nearby_chest.cpp
-    game/clicks/click_action.cpp
-    game/clicks/talk_to_merchant.cpp
-    game/clicks/give_gift.cpp
+    game/cell_actions/cell_action.cpp
+    game/cell_actions/talk_to_merchant.cpp
+    game/cell_actions/give_gift.cpp
+    game/cell_actions/place_decoration.cpp
+    game/cell_actions/remove_decoration.cpp
     game/commands/gift_reply.cpp
     game/gifts/gifts.cpp
     game/storage/item_names.cpp
-    game/clicks/use_tool.cpp
+    game/cell_actions/use_tool.cpp
     game/commands/join_command.cpp
     game/commands/leave_command.cpp
     game/commands/enter_portal_command.cpp
@@ -80,6 +87,7 @@ target_sources(taller_server
     game/world/dungeon/dungeon_level.cpp
     game/world/farm/cabin.cpp
     game/world/farm/crop.cpp
+    game/world/farm/decorations.cpp
     game/world/interior.cpp
     game/world/farm/farm.cpp
     game/world/farm/milking.cpp
@@ -115,12 +123,17 @@ target_sources(taller_server
     game/commands/chest_transfer_command.h
     game/commands/close_chest_command.h
     game/commands/chest_split_command.h
+    game/commands/place_decoration_command.h
+    game/commands/player_decoration.h
+    game/commands/remove_decoration_command.h
+    game/decoration/decoration_access.h
+    game/decoration/decoration_rules.h
     game/commands/player_day.h
     game/day_vote.h
     game/commands/command_factory.h
     game/commands/interact_command.h
     game/commands/typing_command.h
-    game/commands/click_command.h
+    game/commands/cell_command.h
     game/tools/tool.h
     game/tools/shovel.h
     game/tools/sword.h
@@ -137,15 +150,18 @@ target_sources(taller_server
     game/interactions/milk.h
     game/interactions/harvest.h
     game/interactions/pick_up.h
+    game/interactions/go_to_sleep.h
     game/interactions/open_nearby_chest.h
-    game/clicks/click_action.h
-    game/clicks/talk_to_merchant.h
-    game/clicks/give_gift.h
+    game/cell_actions/cell_action.h
+    game/cell_actions/talk_to_merchant.h
+    game/cell_actions/give_gift.h
+    game/cell_actions/place_decoration.h
+    game/cell_actions/remove_decoration.h
     game/commands/gift_reply.h
     game/commands/player_gifts.h
     game/gifts/gifts.h
     game/storage/item_names.h
-    game/clicks/use_tool.h
+    game/cell_actions/use_tool.h
     game/commands/game_command.h
     game/commands/game_context.h
     game/commands/player_farming.h
@@ -187,6 +203,9 @@ target_sources(taller_server
     game/world/dungeon/dungeon.h
     game/world/dungeon/dungeon_level.h
     game/world/farm/cabin.h
+    game/world/farm/decorated_area.h
+    game/world/farm/decoration.h
+    game/world/farm/decorations.h
     game/world/interior.h
     game/world/farm/farm.h
     game/world/farm/milking.h

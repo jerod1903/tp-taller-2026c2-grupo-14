@@ -33,7 +33,7 @@ void Enviador::escribiendo(bool valor) {
     protocolo.sendTyping(valor);
 }
 
-void Enviador::clickear(const ClickRequest& click) {
+void Enviador::clickear(const CellRequest& click) {
     protocolo.sendClick(click.x, click.y);
 }
 

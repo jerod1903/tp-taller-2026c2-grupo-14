@@ -1,6 +1,7 @@
 #include "server/game/storage/item_names.h"
 
 #include <map>
+#include <string>
 
 std::string item_name(ItemType item) {
     static const std::map<ItemType, std::string> names = {
@@ -23,6 +24,12 @@ std::string item_name(ItemType item) {
             {ItemType::Silver, "plata"},
             {ItemType::GoldOre, "oro"},
             {ItemType::Chest, "cofre"},
+            {ItemType::Barrel, "barril"},
+            {ItemType::Crate, "canasto"},
+            {ItemType::Statue, "estatua"},
+            {ItemType::Lamp, "lámpara"},
+            {ItemType::Flowers, "flores"},
+            {ItemType::Torch, "antorcha"},
     };
     auto it = names.find(item);
     return it != names.end() ? it->second : "objeto";

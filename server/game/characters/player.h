@@ -59,11 +59,14 @@ public:
     // Le pega con la espada si ya pasó el tiempo desde el último golpe. Si le pegó, las monedas que
     // soltó el enemigo con ese golpe (0 si no lo mató); vacío si todavía no podía pegar.
     std::optional<int> strike(Enemy& target);
+    // Se lo ve usando lo que tiene en la mano attack_time segundos (la espada o una herramienta)
+    void show_action();
 
     // Recibe el golpe y queda herido hurt_time segundos, si sigue con vida.
     void take_damage(int amount) override;
-    // Lo que está haciendo, para el snapshot: atacando attack_time segundos después de cada golpe
-    // y herido hurt_time segundos después de recibir uno. Inconsciente no hace nada.
+    // Lo que está haciendo, para el snapshot: atacando attack_time segundos después de cada golpe o
+    // de usar una herramienta, y herido hurt_time segundos después de recibir uno. Inconsciente no
+    // hace nada.
     EntityAction action() const;
 
     // Cuenta el tiempo entre golpes y camina.

@@ -64,6 +64,8 @@ TEST_F(ServerProtocolTest, SnapshotGoesWithTickAndTheStateOfEachPlayer) {
     EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(90));
     EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(80));
     EXPECT_EQ(client->recv_u32(), std::optional<uint32_t>(500));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));    // consciente
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));    // fuera de su cama
     EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(0));  // sin entidades
 }
 
@@ -237,13 +239,13 @@ TEST_F(ServerProtocolTest, RecvTypingClosedWithoutDataIsNullopt) {
 TEST_F(ServerProtocolTest, RecvClickReadsTheCell) {
     ASSERT_TRUE(client->send_u16(14));
     ASSERT_TRUE(client->send_u16(3));
-    EXPECT_EQ(server->recv_click(), std::optional<ClickRequest>(ClickRequest{14, 3}));
+    EXPECT_EQ(server->recv_cell(), std::optional<CellRequest>(CellRequest{14, 3}));
 }
 
 TEST_F(ServerProtocolTest, RecvClickCutInTheMiddleIsNullopt) {
     ASSERT_TRUE(client->send_u16(14));
     client->shutdown();
-    EXPECT_FALSE(server->recv_click().has_value());
+    EXPECT_FALSE(server->recv_cell().has_value());
 }
 
 TEST_F(ServerProtocolTest, FarmStateGoesWithTagAreaAndEachTile) {
@@ -321,4 +323,19 @@ TEST_F(ServerProtocolTest, CommunityStateGoesWithBundlesRequirementsAndCombatPro
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
+}
+
+TEST_F(ServerProtocolTest, InteractionSpotsGoWithEachSpotAndTheReachOfEachKind) {
+    InteractionSpots spots{{InteractionSpot{"farm", 3, 7, InteractionKind::Door}},
+                           {{InteractionKind::Merchant, 25}}};
+    ASSERT_TRUE(server->send_interaction_spots(spots));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(GameMsg::InteractionSpots));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(1));
+    EXPECT_EQ(client->recv_string(), std::optional<std::string>("farm"));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(3));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(7));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(InteractionKind::Door));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
+    EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(InteractionKind::Merchant));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(25));
 }

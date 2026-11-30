@@ -108,7 +108,7 @@ TEST_F(CommandFactoryTest, SelectSlotClosedWithoutDataIsNullptr) {
 
 }  // namespace
 
-TEST_F(CommandFactoryTest, ClickReadsTheCellAndBuildsAClickCommand) {
+TEST_F(CommandFactoryTest, ClickReadsTheCellAndBuildsACellCommand) {
     ASSERT_TRUE(client->send_u16(16));
     ASSERT_TRUE(client->send_u16(8));
     std::shared_ptr<GameCommand> command = factory->create(GameOp::Click, PLAYER_ID);

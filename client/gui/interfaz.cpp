@@ -13,10 +13,12 @@
 #include "client/constants.h"
 #include "client/gui/rutas.h"
 #include "client/gui/sprites/constantes_herramienta_en_mano.h"
-#include "client/gui/sprites/golpe_espada.h"
+#include "client/gui/mapa/noche.h"
+#include "client/gui/sprites/golpe_herramienta.h"
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
 #include "client/mapa-general/mundo.h"
+#include "common/decoration.h"
 #include "common/map/CabinInterior.h"
 
 Interfaz::Interfaz():
@@ -42,6 +44,7 @@ Interfaz::Interfaz():
         fuente(RUTA_FUENTE, TAMANO_FUENTE_CHAT),
         fuente_titulo(RUTA_FUENTE, TAMANO_FUENTE_TITULO),
         controlador_nombres(renderer),
+        controlador_indicadores(renderer),
         panel_chat(fuente),
         menu_pausa(renderer, fuente, fuente_titulo),
         pantalla_fin_del_dia(renderer, fuente, fuente_titulo),
@@ -219,6 +222,12 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         }
         area_anterior = it_jugador->second.area();
     }
+    if (estado.dia != dia_anterior) {
+        if (dia_anterior != 0) {
+            congelar_lienzo(ahora);
+        }
+        dia_anterior = estado.dia;
+    }
     bool hay_area = mapa && it_jugador != entidades.end();
     int ancho_area = 0;
     int alto_area = 0;
@@ -244,10 +253,12 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
     renderer.Copy(*lienzo, SDL2pp::NullOpt,
                   SDL2pp::Rect(0, 0, lienzo->GetWidth() * escala, lienzo->GetHeight() * escala));
     if (it_jugador != entidades.end()) {
-        dibujar_inventario(estado);
         if (camara && !transicion.activa(ahora)) {
             controlador_nombres.dibujar(entidades, it_jugador->second.area(), *camara, escala);
+            controlador_indicadores.dibujar(estado, camas, it_jugador->second.area(), *camara,
+                                            escala, escala_interfaz);
         }
+        dibujar_inventario(estado);
     }
     fin_del_dia_abierto = estado.fin_del_dia.has_value();
     juego_completado_abierto = estado.juego_completado;
@@ -330,38 +341,60 @@ void Interfaz::congelar_lienzo(std::chrono::steady_clock::time_point ahora) {
     transicion.empezar(ahora);
 }
 
-void Interfaz::oscurecer(uint8_t opacidad) {
+void Interfaz::oscurecer(uint8_t opacidad) { cubrir(SDL_Color{0, 0, 0, 255}, opacidad); }
+
+void Interfaz::cubrir(const SDL_Color& color, uint8_t opacidad) {
     if (opacidad == 0) {
         return;
     }
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(0, 0, 0, opacidad);
+    renderer.SetDrawColor(color.r, color.g, color.b, opacidad);
     renderer.FillRect(SDL2pp::Rect(0, 0, lienzo->GetWidth(), lienzo->GetHeight()));
 }
 
-std::optional<Sprite> Interfaz::sprite_golpe_espada(const EntidadGrafica& entidad,
-                                                    std::chrono::steady_clock::time_point ahora) {
-    std::optional<float> avance = entidad.avance_ataque(ahora);
+void Interfaz::dibujar_noche(const EstadoJuego& estado, const std::string& area) {
+    if (!mapa) {
+        return;
+    }
+    std::optional<stardew::maps::AreaType> tipo = mapa->tipo_de(area);
+    if (!tipo || !AREAS_CON_NOCHE.contains(*tipo)) {
+        return;
+    }
+    cubrir(COLOR_NOCHE, opacidad_noche(estado.minuto_del_dia));
+}
+
+std::optional<Sprite> Interfaz::sprite_golpe(const EntidadGrafica& entidad,
+                                             std::chrono::steady_clock::time_point ahora) {
+    std::optional<ItemType> item = entidad.en_mano();
+    if (!item || !GOLPES.contains(*item) || !objetos_piso.contains(*item)) {
+        return std::nullopt;
+    }
+    const Golpe& datos = GOLPES.at(*item);
+    std::optional<float> avance = entidad.avance_ataque(ahora, datos.duracion);
     if (!avance) {
         return std::nullopt;
     }
-    GolpeEspada golpe = golpe_espada_de(entidad.mirando(), *avance);
-    SDL2pp::Texture& espada = objetos_piso.at(ItemType::Sword);
-    const auto& [agarre_x, agarre_y] = EMPUNADURAS.at(ItemType::Sword);
+    GolpeHerramienta golpe = golpe_de(datos, entidad.mirando(), *avance);
+    SDL2pp::Texture& textura = objetos_piso.at(*item);
+    const auto& [agarre_x, agarre_y] = EMPUNADURAS.at(*item);
     SDL2pp::Point pies = entidad.pies();
-    SDL2pp::Point tamano = espada.GetSize();
+    SDL2pp::Point tamano = textura.GetSize();
     SDL2pp::Point mano(pies.x + golpe.dx, pies.y + golpe.dy);
-    Sprite sprite{&espada, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+    Sprite sprite{&textura, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
                   SDL2pp::Rect(mano.x - agarre_x, mano.y - agarre_y, tamano.x, tamano.y)};
     sprite.angulo = golpe.angulo;
     sprite.pivote = SDL2pp::Point(agarre_x, agarre_y);
-    sprite.apoyo = golpe.detras ? pies.y - 1 : pies.y + 1;
+    if (golpe.detras) {
+        sprite.apoyo = pies.y - 1;
+    } else {
+        sprite.apoyo = pies.y + 1;
+    }
     return sprite;
 }
 
 std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
                                                std::chrono::steady_clock::time_point ahora) {
-    if (std::optional<Sprite> golpe = sprite_golpe_espada(entidad, ahora)) {
+    if (std::optional<Sprite> golpe = sprite_golpe(entidad, ahora)) {
         return golpe;
     }
     std::optional<ItemType> item = entidad.en_mano();
@@ -410,7 +443,10 @@ std::optional<Sprite> Interfaz::sprite_objeto(const GroundItem& objeto) {
 }
 
 Sprite Interfaz::sprite_veta(const OreDeposit& veta) {
-    const SDL2pp::Rect& origen = VETAS_MINERALES.at(veta.ore);
+    const std::vector<SDL2pp::Rect>& etapas = ETAPAS_VETAS.at(veta.ore);
+    int ultima = static_cast<int>(etapas.size()) - 1;
+    int etapa = std::min(static_cast<int>(veta.hitsTaken), ultima);
+    const SDL2pp::Rect& origen = etapas.at(etapa);
     SDL2pp::Rect destino(veta.x * TAMANO_TILE + (TAMANO_TILE - origen.w) / 2,
                          (veta.y + 1) * TAMANO_TILE - origen.h, origen.w, origen.h);
     Sprite sprite{&hoja_minerales, origen, destino};
@@ -462,6 +498,12 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
         }
         sprites = mapa->elementos();
         agregar_camas(area, sprites);
+        if (es_granja) {
+            agregar_muebles(estado.granja.decorations, sprites);
+        }
+        if (estado.cabana.areaId == area) {
+            agregar_muebles(estado.cabana.decorations, sprites);
+        }
     }
     if (es_granja) {
         agregar_granja(estado.granja, sprites);
@@ -475,6 +517,7 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
     if (es_granja) {
         dibujar_avisos(estado.granja, camara);
     }
+    dibujar_noche(estado, area);
 }
 
 SDL2pp::Rect Interfaz::calcular_camara(const EntidadGrafica& propio) {
@@ -487,6 +530,20 @@ SDL2pp::Rect Interfaz::calcular_camara(const EntidadGrafica& propio) {
     SDL2pp::Rect calculada = calculador_camara.calcular(propio.centro(), ancho_mapa, alto_mapa);
     camara = calculada;
     return calculada;
+}
+
+void Interfaz::agregar_muebles(const std::vector<PlacedDecoration>& muebles,
+                               std::vector<Sprite>& sprites) {
+    for (const PlacedDecoration& mueble: muebles) {
+        std::optional<DecorationSpec> spec = decoration_spec(mueble.item);
+        std::optional<Sprite> sprite =
+                spec ? mapa->sprite_elemento(spec->sprite, mueble.x, mueble.y, spec->width,
+                                             spec->height) :
+                       std::nullopt;
+        if (sprite) {
+            sprites.push_back(*sprite);
+        }
+    }
 }
 
 void Interfaz::agregar_camas(const std::string& area, std::vector<Sprite>& sprites) {

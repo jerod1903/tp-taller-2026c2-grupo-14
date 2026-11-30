@@ -30,6 +30,7 @@
 #include "client/gui/mapa/mapa.h"
 #include "client/gui/mapa/transicion_area.h"
 #include "client/gui/menu-pausa/menu_pausa.h"
+#include "client/gui/indicadores/controlador_indicadores.h"
 #include "client/gui/nombres/controlador_nombres.h"
 #include "client/gui/sprites/capa.h"
 #include "client/gui/sprites/constructor_capas.h"
@@ -59,6 +60,7 @@ private:
                       std::chrono::steady_clock::time_point ahora);
     SDL2pp::Rect calcular_camara(const EntidadGrafica& propio);
     void agregar_camas(const std::string& area, std::vector<Sprite>& sprites);
+    void agregar_muebles(const std::vector<PlacedDecoration>& muebles, std::vector<Sprite>& sprites);
     void agregar_granja(const FarmState& granja, std::vector<Sprite>& sprites);
     void agregar_mina(const DungeonState& nivel, std::vector<Sprite>& sprites);
     void agregar_entidades(const std::string& area, std::chrono::steady_clock::time_point ahora,
@@ -66,8 +68,8 @@ private:
     void dibujar_ordenados(std::vector<Sprite>& sprites, const SDL2pp::Rect& camara);
     void dibujar_globos(const std::string& area, const SDL2pp::Rect& camara);
     void dibujar_avisos(const FarmState& granja, const SDL2pp::Rect& camara);
-    std::optional<Sprite> sprite_golpe_espada(const EntidadGrafica& entidad,
-                                              std::chrono::steady_clock::time_point ahora);
+    std::optional<Sprite> sprite_golpe(const EntidadGrafica& entidad,
+                                       std::chrono::steady_clock::time_point ahora);
     std::optional<Sprite> sprite_en_mano(const EntidadGrafica& entidad,
                                          std::chrono::steady_clock::time_point ahora);
     void dibujar_tierra(const FarmState& granja, const SDL2pp::Rect& camara);
@@ -78,6 +80,8 @@ private:
     void dibujar_inventario(const EstadoJuego& estado);
     void congelar_lienzo(std::chrono::steady_clock::time_point ahora);
     void oscurecer(uint8_t opacidad);
+    void cubrir(const SDL_Color& color, uint8_t opacidad);
+    void dibujar_noche(const EstadoJuego& estado, const std::string& area);
     SDL2pp::SDL sdl;
     ControladorSonidos controlador_sonidos;
     SDL2pp::SDLImage sdl_image;
@@ -113,6 +117,7 @@ private:
     Fuente fuente;
     Fuente fuente_titulo;
     ControladorNombres controlador_nombres;
+    ControladorIndicadores controlador_indicadores;
     PanelChat panel_chat;
     MenuPausa menu_pausa;
     PantallaFinDelDia pantalla_fin_del_dia;
@@ -128,6 +133,7 @@ private:
     TransicionArea transicion;
     std::optional<SDL2pp::Texture> congelado;
     std::string area_anterior;
+    uint16_t dia_anterior = 0;
     std::map<ItemType, SDL2pp::Texture> objetos_piso;
     std::set<uint32_t> vestidos;
 };

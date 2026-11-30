@@ -41,6 +41,9 @@ bool Sender::send(const GameMessage& message) {
     if (const FarmState* farm = std::get_if<FarmState>(&message)) {
         return protocol.send_farm_state(*farm);
     }
+    if (const CabinState* cabin = std::get_if<CabinState>(&message)) {
+        return protocol.send_cabin_state(*cabin);
+    }
     if (const DungeonState* dungeon = std::get_if<DungeonState>(&message)) {
         return protocol.send_dungeon_state(*dungeon);
     }
@@ -55,6 +58,9 @@ bool Sender::send(const GameMessage& message) {
     }
     if (const CommunityState* community = std::get_if<CommunityState>(&message)) {
         return protocol.send_community_state(*community);
+    }
+    if (const InteractionSpots* spots = std::get_if<InteractionSpots>(&message)) {
+        return protocol.send_interaction_spots(*spots);
     }
     return protocol.send_snapshot(std::get<Snapshot>(message));
 }

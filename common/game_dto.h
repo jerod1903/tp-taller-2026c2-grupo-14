@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,8 @@ enum class GameOp : uint8_t {
     ChestTransfer = 0x0B,  // payload: u8 side (ChestSide), u8 slot: pasa esa pila entera al otro
     CloseChest = 0x0C,     // sin payload: cerró el panel del cofre
     ChestSplit = 0x0D,     // payload: u8 side, u8 slot: pasa la mitad al primer slot vacío
+    PlaceDecoration = 0x0E,   // payload: u16 x, u16 y: pone ahí el mueble del slot elegido
+    RemoveDecoration = 0x0F,  // payload: u16 x, u16 y: levanta el mueble de esa celda
 };
 
 // -1, 0 o 1 en cada eje; (0, 0) frena.
@@ -44,11 +47,13 @@ enum class GameMsg : uint8_t {
     InventoryState,
     ChatMessage,
     FarmState,
+    CabinState,
     DungeonState,
     DayEnded,
     ChestState,
     GameCompleted,
     CommunityState,
+    InteractionSpots,
 };
 
 // El mundo de la partida, cuántos Snapshots por segundo manda el servidor, el máximo de jugadores
@@ -84,6 +89,7 @@ struct PlayerState {
     uint16_t energy;
     uint32_t gold;
     bool unconscious = false;  // sin energía o sin vida: tirado donde cayó hasta el día siguiente
+    bool inBed = false;  // parado en su propia cama: si sigue ahí a las 2:00, se recupera entero
 
     bool operator==(const PlayerState&) const = default;
 };
@@ -220,11 +226,11 @@ struct ChatRequest {
     bool operator==(const ChatRequest&) const = default;
 };
 
-struct ClickRequest {
+struct CellRequest {
     uint16_t x;
     uint16_t y;
 
-    bool operator==(const ClickRequest&) const = default;
+    bool operator==(const CellRequest&) const = default;
 };
 
 enum class ChatKind : uint8_t {
@@ -293,7 +299,8 @@ struct ChestState {
 struct OreDeposit {
     uint16_t x;
     uint16_t y;
-    ItemType ore;  // Coal, Lapis, Silver, GoldOre
+    ItemType ore;            // Coal, Lapis, Silver, GoldOre
+    uint8_t hitsTaken = 0;  // golpes de pico que ya recibió
 
     bool operator==(const OreDeposit&) const = default;
 };
@@ -356,6 +363,31 @@ struct CommunityState {
     CombatProgress combat{};
 
     bool operator==(const CommunityState&) const = default;
+};
+
+// Con qué puede interactuar el jugador: una puerta (se cruza con la X), un comerciante (se le habla
+// con un click), un cofre (se abre con la E) o una cama (se duerme en ella).
+enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed };
+
+struct InteractionSpot {
+    std::string areaId;
+    uint16_t x;
+    uint16_t y;
+    InteractionKind kind;
+
+    bool operator==(const InteractionSpot&) const = default;
+};
+
+// Se manda una vez al entrar: las puertas y los comerciantes, y hasta dónde llega el jugador para
+// cada tipo, en décimas de casilla de centro a centro. Los cofres y las camas los saca el cliente
+// del estado.
+// En el cable: tag GameMsg::InteractionSpots, u16 cantidad y, por cada lugar, areaId, u16 x, u16 y,
+// u8 kind; después u8 cantidad y, por cada tipo, u8 kind y u8 alcance.
+struct InteractionSpots {
+    std::vector<InteractionSpot> spots = {};
+    std::map<InteractionKind, uint8_t> reachTenths = {};
+
+    bool operator==(const InteractionSpots&) const = default;
 };
 
 #endif  // GAME_DTO_H

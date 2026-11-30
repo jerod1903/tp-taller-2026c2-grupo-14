@@ -35,7 +35,8 @@ public:
     const std::string& area() const;
     SDL2pp::Point pies() const;
     Orientacion mirando() const;
-    std::optional<float> avance_ataque(std::chrono::steady_clock::time_point ahora) const;
+    std::optional<float> avance_ataque(std::chrono::steady_clock::time_point ahora,
+                                       std::chrono::duration<float> duracion) const;
 
 private:
     std::vector<Capa> capas;

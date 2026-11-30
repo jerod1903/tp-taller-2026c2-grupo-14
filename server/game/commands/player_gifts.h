@@ -19,7 +19,7 @@ struct GiftReply {
 };
 
 // Regalar la pila del slot elegido a otro jugador, que la acepta o la rechaza por el chat: lo que
-// usan ClickCommand y ChatCommand.
+// usan CellCommand y ChatCommand.
 class PlayerGifts {
 public:
     // Si en `cell` hay otro jugador a su alcance, le ofrece la pila que tiene elegida. nullopt si

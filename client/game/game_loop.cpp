@@ -111,11 +111,13 @@ void GameLoop::procesar_mensajes() {
             {indice<InventoryState>(), &GameLoop::aplicar_inventario},
             {indice<ChatMessage>(), &GameLoop::aplicar_chat},
             {indice<FarmState>(), &GameLoop::aplicar_granja},
+            {indice<CabinState>(), &GameLoop::aplicar_cabana},
             {indice<DungeonState>(), &GameLoop::aplicar_mina},
             {indice<DayEnded>(), &GameLoop::aplicar_fin_del_dia},
             {indice<ChestState>(), &GameLoop::aplicar_cofre},
             {indice<GameCompleted>(), &GameLoop::aplicar_juego_completado},
             {indice<CommunityState>(), &GameLoop::aplicar_comunidad},
+            {indice<InteractionSpots>(), &GameLoop::aplicar_lugares_interactivos},
             {indice<GameEnded>(), &GameLoop::aplicar_fin_partida},
     };
     const bool recibidor_vivo = recibidor.is_alive();
@@ -173,6 +175,10 @@ void GameLoop::aplicar_granja(const ServerGameMessage& mensaje) {
     estado.granja = std::get<FarmState>(mensaje);
 }
 
+void GameLoop::aplicar_cabana(const ServerGameMessage& mensaje) {
+    estado.cabana = std::get<CabinState>(mensaje);
+}
+
 void GameLoop::aplicar_mina(const ServerGameMessage& mensaje) {
     const DungeonState& mina = std::get<DungeonState>(mensaje);
     estado.mina[mina.areaId] = mina;
@@ -185,6 +191,10 @@ void GameLoop::aplicar_fin_del_dia(const ServerGameMessage& mensaje) {
 void GameLoop::aplicar_cofre(const ServerGameMessage& mensaje) {
     const ChestState& cofre = std::get<ChestState>(mensaje);
     estado.cofre = cofre.open ? std::optional(cofre.slots) : std::nullopt;
+}
+
+void GameLoop::aplicar_lugares_interactivos(const ServerGameMessage& mensaje) {
+    estado.lugares_interactivos = std::get<InteractionSpots>(mensaje);
 }
 
 void GameLoop::aplicar_juego_completado(const ServerGameMessage&) {

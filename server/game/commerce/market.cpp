@@ -136,7 +136,7 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
         if (farm.count_animals(*kind) + quantity > max_animals(*kind)) {
             return reply(merchant, "No entran más en tu granja");
         }
-        player.add_gold(-total);
+        player.spend_gold(total);
         for (int i = 0; i < quantity; ++i) {
             farm.add_animal(*kind, animal_spawn);
         }
@@ -146,7 +146,7 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
     if (player.room_for(item) < quantity) {
         return reply(merchant, "No te entra en el inventario");
     }
-    player.add_gold(-total);
+    player.spend_gold(total);
     player.receive(item, static_cast<uint8_t>(quantity));
     return reply(merchant, "¡Listo! Pagaste " + std::to_string(total) + " monedas", true);
 }
@@ -189,4 +189,14 @@ void Market::grant_animal(Player& player, AnimalKind kind) {
     int price = kind == AnimalKind::Cow ? server_config().animals.cow.price :
                                           server_config().animals.chicken.price;
     player.add_gold(price);
+}
+
+std::vector<InteractionSpot> Market::merchant_spots() const {
+    std::vector<InteractionSpot> spots;
+    for (const Merchant& merchant: merchants) {
+        const Position& pos = merchant.get_position();
+        spots.push_back(InteractionSpot{location.get_name(), static_cast<uint16_t>(pos.x),
+                                        static_cast<uint16_t>(pos.y), InteractionKind::Merchant});
+    }
+    return spots;
 }

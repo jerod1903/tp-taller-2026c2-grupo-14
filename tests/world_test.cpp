@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include "common/map/CabinInterior.h"
 #include "server/config/server_config.h"
 #include "server/game/characters/enemies/skeleton.h"
 #include "server/game/characters/player.h"
@@ -47,7 +48,7 @@ protected:
     }
 
     Farm& farm() { return world->get_farm(); }
-    Cabin& cabin() { return world->get_farm().get_cabin(); }
+    Cabin& cabin() { return world->get_cabin(); }
 
     std::unique_ptr<World> world = make_world();
     Player& player = world->add_player(std::make_unique<Player>(
@@ -191,6 +192,15 @@ protected:
         world->start_new_day();
     }
 };
+
+TEST_F(ReturningPlayerTest, OnlyOnTheBlanketIsInBedNotBehindTheHeadboard) {
+    world->spawn_player(1, "jero");
+    Cabin& cabin = world->get_cabin();
+    player().relocate(cabin, Position{1, 1 + stardew::maps::BED_HEAD_HEIGHT});
+    EXPECT_TRUE(cabin.is_in_bed(player()));
+    player().relocate(cabin, Position{1, 1});
+    EXPECT_FALSE(cabin.is_in_bed(player()));
+}
 
 TEST_F(ReturningPlayerTest, WhoComesBackKeepsWhatItHadAndWakesInItsBed) {
     world->spawn_player(1, "jero");

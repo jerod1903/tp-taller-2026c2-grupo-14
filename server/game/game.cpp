@@ -28,7 +28,9 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         market(build_market(map, *world)),
         chests(*world),
         gift_offers(*world),
-        player_sessions(std::move(world_id), *world),
+        decorations(*world, chests),
+        player_sessions(std::move(world_id), *world,
+                        SnapshotBuilder::interaction_spots(*world, market)),
         community_center(build_community_center(*world, market, player_sessions)) {
     if (saved) {
         world->restore(*saved);
@@ -70,6 +72,9 @@ void Game::run() {
             broadcast_snapshot();
             if (world->get_farm().take_changes()) {
                 player_sessions.broadcast(SnapshotBuilder::farm_state(world->get_farm()));
+            }
+            if (world->get_cabin().take_changes()) {
+                player_sessions.broadcast(SnapshotBuilder::cabin_state(world->get_cabin()));
             }
             Dungeon& dungeon = world->get_dungeon();
             for (int depth = 0; depth < Dungeon::LEVEL_COUNT; ++depth) {
@@ -123,6 +128,8 @@ PlayerStorage& Game::storage() { return chests; }
 
 PlayerGifts& Game::gifts() { return gift_offers; }
 
+PlayerDecoration& Game::decor() { return decorations; }
+
 void Game::ready_for_next_day(uint32_t player_id) {
     if (vote && vote->vote(player_id)) {
         send_vote();
@@ -130,6 +137,14 @@ void Game::ready_for_next_day(uint32_t player_id) {
 }
 
 void Game::end_day() { world->end_day(); }
+
+bool Game::go_to_sleep(const Player& player) {
+    if (connected_players().size() != 1 || !world->get_cabin().is_in_bed(player)) {
+        return false;
+    }
+    world->end_day();
+    return true;
+}
 
 void Game::open_vote() {
     vote.emplace(connected_players());

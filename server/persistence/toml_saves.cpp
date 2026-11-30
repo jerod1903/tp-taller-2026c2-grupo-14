@@ -194,6 +194,18 @@ SavedChest chest_from(const TomlTableReader& table) {
                       slots_from(table)};
 }
 
+toml::table decoration_to_toml(const SavedDecoration& decoration) {
+    return toml::table{{"area", decoration.area},
+                       {"x", decoration.cell.x},
+                       {"y", decoration.cell.y},
+                       {"item", number(decoration.item)}};
+}
+
+SavedDecoration decoration_from(const TomlTableReader& table) {
+    return SavedDecoration{table.requiredValue<std::string>("area"), position_from(table),
+                            enum_of<ItemType>(table, "item")};
+}
+
 }  // namespace
 
 toml::table index_to_toml(const std::vector<GameRecord>& games) {
@@ -232,12 +244,20 @@ toml::table saved_game_to_toml(const SavedGame& game) {
     for (const SavedChest& chest: game.farm.chests) {
         chests.push_back(chest_to_toml(chest));
     }
-    return toml::table{{"day", game.day},
-                       {"players", std::move(players)},
-                       {"plots", std::move(plots)},
-                       {"ground_items", std::move(items)},
-                       {"animals", std::move(animals)},
-                       {"chests", std::move(chests)}};
+    toml::table saved{{"day", game.day},
+                      {"players", std::move(players)},
+                      {"plots", std::move(plots)},
+                      {"ground_items", std::move(items)},
+                      {"animals", std::move(animals)},
+                      {"chests", std::move(chests)}};
+    if (game.farm.decorations) {
+        toml::array decorations;
+        for (const SavedDecoration& decoration: *game.farm.decorations) {
+            decorations.push_back(decoration_to_toml(decoration));
+        }
+        saved.insert("decorations", std::move(decorations));
+    }
+    return saved;
 }
 
 SavedGame saved_game_from_toml(const toml::table& table) {
@@ -259,5 +279,11 @@ SavedGame saved_game_from_toml(const toml::table& table) {
     for_each_table(game, "chests", [&saved](const TomlTableReader& chest) {
         saved.farm.chests.push_back(chest_from(chest));
     });
+    if (game.optionalArray("decorations") != nullptr) {
+        saved.farm.decorations.emplace();
+        for_each_table(game, "decorations", [&saved](const TomlTableReader& decoration) {
+            saved.farm.decorations->push_back(decoration_from(decoration));
+        });
+    }
     return saved;
 }

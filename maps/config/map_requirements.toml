@@ -259,7 +259,7 @@ area_type = "village"
 type = "statue"
 layer = "structure"
 width = 2
-height = 2
+height = 1
 required = false
 
 [[elements]]

@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <random>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -50,6 +51,14 @@ TEST_F(LocationTest, PortalAtFindsThePortalByOrigin) {
 TEST_F(LocationTest, PortalAtWithoutPortalIsEmpty) {
     location.add_portal(Portal{Position{4, 4}, &other, Point{2.5f, 2.5f}});
     EXPECT_FALSE(location.portal_at(Position{2, 2}).has_value());
+}
+
+TEST_F(LocationTest, ActionPortalCellsAreOnlyTheOnesCrossedWithX) {
+    location.add_portal(Portal{Position{4, 4}, &other, Point{2.5f, 2.5f}, PortalTrigger::Action});
+    location.add_portal(Portal{Position{0, 4}, &other, Point{2.5f, 2.5f}, PortalTrigger::Step});
+    std::vector<Position> cells = location.action_portal_cells();
+    ASSERT_EQ(cells.size(), 1u);
+    EXPECT_EQ(cells[0], (Position{4, 4}));
 }
 
 TEST_F(LocationTest, AddAndRemoveEntities) {

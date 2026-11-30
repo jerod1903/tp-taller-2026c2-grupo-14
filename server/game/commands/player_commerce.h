@@ -15,7 +15,7 @@ struct TradeReply {
     bool inventory_changed;
 };
 
-// Hablar con los comerciantes y comerciar: lo que usan ClickCommand y ChatCommand.
+// Hablar con los comerciantes y comerciar: lo que usan CellCommand y ChatCommand.
 class PlayerCommerce {
 public:
     // Si en `cell` hay un comerciante del área del jugador, a su alcance, pasa a hablar con él: lo
