@@ -86,9 +86,9 @@ struct PlacedDecoration {
     bool operator==(const PlacedDecoration&) const = default;
 };
 
-// Las celdas trabajadas con la pala, los objetos del piso y decoraciones del área areaId. Se manda completo cada
-// vez que algo cambia, a todos los jugadores de la partida. Una celda que no está en la lista no
-// se cavó.
+// Las celdas trabajadas con la pala, los objetos del piso y los muebles del área areaId. Se manda
+// completo cada vez que algo cambia, a todos los jugadores de la partida. Una celda que no está en
+// la lista no se cavó.
 // En el cable: tag GameMsg::FarmState, areaId, u16 cantidad y, por cada celda,
 // u16 x, u16 y, u8 soil, u8 crop, u8 stage, u8 needsWater, u8 readyToHarvest; después u16
 // cantidad y, por cada objeto, u16 x, u16 y, u8 item; después u16 cantidad y, por cada decoración,
@@ -102,8 +102,10 @@ struct FarmState {
     bool operator==(const FarmState&) const = default;
 };
 
-// Las decoraciones del área areaId. Se manda completo cada vez que algo cambia, a todos los jugadores de la partida. Una celda que no está en la lista no tiene mueble.
-// En el cable: tag GameMsg::CabinState, areaId, u16 cantidad y, por cada mueble, u16 x, u16 y, u8 item.
+// Los muebles del área areaId. Se manda completo cada vez que algo cambia, a todos los jugadores de
+// la partida. Una celda que no está en la lista no tiene mueble.
+// En el cable: tag GameMsg::CabinState, areaId, u16 cantidad y, por cada mueble, u16 x, u16 y,
+// u8 item.
 struct CabinState {
     std::string areaId;
     std::vector<PlacedDecoration> decorations = {};

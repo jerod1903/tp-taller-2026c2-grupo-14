@@ -126,10 +126,10 @@ const std::vector<const DecorationRule*>& removal_rules() {
 
 std::optional<std::string> first_rejection(const std::vector<const DecorationRule*>& rules,
                                            const DecorationRequest& request) {
-    for (const DecorationRule* rule: rules) {
-        if (std::optional<std::string> reason = rule->reject(request)) {
-            return reason;
-        }
-    }
-    return std::nullopt;
+    std::optional<std::string> reason;
+    static_cast<void>(std::any_of(rules.begin(), rules.end(), [&](const DecorationRule* rule) {
+        reason = rule->reject(request);
+        return reason.has_value();
+    }));
+    return reason;
 }

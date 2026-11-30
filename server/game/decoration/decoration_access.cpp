@@ -41,6 +41,6 @@ std::optional<std::string> DecorationAccess::remove(Player& player, const Positi
 }
 
 bool DecorationAccess::has_decoration_at(const Player& player, const Position& cell) {
-    DecoratedArea* area = world.decorated_area_of(world.location_of(player.get_id()));
+    const DecoratedArea* area = world.decorated_area_of(world.location_of(player.get_id()));
     return area != nullptr && area->has_decoration(cell);
 }

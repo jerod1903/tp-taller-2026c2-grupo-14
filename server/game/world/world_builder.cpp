@@ -1,6 +1,7 @@
 #include "server/game/world/world_builder.h"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -279,10 +280,13 @@ const std::map<maps::ElementType, std::string> MERCHANT_NAMES = {
         {maps::ElementType::MerchantRobin, "Robin"}};
 
 std::vector<Offer> robin_catalog() {
+    const std::vector<ServerConfig::DecorationOffer>& decorations =
+            server_config().market.decorations;
     std::vector<Offer> catalog;
-    for (const ServerConfig::DecorationOffer& decoration: server_config().market.decorations) {
-        catalog.push_back({decoration.name, decoration.item, decoration.price});
-    }
+    std::transform(decorations.begin(), decorations.end(), std::back_inserter(catalog),
+                   [](const ServerConfig::DecorationOffer& decoration) {
+                       return Offer{decoration.name, decoration.item, decoration.price};
+                   });
     return catalog;
 }
 

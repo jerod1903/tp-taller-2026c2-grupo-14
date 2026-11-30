@@ -1,6 +1,8 @@
 #include "server/game/sessions.h"
 
+#include <memory>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "common/logger.h"

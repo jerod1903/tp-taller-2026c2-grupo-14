@@ -1,5 +1,7 @@
 #include "server/game/cell_actions/cell_action.h"
 
+#include <vector>
+
 #include "server/game/cell_actions/give_gift.h"
 #include "server/game/cell_actions/place_decoration.h"
 #include "server/game/cell_actions/remove_decoration.h"

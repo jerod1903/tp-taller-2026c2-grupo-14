@@ -1,7 +1,8 @@
 #include "server/game/world/farm/decorations.h"
 
-#include <memory>
 #include <algorithm>
+#include <map>
+#include <memory>
 #include <optional>
 #include <vector>
 

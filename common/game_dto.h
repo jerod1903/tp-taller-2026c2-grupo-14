@@ -24,8 +24,8 @@ enum class GameOp : uint8_t {
     ChestTransfer = 0x0B,  // payload: u8 side (ChestSide), u8 slot: pasa esa pila entera al otro
     CloseChest = 0x0C,     // sin payload: cerró el panel del cofre
     ChestSplit = 0x0D,     // payload: u8 side, u8 slot: pasa la mitad al primer slot vacío
-    PlaceDecoration = 0x0E,  // payload: u16 x, u16 y, u8 item: pone un mueble en la granja o cabaña
-    RemoveDecoration = 0x0F,  // payload: u16 x, u16 y: saca el mueble de la granja o cabaña (si hay uno)
+    PlaceDecoration = 0x0E,   // payload: u16 x, u16 y: pone ahí el mueble del slot elegido
+    RemoveDecoration = 0x0F,  // payload: u16 x, u16 y: levanta el mueble de esa celda
 };
 
 // -1, 0 o 1 en cada eje; (0, 0) frena.

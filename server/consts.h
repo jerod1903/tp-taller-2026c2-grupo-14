@@ -52,7 +52,8 @@ public:
     static constexpr const char* GIFT_NONE_PENDING = "No tenés ningún regalo para contestar";
     static constexpr const char* GIFT_GONE = "El regalo ya no está";
     static constexpr const char* GIFT_NO_ROOM = "No te entra en el inventario";
-    static constexpr const char* DECORATION_NOT_SELECTED = "Elegí en la barra el mueble que querés poner";
+    static constexpr const char* DECORATION_NOT_SELECTED =
+            "Elegí en la barra el mueble que querés poner";
     static constexpr const char* DECORATION_WRONG_AREA = "Los muebles van en la granja o la cabaña";
     static constexpr const char* DECORATION_TOO_FAR = "Tiene que ser una celda pegada a la tuya";
     static constexpr const char* DECORATION_CELL_TAKEN = "Ahí no se puede poner";

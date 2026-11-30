@@ -245,8 +245,8 @@ toml::table saved_game_to_toml(const SavedGame& game) {
         chests.push_back(chest_to_toml(chest));
     }
     toml::array decorations;
-    for (const SavedDecoration& decoration: game.farm.decorations.value_or(
-                 std::vector<SavedDecoration>{})) {
+    for (const SavedDecoration& decoration:
+         game.farm.decorations.value_or(std::vector<SavedDecoration>{})) {
         decorations.push_back(decoration_to_toml(decoration));
     }
     return toml::table{{"day", game.day},

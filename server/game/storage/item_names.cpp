@@ -1,6 +1,7 @@
 #include "server/game/storage/item_names.h"
 
 #include <map>
+#include <string>
 
 std::string item_name(ItemType item) {
     static const std::map<ItemType, std::string> names = {
