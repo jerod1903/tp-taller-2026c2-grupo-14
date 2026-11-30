@@ -60,6 +60,10 @@ std::optional<ItemType> Cabin::remove_decoration(const Position& cell) {
     return removed;
 }
 
+bool Cabin::has_decoration(const Position& cell) const { return decorations.contains(cell); }
+
+bool Cabin::has_plot(const Position&) const { return false; }
+
 Chest* Cabin::chest_at(const Position& cell) { return decorations.chest_at(cell); }
 
 std::map<Position, const Chest*> Cabin::get_chests() const { return decorations.get_chests(); }

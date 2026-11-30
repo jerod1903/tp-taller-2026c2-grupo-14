@@ -74,6 +74,8 @@ public:
 
     bool place_decoration(const Position& cell, ItemType item) override;
     std::optional<ItemType> remove_decoration(const Position& cell) override;
+    bool has_decoration(const Position& cell) const override;
+    bool has_plot(const Position& cell) const override;
     Chest* chest_at(const Position& cell) override;
     std::map<Position, const Chest*> get_chests() const override;
     const Decorations& get_decorations() const override;

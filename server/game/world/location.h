@@ -44,6 +44,9 @@ public:
     std::optional<Position> random_free_cell(
             std::mt19937& rng, const std::function<bool(const Position&)>& filter = nullptr) const;
 
+    // Se puede pisar, no hay ninguna entidad encima y no es un portal.
+    bool is_free(const Position& pos) const;
+
     void add_entity(Entity& entity);
     void remove_entity(const Entity& entity);
     const std::vector<Entity*>& get_entities() const;
@@ -75,8 +78,6 @@ protected:
     void update_entities(float dt);
 
 private:
-    // Se puede pisar, no hay ninguna entidad encima y no es un portal.
-    bool is_free(const Position& pos) const;
     // Todas las celdas libres que cumplen `filter` (sin filtro, todas las libres).
     std::vector<Position> free_cells(const std::function<bool(const Position&)>& filter) const;
 };

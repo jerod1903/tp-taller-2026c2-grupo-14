@@ -12,8 +12,7 @@
 namespace {
 // Si `cell` está pegada a la del jugador (también en diagonal), donde sea que esté.
 bool next_to(const Player& player, const Position& cell) {
-    const Position& here = player.get_position();
-    return std::abs(cell.x - here.x) <= 1 && std::abs(cell.y - here.y) <= 1;
+    return are_adjacent(player.get_position(), cell);
 }
 }  // namespace
 

@@ -12,6 +12,8 @@
 #include "server/game/commands/enter_portal_command.h"
 #include "server/game/commands/interact_command.h"
 #include "server/game/commands/move_command.h"
+#include "server/game/commands/place_decoration_command.h"
+#include "server/game/commands/remove_decoration_command.h"
 #include "server/game/commands/select_slot_command.h"
 #include "server/game/commands/typing_command.h"
 
@@ -56,6 +58,10 @@ CommandFactory::CommandFactory(ServerProtocol& protocol):
                 {GameOp::CloseChest, without_payload<CloseChestCommand>()},
                 {GameOp::ChestSplit,
                  with_payload<ChestSplitCommand>(&ServerProtocol::recv_chest_slot)},
+                {GameOp::PlaceDecoration,
+                 with_payload<PlaceDecorationCommand>(&ServerProtocol::recv_click)},
+                {GameOp::RemoveDecoration,
+                 with_payload<RemoveDecorationCommand>(&ServerProtocol::recv_click)},
         } {}
 
 std::shared_ptr<GameCommand> CommandFactory::create(GameOp op, uint32_t player_id) {

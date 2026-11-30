@@ -1,10 +1,11 @@
 #include "server/game/storage/chest_access.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <optional>
 #include <vector>
-#include <algorithm>
+
 
 #include "server/config/server_config.h"
 #include "server/game/characters/player.h"

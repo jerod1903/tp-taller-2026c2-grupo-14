@@ -10,6 +10,10 @@ target_sources(taller_server
     game/commands/chest_transfer_command.cpp
     game/commands/close_chest_command.cpp
     game/commands/chest_split_command.cpp
+    game/commands/place_decoration_command.cpp
+    game/commands/remove_decoration_command.cpp
+    game/decoration/decoration_access.cpp
+    game/decoration/decoration_rules.cpp
     game/day_vote.cpp
     game/commands/command_factory.cpp
     game/commands/interact_command.cpp
@@ -113,6 +117,11 @@ target_sources(taller_server
     game/commands/chest_transfer_command.h
     game/commands/close_chest_command.h
     game/commands/chest_split_command.h
+    game/commands/place_decoration_command.h
+    game/commands/player_decoration.h
+    game/commands/remove_decoration_command.h
+    game/decoration/decoration_access.h
+    game/decoration/decoration_rules.h
     game/commands/player_day.h
     game/day_vote.h
     game/commands/command_factory.h
@@ -185,6 +194,7 @@ target_sources(taller_server
     game/world/dungeon/dungeon.h
     game/world/dungeon/dungeon_level.h
     game/world/farm/cabin.h
+    game/world/farm/decorated_area.h
     game/world/farm/decoration.h
     game/world/farm/decorations.h
     game/world/interior.h
