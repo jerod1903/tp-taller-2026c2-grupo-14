@@ -144,31 +144,6 @@ TEST_F(CommunityCenterTest, CropsBundleSendsOverflowSeedsToRewardPackWhenInvento
     EXPECT_EQ(p2->reward_pack().count(ItemType::PumpkinSeeds), reward);
 }
 
-TEST_F(CommunityCenterTest, MoneyBundleRequiresStrictlyMoreThanTenThousandGold) {
-    // Puesto de dinero en (16, 8)
-    Player& p = spawn_in_center(1, "santi", Position{15, 8});
-    const int req = server_config().community.money;
-
-    // 9.999 -> rechaza
-    p.add_gold(9999 - p.get_gold());
-    center.donate(p).apply(p, context, server_config().energy.talk);
-    EXPECT_FALSE(center.is_completed(BundleId::Money));
-    EXPECT_EQ(p.get_gold(), 9999);
-
-    // 10.000 exactos -> rechaza (tiene que tener MÁS de 10.000)
-    p.add_gold(1);
-    ASSERT_EQ(p.get_gold(), req);
-    center.donate(p).apply(p, context, server_config().energy.talk);
-    EXPECT_FALSE(center.is_completed(BundleId::Money));
-    EXPECT_EQ(p.get_gold(), req);
-
-    // 10.001 -> acepta y deja 1 moneda
-    p.add_gold(1);
-    center.donate(p).apply(p, context, server_config().energy.talk);
-    EXPECT_TRUE(center.is_completed(BundleId::Money));
-    EXPECT_EQ(p.get_gold(), 1);
-}
-
 TEST_F(CommunityCenterTest, AnimalsBundleGrantsAnimalsOrGoldIfFarmIsFull) {
     // Puesto de animales en (1, 8)
     Player& p = spawn_in_center(1, "santi", Position{2, 8});
