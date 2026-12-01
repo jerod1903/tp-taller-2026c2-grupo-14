@@ -44,9 +44,9 @@ void copiar_ajustado(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
                              static_cast<float>(caja.h) / static_cast<float>(origen.h)});
     int ancho = static_cast<int>(static_cast<float>(origen.w) * escala);
     int alto = static_cast<int>(static_cast<float>(origen.h) * escala);
-    renderer.Copy(textura, origen,
-                  SDL2pp::Rect(caja.x + (caja.w - ancho) / 2, caja.y + (caja.h - alto) / 2, ancho,
-                               alto));
+    renderer.Copy(
+            textura, origen,
+            SDL2pp::Rect(caja.x + (caja.w - ancho) / 2, caja.y + (caja.h - alto) / 2, ancho, alto));
 }
 }  // namespace
 

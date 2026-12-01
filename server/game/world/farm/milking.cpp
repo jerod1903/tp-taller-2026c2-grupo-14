@@ -1,6 +1,8 @@
 #include "server/game/world/farm/milking.h"
 
 #include <cmath>
+#include <memory>
+#include <vector>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/animals/cow/cow.h"

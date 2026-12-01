@@ -1,5 +1,6 @@
 #include "editor/tools/SelectTool.h"
 
+#include <string>
 #include <utility>
 
 #include "editor/ElementHelper.h"

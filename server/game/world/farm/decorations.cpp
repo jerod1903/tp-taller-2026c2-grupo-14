@@ -56,9 +56,7 @@ std::optional<ItemType> Decorations::remove(const Position& cell) {
     return item;
 }
 
-void Decorations::clear() {
-    decorations.clear();
-}
+void Decorations::clear() { decorations.clear(); }
 
 bool Decorations::contains(const Position& cell) const { return anchor_at(cell).has_value(); }
 
@@ -87,7 +85,7 @@ const std::map<Position, std::unique_ptr<Decoration>>& Decorations::get() const 
 
 std::map<Position, const Chest*> Decorations::get_chests() const {
     std::map<Position, const Chest*> chests;
-    for (const auto& [cell, decoration] : decorations) {
+    for (const auto& [cell, decoration]: decorations) {
         if (const Chest* chest = decoration->as_chest()) {
             chests.emplace(cell, chest);
         }

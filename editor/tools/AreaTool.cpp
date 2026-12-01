@@ -1,5 +1,6 @@
 #include "editor/tools/AreaTool.h"
 
+#include <string>
 #include <utility>
 
 #include "editor/MapEditing.h"

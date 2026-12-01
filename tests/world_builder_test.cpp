@@ -138,7 +138,7 @@ TEST_F(WorldBuilderTest, CabinBlocksAllItsCells) {
 TEST_F(WorldBuilderTest, CabinDoorLeadsToTheInteriorAndBack) {
     std::optional<Portal> in = farm().portal_at(Position{2, 2});
     ASSERT_TRUE(in.has_value());
-    Cabin& cabin = farm().get_cabin();
+    const Cabin& cabin = farm().get_cabin();
     EXPECT_EQ(in->target, &cabin);
     EXPECT_EQ(cell_of(in->arrival), cabin.get_door_pos());
     EXPECT_EQ(cabin.portal_at(cabin.get_door_pos())->target, &farm());
@@ -147,7 +147,7 @@ TEST_F(WorldBuilderTest, CabinDoorLeadsToTheInteriorAndBack) {
 // El centro comunitario de 2x1 en (2,2) tiene la puerta doble: se entra por las dos celdas y se
 // sale por debajo del medio
 TEST_F(WorldBuilderTest, BothHalvesOfADoubleDoorLeadInside) {
-    Interior& center = town().get_community_center();
+    const Interior& center = town().get_community_center();
     for (const Position& half: {Position{2, 2}, Position{3, 2}}) {
         std::optional<Portal> in = town().portal_at(half);
         ASSERT_TRUE(in.has_value());

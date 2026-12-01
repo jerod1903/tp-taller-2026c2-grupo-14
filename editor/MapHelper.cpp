@@ -1,6 +1,8 @@
 #include "editor/MapHelper.h"
 
 #include <algorithm>
+#include <string>
+#include <vector>
 
 namespace maps = stardew::maps;
 

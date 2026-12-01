@@ -6,7 +6,6 @@
 #include <optional>
 #include <vector>
 
-
 #include "server/config/server_config.h"
 #include "server/game/characters/player.h"
 #include "server/game/tools/tool.h"
@@ -99,7 +98,7 @@ bool ChestAccess::is_open(const Location& location, const Position& cell) const 
 std::vector<uint32_t> ChestAccess::close_unreachable() {
     std::vector<uint32_t> closed;
     for (auto it = open_chests.begin(); it != open_chests.end();) {
-        Player* player = world.find_player(it->first);
+        const Player* player = world.find_player(it->first);
         if (player == nullptr) {
             it = open_chests.erase(it);
         } else if (player->is_unconscious() || chest_of(*player) == nullptr) {
@@ -117,18 +116,18 @@ Chest* ChestAccess::chest_of(const Player& player) {
     if (it == open_chests.end()) {
         return nullptr;
     }
-    const OpenChest& open = it->second;
-    if (!can_reach(player, *open.location, open.cell)) {
+    const OpenChest& opened = it->second;
+    if (!can_reach(player, *opened.location, opened.cell)) {
         return nullptr;
     }
-    DecoratedArea* area = world.decorated_area_of(*open.location);
-    return area == nullptr ? nullptr : area->chest_at(open.cell);
+    DecoratedArea* area = world.decorated_area_of(*opened.location);
+    return area == nullptr ? nullptr : area->chest_at(opened.cell);
 }
 
 std::vector<uint32_t> ChestAccess::viewers_of(const OpenChest& chest) const {
     std::vector<uint32_t> viewers;
-    for (const auto& [player_id, open]: open_chests) {
-        if (open == chest) {
+    for (const auto& [player_id, opened]: open_chests) {
+        if (opened == chest) {
             viewers.push_back(player_id);
         }
     }

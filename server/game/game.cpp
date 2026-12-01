@@ -73,7 +73,7 @@ void Game::run() {
                 open_vote();
             }
             ++tick;
-            
+
             for (const World::EnemyKill& kill: world->drain_kills()) {
                 community_center.on_enemy_killed(kill);
             }
@@ -179,9 +179,9 @@ void Game::update_vote() {
 }
 
 void Game::send_vote() {
-    uint16_t day = world->get_clock().get_day();
+    uint16_t day_number = world->get_clock().get_day();
     for (uint32_t player_id: connected_players()) {
-        player_sessions.send_to(player_id, DayEnded{day, world->slept_in_bed(player_id),
+        player_sessions.send_to(player_id, DayEnded{day_number, world->slept_in_bed(player_id),
                                                     vote->ready_count(), vote->total()});
     }
 }
@@ -217,7 +217,7 @@ void Game::stop() {
 }
 
 Game::~Game() {
-    stop();
+    Game::stop();
     if (started) {
         join();
     }

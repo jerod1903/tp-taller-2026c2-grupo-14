@@ -1,6 +1,7 @@
 #include "server/game/cheats/add_gold_cheat.h"
 
 #include <optional>
+#include <string>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/player.h"

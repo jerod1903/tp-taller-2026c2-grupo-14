@@ -1,10 +1,11 @@
 #include "server/game/community/community_center.h"
 
+#include <cmath>
 #include <memory>
 #include <string>
-#include <vector>
+#include <utility>
 #include <variant>
-#include <cmath>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -13,15 +14,15 @@
 #include "server/config/server_config.h"
 #include "server/consts.h"
 #include "server/game/characters/animals/animal_kind.h"
+#include "server/game/characters/enemies/orc.h"
+#include "server/game/characters/enemies/skeleton.h"
+#include "server/game/characters/enemies/skull.h"
+#include "server/game/characters/enemies/vampire.h"
 #include "server/game/characters/player.h"
 #include "server/game/commerce/market.h"
 #include "server/game/world/world.h"
 #include "server/game/world/world_builder.h"
 #include "tests/fake_game_context.h"
-#include "server/game/characters/enemies/orc.h"
-#include "server/game/characters/enemies/skeleton.h"
-#include "server/game/characters/enemies/skull.h"
-#include "server/game/characters/enemies/vampire.h"
 
 
 namespace {

@@ -39,9 +39,8 @@ int alto_de(const std::optional<CartelNombre>& cartel) {
 ControladorIndicadores::ControladorIndicadores(SDL2pp::Renderer& renderer): renderer(renderer) {}
 
 void ControladorIndicadores::dibujar(const EstadoJuego& estado,
-                                     const std::vector<EntityState>& camas,
-                                     const std::string& area, const SDL2pp::Rect& camara,
-                                     int escala, int escala_interfaz) {
+                                     const std::vector<EntityState>& camas, const std::string& area,
+                                     const SDL2pp::Rect& camara, int escala, int escala_interfaz) {
     ajustar_tamano(escala_interfaz);
     bool en_su_cama = esta_en_su_cama(estado);
     for (const Interactuable& interactuable: interactuables_del_area(estado, camas, area)) {
@@ -49,7 +48,8 @@ void ControladorIndicadores::dibujar(const EstadoJuego& estado,
             continue;
         }
         const Indicador& indicador = INDICADORES.at(interactuable.tipo);
-        int centro_x = (interactuable.casilla.x * TAMANO_TILE + TAMANO_TILE / 2 - camara.x) * escala;
+        int centro_x =
+                (interactuable.casilla.x * TAMANO_TILE + TAMANO_TILE / 2 - camara.x) * escala;
         int abajo =
                 ((interactuable.casilla.y + 1 - indicador.alto_casillas) * TAMANO_TILE - camara.y) *
                 escala;
@@ -122,8 +122,8 @@ ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_de(Interac
 
 ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_en_la_cama() {
     if (!en_la_cama) {
-        en_la_cama = TextoIndicador{crear_cartel(TEXTO_EN_LA_CAMA, COLOR_TECLA_INDICADOR),
-                                    std::nullopt};
+        en_la_cama =
+                TextoIndicador{crear_cartel(TEXTO_EN_LA_CAMA, COLOR_TECLA_INDICADOR), std::nullopt};
     }
     return *en_la_cama;
 }
@@ -131,9 +131,9 @@ ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_en_la_cama
 ControladorIndicadores::TextoIndicador& ControladorIndicadores::texto_dormir_solo() {
     if (!dormir_solo) {
         std::string resto = std::string(" para ") + INDICADOR_DORMIR_SOLO.accion;
-        dormir_solo = TextoIndicador{
-                crear_cartel(INDICADOR_DORMIR_SOLO.tecla, COLOR_TECLA_INDICADOR),
-                crear_cartel(resto, COLOR_NOMBRE)};
+        dormir_solo =
+                TextoIndicador{crear_cartel(INDICADOR_DORMIR_SOLO.tecla, COLOR_TECLA_INDICADOR),
+                               crear_cartel(resto, COLOR_NOMBRE)};
     }
     return *dormir_solo;
 }
@@ -148,7 +148,7 @@ bool ControladorIndicadores::esta_en_su_cama(const EstadoJuego& estado) const {
 }
 
 std::optional<CartelNombre> ControladorIndicadores::crear_cartel(const std::string& texto,
-                                                                const SDL_Color& color) {
+                                                                 const SDL_Color& color) {
     if (texto.empty()) {
         return std::nullopt;
     }
@@ -166,7 +166,7 @@ void ControladorIndicadores::dibujar_texto(TextoIndicador& texto, int centro_x, 
         dibujar_cartel(renderer, *texto.tecla, izquierda + ancho_tecla / 2, arriba);
     }
     if (texto.resto) {
-        dibujar_cartel(renderer, *texto.resto,
-                       izquierda + ancho_tecla + ancho_de(texto.resto) / 2, arriba);
+        dibujar_cartel(renderer, *texto.resto, izquierda + ancho_tecla + ancho_de(texto.resto) / 2,
+                       arriba);
     }
 }

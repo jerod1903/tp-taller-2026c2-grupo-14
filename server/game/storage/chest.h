@@ -19,9 +19,8 @@ public:
 
     bool is_empty() const {
         const std::vector<InventorySlot> slots = inventory.get_state().slots;
-        return std::all_of(slots.begin(), slots.end(), [](const InventorySlot& slot) {
-            return slot.item == ItemType::Empty;
-        });
+        return std::all_of(slots.begin(), slots.end(),
+                           [](const InventorySlot& slot) { return slot.item == ItemType::Empty; });
     }
 
     // Solo vacío: lo que tiene adentro no entra en el inventario de quien lo levanta.

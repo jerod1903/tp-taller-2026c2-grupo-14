@@ -30,7 +30,8 @@ maps::MapElement elementFromRule(const maps::ElementRule& rule, const std::strin
 }
 
 bool removeElement(maps::MapDefinition& map, const std::string& id) {
-    if (std::erase_if(map.elements, [&id](const auto& e) { return e.id == id; }) == 0) {
+    std::size_t removed = std::erase_if(map.elements, [&id](const auto& e) { return e.id == id; });
+    if (removed == 0) {
         return false;
     }
     std::erase_if(map.transitions, [&id](const auto& t) { return t.triggerElementId == id; });

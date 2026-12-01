@@ -229,7 +229,7 @@ toml::table decoration_to_toml(const SavedDecoration& decoration) {
 
 SavedDecoration decoration_from(const TomlTableReader& table) {
     return SavedDecoration{table.requiredValue<std::string>("area"), position_from(table),
-                            enum_of<ItemType>(table, "item")};
+                           enum_of<ItemType>(table, "item")};
 }
 
 }  // namespace
@@ -333,7 +333,7 @@ SavedGame saved_game_from_toml(const toml::table& table) {
     for_each_table(game, "combat", [&saved](const TomlTableReader& combat) {
         saved.combat[static_cast<uint32_t>(combat.requiredInt("player"))] = combat_from(combat);
     });
-    
+
     for_each_table(game, "catalog_starts", [&saved](const TomlTableReader& catalog) {
         saved.catalog_starts[catalog.requiredValue<std::string>("merchant")] =
                 static_cast<uint32_t>(catalog.requiredInt("start"));

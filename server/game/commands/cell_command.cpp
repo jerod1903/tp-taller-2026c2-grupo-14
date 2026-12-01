@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <vector>
 
-#include "server/game/characters/player.h"
 #include "server/game/cell_actions/cell_action.h"
+#include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"
 
 CellCommand::CellCommand(uint32_t player_id, const CellRequest& request):

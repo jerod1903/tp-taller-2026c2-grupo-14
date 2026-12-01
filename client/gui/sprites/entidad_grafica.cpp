@@ -48,8 +48,8 @@ void EntidadGrafica::actualizar(const EntityState& estado, uint32_t tick,
 
 std::vector<Sprite> EntidadGrafica::sprites() const {
     Cuadro cuadro = animador.cuadro();
-    const SDL2pp::Point& pies = posicion.pies();
-    SDL2pp::Point esquina(pies.x - ancho_cuadro / 2, pies.y - alto_cuadro);
+    const SDL2pp::Point& pies_actuales = posicion.pies();
+    SDL2pp::Point esquina(pies_actuales.x - ancho_cuadro / 2, pies_actuales.y - alto_cuadro);
     std::vector<Sprite> resultado;
     for (const Capa& capa: capas) {
         SDL2pp::Rect origen(capa.celda, capa.tamano);
@@ -74,10 +74,10 @@ std::vector<Sprite> EntidadGrafica::sprites() const {
         if (accion == EntityAction::Hurt) {
             tinte = mezclar(tinte, TINTE_HERIDO);
         }
-        Sprite sprite{capa.hoja, origen, destino, espejado, tinte, pies.y};
+        Sprite sprite{capa.hoja, origen, destino, espejado, tinte, pies_actuales.y};
         if (tirada) {
             sprite.angulo = ANGULO_TIRADA;
-            sprite.pivote = SDL2pp::Point(pies.x - destino.x, pies.y - destino.y);
+            sprite.pivote = SDL2pp::Point(pies_actuales.x - destino.x, pies_actuales.y - destino.y);
         }
         resultado.push_back(sprite);
     }
@@ -99,13 +99,13 @@ void EntidadGrafica::cambiar_pose(const EntityState& estado) {
 }
 
 SDL2pp::Point EntidadGrafica::centro() const {
-    const SDL2pp::Point& pies = posicion.pies();
-    return SDL2pp::Point(pies.x, pies.y - alto_cuadro / 2);
+    const SDL2pp::Point& pies_actuales = posicion.pies();
+    return SDL2pp::Point(pies_actuales.x, pies_actuales.y - alto_cuadro / 2);
 }
 
 SDL2pp::Point EntidadGrafica::cabeza() const {
-    const SDL2pp::Point& pies = posicion.pies();
-    return SDL2pp::Point(pies.x, pies.y - alto_cuadro + margen_arriba);
+    const SDL2pp::Point& pies_actuales = posicion.pies();
+    return SDL2pp::Point(pies_actuales.x, pies_actuales.y - alto_cuadro + margen_arriba);
 }
 
 void EntidadGrafica::tirar(bool tirada) { this->tirada = tirada; }

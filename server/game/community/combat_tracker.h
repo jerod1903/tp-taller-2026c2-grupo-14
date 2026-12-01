@@ -50,7 +50,7 @@ private:
 
     std::map<uint32_t, PlayerState> states;
 
-    void sync_room(Player& player, PlayerState& state, Dungeon& dungeon);
+    void sync_room(const Player& player, PlayerState& state, Dungeon& dungeon);
 };
 
 #endif  // COMBAT_TRACKER_H

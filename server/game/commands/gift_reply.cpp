@@ -10,7 +10,7 @@ void send_gift_reply(GameContext& context, const GiftReply& reply) {
         context.sessions().send_to(player_id, message);
     }
     for (uint32_t player_id: reply.inventory_changed) {
-        if (Player* player = context.characters().find_player(player_id)) {
+        if (const Player* player = context.characters().find_player(player_id)) {
             context.sessions().send_to(player_id, player->get_inventory_state());
         }
     }

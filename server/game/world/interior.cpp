@@ -1,5 +1,6 @@
 #include "server/game/world/interior.h"
 
+#include <string>
 #include <utility>
 
 #include "server/game/world/point.h"

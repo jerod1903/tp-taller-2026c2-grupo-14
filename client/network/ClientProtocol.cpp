@@ -194,7 +194,7 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
         case GameMsg::InteractionSpots:
             return recvInteractionSpots();
         case GameMsg::RewardParcelState:
-            return recvRewardParcelState();    
+            return recvRewardParcelState();
     }
     throw std::runtime_error("mensaje de partida desconocido");
 }

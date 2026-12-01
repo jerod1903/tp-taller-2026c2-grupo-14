@@ -1,11 +1,12 @@
 #include "server/game/world/dungeon/spawners/orc_spawner.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <memory>
 #include <optional>
 #include <random>
-#include <atomic>
+#include <utility>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/enemies/orc.h"

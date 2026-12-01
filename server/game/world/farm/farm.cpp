@@ -35,8 +35,7 @@ const Cabin& Farm::get_cabin() const { return *cabin; }
 
 SpawnPoint Farm::bed_spawn(uint32_t player_id) { return cabin->bed_spawn(player_id); }
 
-bool Farm::place_decoration(const Position& cell,
-                             ItemType item) {
+bool Farm::place_decoration(const Position& cell, ItemType item) {
     bool placed = decorations.place(cell, item);
     changed |= placed;
     return placed;

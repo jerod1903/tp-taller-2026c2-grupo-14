@@ -1,5 +1,7 @@
 #include "editor/NewMap.h"
 
+#include <string>
+
 #include "editor/Areas.h"
 #include "editor/Passages.h"
 

@@ -50,9 +50,7 @@ Entrada LectorEntrada::leer(const Vista& vista_actual) {
     return entrada;
 }
 
-const std::optional<std::string>& LectorEntrada::borrador_chat() const {
-    return borrador;
-}
+const std::optional<std::string>& LectorEntrada::borrador_chat() const { return borrador; }
 
 void LectorEntrada::leer_evento(const SDL_Event& evento, Entrada& entrada) {
     if (menu_pausa.abierto()) {
@@ -119,8 +117,8 @@ void LectorEntrada::leer_direccion(Entrada& entrada) const {
 
 bool LectorEntrada::hay_modo_abierto() const {
     return borrador || menu_pausa.abierto() || vista.fin_del_dia_abierto ||
-           vista.juego_completado_abierto || mapa_general_abierto() ||
-           panel_comunidad.abierto() || vista.cofre_abierto;
+           vista.juego_completado_abierto || mapa_general_abierto() || panel_comunidad.abierto() ||
+           vista.cofre_abierto;
 }
 
 void LectorEntrada::leer_pausa(const SDL_Event& evento, Entrada& entrada) {
@@ -181,9 +179,8 @@ void LectorEntrada::leer_comunidad(const SDL_Event& evento) {
 
 void LectorEntrada::leer_cofre(const SDL_Event& evento, Entrada& entrada) {
     if (evento.type == SDL_MOUSEBUTTONDOWN) {
-        std::optional<ChestSlotRequest> casillero =
-                panel_cofre.casillero_en(SDL2pp::Point(evento.button.x / vista.escala_interfaz,
-                                                       evento.button.y / vista.escala_interfaz));
+        std::optional<ChestSlotRequest> casillero = panel_cofre.casillero_en(SDL2pp::Point(
+                evento.button.x / vista.escala_interfaz, evento.button.y / vista.escala_interfaz));
         if (casillero && evento.button.button == SDL_BUTTON_LEFT) {
             entrada.transferencia = casillero;
         } else if (casillero && evento.button.button == SDL_BUTTON_RIGHT) {
@@ -203,15 +200,13 @@ void LectorEntrada::leer_cofre(const SDL_Event& evento, Entrada& entrada) {
     }
 }
 
-bool LectorEntrada::mapa_general_abierto() const {
-    return mapa_general && mapa_general->abierto();
-}
+bool LectorEntrada::mapa_general_abierto() const { return mapa_general && mapa_general->abierto(); }
 
 CellRequest LectorEntrada::casilla_clickeada(int x, int y) const {
     int x_mundo = x / vista.escala + vista.camara->x;
     int y_mundo = y / vista.escala + vista.camara->y;
     return CellRequest{static_cast<uint16_t>(x_mundo / TAMANO_TILE),
-                        static_cast<uint16_t>(y_mundo / TAMANO_TILE)};
+                       static_cast<uint16_t>(y_mundo / TAMANO_TILE)};
 }
 
 void LectorEntrada::leer_chat(const SDL_Event& evento, Entrada& entrada) {

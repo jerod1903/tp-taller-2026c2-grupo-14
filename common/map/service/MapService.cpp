@@ -1,6 +1,8 @@
 #include "common/map/service/MapService.h"
 
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "common/map/validation/MapValidator.h"
 

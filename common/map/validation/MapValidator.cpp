@@ -51,14 +51,14 @@ bool blocksCell(const MapElement& element, const std::set<std::string>& triggerI
 
 void validateHeader(const MapDefinition& map, const MapRequirements& requirements, Issues& errors) {
     if (!map.formatVersion.has_value()) {
-        errors.push_back({.code = MapIssueCode::MissingFormatVersion});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingFormatVersion});
     } else if (*map.formatVersion != requirements.formatVersion) {
-        errors.push_back({.code = MapIssueCode::UnsupportedFormatVersion,
-                          .expected = requirements.formatVersion,
-                          .actual = *map.formatVersion});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::UnsupportedFormatVersion,
+                                            .expected = requirements.formatVersion,
+                                            .actual = *map.formatVersion});
     }
     if (map.name.empty()) {
-        errors.push_back({.code = MapIssueCode::MissingMapName});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingMapName});
     }
 }
 
@@ -68,22 +68,22 @@ void validateLevelNumber(const MapArea& area, const MapRequirements& requirement
     const auto* requirement = findAreaRequirement(requirements, *area.type);
     if (!area.levelNumber.has_value()) {
         if (requirement != nullptr && !requirement->levelNumbers.empty()) {
-            errors.push_back({.code = MapIssueCode::MissingAreaLevelNumber,
-                              .areaId = area.id,
-                              .areaType = *area.type});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingAreaLevelNumber,
+                                                .areaId = area.id,
+                                                .areaType = *area.type});
         }
     } else if (requirement == nullptr || requirement->levelNumbers.empty() ||
                std::find(requirement->levelNumbers.begin(), requirement->levelNumbers.end(),
                          *area.levelNumber) == requirement->levelNumbers.end()) {
-        errors.push_back({.code = MapIssueCode::UnexpectedAreaLevelNumber,
-                          .areaId = area.id,
-                          .areaType = *area.type,
-                          .levelNumber = *area.levelNumber});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::UnexpectedAreaLevelNumber,
+                                            .areaId = area.id,
+                                            .areaType = *area.type,
+                                            .levelNumber = *area.levelNumber});
     } else if (!levelNumbersByType[*area.type].insert(*area.levelNumber).second) {
-        errors.push_back({.code = MapIssueCode::DuplicateLevelNumber,
-                          .areaId = area.id,
-                          .areaType = *area.type,
-                          .levelNumber = *area.levelNumber});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::DuplicateLevelNumber,
+                                            .areaId = area.id,
+                                            .areaType = *area.type,
+                                            .levelNumber = *area.levelNumber});
     }
 }
 
@@ -97,15 +97,17 @@ AreaIndex validateAreas(const MapDefinition& map, const MapRequirements& require
 
     for (const auto& area: map.areas) {
         if (area.id.empty()) {
-            errors.push_back({.code = MapIssueCode::EmptyAreaId});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::EmptyAreaId});
         } else if (!areaIds.insert(area.id).second) {
-            errors.push_back({.code = MapIssueCode::DuplicateAreaId, .areaId = area.id});
+            errors.push_back(
+                    MapValidationIssue{.code = MapIssueCode::DuplicateAreaId, .areaId = area.id});
         } else {
             index.byId.emplace(area.id, &area);
         }
 
         if (!area.type.has_value()) {
-            errors.push_back({.code = MapIssueCode::MissingAreaType, .areaId = area.id});
+            errors.push_back(
+                    MapValidationIssue{.code = MapIssueCode::MissingAreaType, .areaId = area.id});
         } else {
             ++areaCounts[*area.type];
             if (!area.id.empty()) {
@@ -116,17 +118,20 @@ AreaIndex validateAreas(const MapDefinition& map, const MapRequirements& require
 
         // Comprueba que las dimensiones declaradas coincidan con la grilla de celdas.
         if (area.width <= 0 || area.height <= 0) {
-            errors.push_back({.code = MapIssueCode::InvalidAreaDimensions, .areaId = area.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::InvalidAreaDimensions,
+                                                .areaId = area.id});
         }
         if (area.tiles.size() != static_cast<std::size_t>(area.height)) {
-            errors.push_back({.code = MapIssueCode::TileGridHeightMismatch, .areaId = area.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::TileGridHeightMismatch,
+                                                .areaId = area.id});
         }
         const bool widthMismatch =
                 std::any_of(area.tiles.begin(), area.tiles.end(), [&area](const auto& row) {
                     return row.size() != static_cast<std::size_t>(area.width);
                 });
         if (widthMismatch) {
-            errors.push_back({.code = MapIssueCode::TileGridWidthMismatch, .areaId = area.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::TileGridWidthMismatch,
+                                                .areaId = area.id});
         }
 
         if (area.type.has_value()) {
@@ -138,17 +143,18 @@ AreaIndex validateAreas(const MapDefinition& map, const MapRequirements& require
         const auto countIt = areaCounts.find(requirement.type);
         const int actualCount = countIt == areaCounts.end() ? 0 : countIt->second;
         if (actualCount != requirement.count) {
-            errors.push_back({.code = MapIssueCode::AreaCountMismatch,
-                              .areaType = requirement.type,
-                              .expected = requirement.count,
-                              .actual = actualCount});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::AreaCountMismatch,
+                                                .areaType = requirement.type,
+                                                .expected = requirement.count,
+                                                .actual = actualCount});
         }
         for (const int levelNumber: requirement.levelNumbers) {
             if (levelNumbersByType[requirement.type].find(levelNumber) ==
                 levelNumbersByType[requirement.type].end()) {
-                errors.push_back({.code = MapIssueCode::MissingRequiredLevelNumber,
-                                  .areaType = requirement.type,
-                                  .levelNumber = levelNumber});
+                errors.push_back(
+                        MapValidationIssue{.code = MapIssueCode::MissingRequiredLevelNumber,
+                                           .areaType = requirement.type,
+                                           .levelNumber = levelNumber});
             }
         }
     }
@@ -161,39 +167,42 @@ ElementIndex validateElements(const MapDefinition& map, const AreaIndex& areas, 
     std::set<std::string> elementIds;
     for (const auto& element: map.elements) {
         if (element.id.empty()) {
-            errors.push_back({.code = MapIssueCode::EmptyElementId});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::EmptyElementId});
         } else if (!elementIds.insert(element.id).second) {
-            errors.push_back({.code = MapIssueCode::DuplicateElementId, .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::DuplicateElementId,
+                                                .elementId = element.id});
         } else {
             index.byId.emplace(element.id, &element);
         }
         if (!element.type.has_value()) {
-            errors.push_back({.code = MapIssueCode::MissingElementType, .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingElementType,
+                                                .elementId = element.id});
         }
         if (!element.layer.has_value()) {
-            errors.push_back({.code = MapIssueCode::MissingElementLayer, .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingElementLayer,
+                                                .elementId = element.id});
         }
 
         const auto areaIt = areas.byId.find(element.areaId);
         if (areaIt == areas.byId.end()) {
-            errors.push_back({.code = MapIssueCode::UnknownElementArea,
-                              .areaId = element.areaId,
-                              .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::UnknownElementArea,
+                                                .areaId = element.areaId,
+                                                .elementId = element.id});
             continue;
         }
 
         const auto& area = *areaIt->second;
         if (element.width <= 0 || element.height <= 0) {
-            errors.push_back({.code = MapIssueCode::InvalidElementDimensions,
-                              .areaId = element.areaId,
-                              .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::InvalidElementDimensions,
+                                                .areaId = element.areaId,
+                                                .elementId = element.id});
             continue;
         }
         if (element.x < 0 || element.y < 0 || element.x >= area.width || element.y >= area.height ||
             element.width > area.width - element.x || element.height > area.height - element.y) {
-            errors.push_back({.code = MapIssueCode::ElementOutsideAreaBounds,
-                              .areaId = element.areaId,
-                              .elementId = element.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::ElementOutsideAreaBounds,
+                                                .areaId = element.areaId,
+                                                .elementId = element.id});
             continue;
         }
         index.byArea[element.areaId].push_back(&element);
@@ -212,9 +221,8 @@ void validateAreaLayout(const MapDefinition& map, Issues& errors) {
                     a.offsetX < b.offsetX + b.width && b.offsetX < a.offsetX + a.width &&
                     a.offsetY < b.offsetY + b.height && b.offsetY < a.offsetY + a.height;
             if (overlap) {
-                errors.push_back({.code = MapIssueCode::AreasOverlap,
-                                  .areaId = a.id,
-                                  .relatedAreaId = b.id});
+                errors.push_back(MapValidationIssue{
+                        .code = MapIssueCode::AreasOverlap, .areaId = a.id, .relatedAreaId = b.id});
             }
         }
     }
@@ -226,28 +234,28 @@ bool validateTrigger(const MapTransition& transition, const ElementIndex& elemen
                      Issues& errors) {
     const auto triggerIt = elements.byId.find(transition.triggerElementId);
     if (triggerIt == elements.byId.end()) {
-        errors.push_back({.code = MapIssueCode::UnknownTransitionTriggerElement,
-                          .elementId = transition.triggerElementId,
-                          .transitionId = transition.id});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::UnknownTransitionTriggerElement,
+                                            .elementId = transition.triggerElementId,
+                                            .transitionId = transition.id});
         return false;
     }
     bool valid = true;
     const auto& trigger = *triggerIt->second;
     if (trigger.areaId != transition.fromAreaId) {
-        errors.push_back({.code = MapIssueCode::TriggerNotInSourceArea,
-                          .areaId = transition.fromAreaId,
-                          .elementId = trigger.id,
-                          .transitionId = transition.id});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::TriggerNotInSourceArea,
+                                            .areaId = transition.fromAreaId,
+                                            .elementId = trigger.id,
+                                            .transitionId = transition.id});
         valid = false;
     }
     const bool isTravelElement = trigger.type && elementTraits(*trigger.type).travel;
     if (!isTravelElement || trigger.layer != ElementLayer::Structure) {
-        errors.push_back({.code = MapIssueCode::InvalidTransitionTrigger,
-                          .elementId = trigger.id,
-                          .transitionId = transition.id,
-                          .elementType = trigger.type,
-                          .expectedLayer = ElementLayer::Structure,
-                          .actualLayer = trigger.layer});
+        errors.push_back(MapValidationIssue{.code = MapIssueCode::InvalidTransitionTrigger,
+                                            .elementId = trigger.id,
+                                            .transitionId = transition.id,
+                                            .elementType = trigger.type,
+                                            .expectedLayer = ElementLayer::Structure,
+                                            .actualLayer = trigger.layer});
         valid = false;
     }
     return valid && elements.valid.find(&trigger) != elements.valid.end();
@@ -261,7 +269,7 @@ TransitionsByArea validateTransitions(const MapDefinition& map, const AreaIndex&
     for (const auto& transition: map.transitions) {
         bool validTransition = true;
         if (transition.id.empty()) {
-            errors.push_back({.code = MapIssueCode::EmptyTransitionId});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::EmptyTransitionId});
             validTransition = false;
         } else if (!transitionIds.insert(transition.id).second) {
             errors.push_back(
@@ -272,15 +280,15 @@ TransitionsByArea validateTransitions(const MapDefinition& map, const AreaIndex&
         const auto sourceIt = areas.byId.find(transition.fromAreaId);
         const auto targetIt = areas.byId.find(transition.toAreaId);
         if (sourceIt == areas.byId.end()) {
-            errors.push_back({.code = MapIssueCode::UnknownTransitionSourceArea,
-                              .areaId = transition.fromAreaId,
-                              .transitionId = transition.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::UnknownTransitionSourceArea,
+                                                .areaId = transition.fromAreaId,
+                                                .transitionId = transition.id});
             validTransition = false;
         }
         if (targetIt == areas.byId.end()) {
-            errors.push_back({.code = MapIssueCode::UnknownTransitionTargetArea,
-                              .areaId = transition.toAreaId,
-                              .transitionId = transition.id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::UnknownTransitionTargetArea,
+                                                .areaId = transition.toAreaId,
+                                                .transitionId = transition.id});
             validTransition = false;
         }
 
@@ -292,11 +300,12 @@ TransitionsByArea validateTransitions(const MapDefinition& map, const AreaIndex&
             const auto& targetArea = *targetIt->second;
             if (transition.targetX < 0 || transition.targetY < 0 ||
                 transition.targetX >= targetArea.width || transition.targetY >= targetArea.height) {
-                errors.push_back({.code = MapIssueCode::TransitionArrivalOutsideArea,
-                                  .areaId = transition.toAreaId,
-                                  .transitionId = transition.id,
-                                  .x = transition.targetX,
-                                  .y = transition.targetY});
+                errors.push_back(
+                        MapValidationIssue{.code = MapIssueCode::TransitionArrivalOutsideArea,
+                                           .areaId = transition.toAreaId,
+                                           .transitionId = transition.id,
+                                           .x = transition.targetX,
+                                           .y = transition.targetY});
                 validTransition = false;
             }
         }
@@ -346,10 +355,10 @@ void validateRoutes(const MapRequirements& requirements, const AreaIndex& areas,
                 }
             }
             if (!hasRequiredRoute) {
-                errors.push_back({.code = MapIssueCode::MissingRequiredTransition,
-                                  .areaId = sourceId,
-                                  .targetAreaType = requirement.toAreaType,
-                                  .targetLevel = requirement.toLevel});
+                errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingRequiredTransition,
+                                                    .areaId = sourceId,
+                                                    .targetAreaType = requirement.toAreaType,
+                                                    .targetLevel = requirement.toLevel});
             }
         }
     }
@@ -367,10 +376,10 @@ void validateStructureOverlap(const ElementIndex& elements, Issues& errors) {
                  ++secondIndex) {
                 const auto& second = *inArea[secondIndex];
                 if (second.layer == ElementLayer::Structure && rectanglesOverlap(first, second)) {
-                    errors.push_back({.code = MapIssueCode::StructureOverlap,
-                                      .areaId = areaId,
-                                      .elementId = first.id,
-                                      .relatedElementId = second.id});
+                    errors.push_back(MapValidationIssue{.code = MapIssueCode::StructureOverlap,
+                                                        .areaId = areaId,
+                                                        .elementId = first.id,
+                                                        .relatedElementId = second.id});
                 }
             }
         }
@@ -403,11 +412,11 @@ void validateDoors(const MapDefinition& map, const AreaIndex& areas, const Eleme
                             return blocksCell(*other, triggerIds, frontX, frontY);
                         });
                 if (blocked) {
-                    errors.push_back({.code = MapIssueCode::BlockedDoor,
-                                      .areaId = areaId,
-                                      .elementId = building->id,
-                                      .x = frontX,
-                                      .y = frontY});
+                    errors.push_back(MapValidationIssue{.code = MapIssueCode::BlockedDoor,
+                                                        .areaId = areaId,
+                                                        .elementId = building->id,
+                                                        .x = frontX,
+                                                        .y = frontY});
                 }
             }
         }
@@ -429,9 +438,9 @@ void validateSprites(const ElementIndex& elements, Issues& errors) {
         const int drawnHeight = rect.height * element->width * TILE_SIZE / rect.width;
         const int top = (element->y + element->height) * TILE_SIZE - drawnHeight;
         if (top < 0) {
-            errors.push_back({.code = MapIssueCode::SpriteOutsideArea,
-                              .areaId = element->areaId,
-                              .elementId = element->id});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::SpriteOutsideArea,
+                                                .areaId = element->areaId,
+                                                .elementId = element->id});
         }
     }
 }
@@ -462,25 +471,25 @@ void validateElementRules(const MapRequirements& requirements, const AreaIndex& 
             }
             const ElementRule* rule = findRule(requirements, areaType->second, *element->type);
             if (rule == nullptr) {
-                errors.push_back({.code = MapIssueCode::ElementInWrongArea,
-                                  .areaId = areaId,
-                                  .elementId = element->id,
-                                  .areaType = areaType->second,
-                                  .elementType = element->type});
+                errors.push_back(MapValidationIssue{.code = MapIssueCode::ElementInWrongArea,
+                                                    .areaId = areaId,
+                                                    .elementId = element->id,
+                                                    .areaType = areaType->second,
+                                                    .elementType = element->type});
                 continue;
             }
             if (element->width != rule->width || element->height != rule->height) {
-                errors.push_back({.code = MapIssueCode::WrongElementSize,
-                                  .areaId = areaId,
-                                  .elementId = element->id,
-                                  .elementType = element->type});
+                errors.push_back(MapValidationIssue{.code = MapIssueCode::WrongElementSize,
+                                                    .areaId = areaId,
+                                                    .elementId = element->id,
+                                                    .elementType = element->type});
             }
             // Se reporta una vez, al pasarse
             if (rule->maxPerArea && ++counts[*element->type] == *rule->maxPerArea + 1) {
-                errors.push_back({.code = MapIssueCode::TooManyElements,
-                                  .areaId = areaId,
-                                  .elementType = element->type,
-                                  .expected = rule->maxPerArea});
+                errors.push_back(MapValidationIssue{.code = MapIssueCode::TooManyElements,
+                                                    .areaId = areaId,
+                                                    .elementType = element->type,
+                                                    .expected = rule->maxPerArea});
             }
         }
     }
@@ -520,18 +529,18 @@ void validateRequiredElements(const MapDefinition& map, const MapRequirements& r
             continue;
         }
         if (wrongLayerElement != nullptr) {
-            errors.push_back({.code = MapIssueCode::RequiredElementWrongLayer,
-                              .areaId = wrongLayerElement->areaId,
-                              .elementId = wrongLayerElement->id,
-                              .areaType = requirement.areaType,
-                              .elementType = requirement.type,
-                              .expectedLayer = requirement.layer,
-                              .actualLayer = wrongLayerElement->layer});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::RequiredElementWrongLayer,
+                                                .areaId = wrongLayerElement->areaId,
+                                                .elementId = wrongLayerElement->id,
+                                                .areaType = requirement.areaType,
+                                                .elementType = requirement.type,
+                                                .expectedLayer = requirement.layer,
+                                                .actualLayer = wrongLayerElement->layer});
         } else {
-            errors.push_back({.code = MapIssueCode::MissingRequiredElement,
-                              .areaType = requirement.areaType,
-                              .elementType = requirement.type,
-                              .expectedLayer = requirement.layer});
+            errors.push_back(MapValidationIssue{.code = MapIssueCode::MissingRequiredElement,
+                                                .areaType = requirement.areaType,
+                                                .elementType = requirement.type,
+                                                .expectedLayer = requirement.layer});
         }
     }
 }
@@ -561,7 +570,7 @@ void validateTiles(const MapDefinition& map, const MapRequirements& requirements
                                                    .x = x,
                                                    .y = y};
                 MapValidationIssue& issue = wrong.try_emplace(tile, firstCell).first->second;
-                ++*issue.actual;
+                issue.actual = issue.actual.value_or(0) + 1;
             }
         }
         for (const auto& [tile, issue]: wrong) {

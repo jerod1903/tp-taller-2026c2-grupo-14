@@ -65,6 +65,6 @@ bool Receiver::has_left() const { return left; }
 Receiver::~Receiver() {
     stop();
     if (started) {
-        join();
+        Receiver::join();
     }
 }

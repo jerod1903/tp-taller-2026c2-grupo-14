@@ -3,10 +3,10 @@
 #include <memory>
 #include <optional>
 
+#include "server/game/commands/cell_command.h"
 #include "server/game/commands/chat_command.h"
 #include "server/game/commands/chest_split_command.h"
 #include "server/game/commands/chest_transfer_command.h"
-#include "server/game/commands/cell_command.h"
 #include "server/game/commands/close_chest_command.h"
 #include "server/game/commands/day_ready_command.h"
 #include "server/game/commands/enter_portal_command.h"

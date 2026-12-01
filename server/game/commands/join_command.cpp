@@ -1,5 +1,6 @@
 #include "server/game/commands/join_command.h"
 
+#include <memory>
 #include <utility>
 
 JoinCommand::JoinCommand(uint32_t player_id, GameMember member, std::shared_ptr<Outbox> outbox):

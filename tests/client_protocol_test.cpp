@@ -401,9 +401,8 @@ TEST_F(ClientGameProtocolTest, RecvsCommunityState) {
 
 TEST_F(ClientGameProtocolTest, RecvCommunityStateConsumesExactlyItsPayload) {
     ServerProtocol server(std::move(*server_socket));
-    ASSERT_TRUE(server.send_community_state(
-            CommunityState{{{BundleId::Combat, false, {}, 0}},
-                           CombatProgress{1, 3, false, true, false}}));
+    ASSERT_TRUE(server.send_community_state(CommunityState{
+            {{BundleId::Combat, false, {}, 0}}, CombatProgress{1, 3, false, true, false}}));
     ASSERT_TRUE(server.send_game_ended(GameEnded{EndReason::Left}));
     EXPECT_TRUE(std::holds_alternative<CommunityState>(client->recvGameMessage()));
     ServerGameMessage next = client->recvGameMessage();

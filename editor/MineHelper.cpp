@@ -1,6 +1,8 @@
 #include "editor/MineHelper.h"
 
 #include <algorithm>
+#include <string>
+#include <vector>
 
 #include "editor/MapHelper.h"
 

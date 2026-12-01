@@ -18,9 +18,8 @@ const std::vector<const Interaction*>& interactions() {
     static const Harvest harvest;
     static const PickUp pick_up;
     static const DonateToBundle donate_to_bundle;
-    static const std::vector<const Interaction*> all = {&go_to_sleep,   &open_nearby_chest,
-                                                        &pick_up_parcel, &milk,
-                                                        &harvest,        &pick_up,
-                                                        &donate_to_bundle};
+    static const std::vector<const Interaction*> all = {
+            &go_to_sleep, &open_nearby_chest, &pick_up_parcel,  &milk,
+            &harvest,     &pick_up,           &donate_to_bundle};
     return all;
 }

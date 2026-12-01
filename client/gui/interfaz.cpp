@@ -11,9 +11,9 @@
 
 #include "client/config/client_config.h"
 #include "client/constants.h"
+#include "client/gui/mapa/noche.h"
 #include "client/gui/rutas.h"
 #include "client/gui/sprites/constantes_herramienta_en_mano.h"
-#include "client/gui/mapa/noche.h"
 #include "client/gui/sprites/golpe_herramienta.h"
 #include "client/gui/sprites/herramienta_en_mano.h"
 #include "client/mapa-general/grilla_mapa.h"
@@ -101,14 +101,13 @@ std::optional<ItemType> item_en_mano(const EstadoJuego& estado, uint32_t player_
     return inventario.slots[inventario.selectedSlot].item;
 }
 
-bool esta_mas_atras(const Sprite& a, const Sprite& b) {
-    return a.base() < b.base();
-}
+bool esta_mas_atras(const Sprite& a, const Sprite& b) { return a.base() < b.base(); }
 }  // namespace
 
 Entrada Interfaz::leer_entrada() {
-    Vista vista{escala, escala_interfaz, camara, fin_del_dia_abierto, juego_completado_abierto,
-                cofre_abierto};
+    Vista vista{
+            escala,       escala_interfaz, camara, fin_del_dia_abierto, juego_completado_abierto,
+            cofre_abierto};
     return lector.leer(vista);
 }
 
@@ -141,8 +140,8 @@ void Interfaz::actualizar_entidades(const EstadoJuego& estado,
         if (por_pose != aspectos_por_pose.end()) {
             resultado = entidades.try_emplace(clave, por_pose->second);
         } else {
-            resultado = entidades.try_emplace(clave, *aspecto->second.formato,
-                                              aspecto->second.capas);
+            resultado =
+                    entidades.try_emplace(clave, *aspecto->second.formato, aspecto->second.capas);
         }
         auto [it, nueva] = resultado;
         if (entidad.type == EntityType::Player) {
@@ -286,7 +285,8 @@ void Interfaz::dibujar(const EstadoJuego& estado) {
         dibujar_pantallas(estado);
     }
     if (menu_pausa.abierto()) {
-        menu_pausa.dibujar(renderer, renderer.GetOutputSize(), controlador_sonidos.musica_apagada());
+        menu_pausa.dibujar(renderer, renderer.GetOutputSize(),
+                           controlador_sonidos.musica_apagada());
     }
     renderer.Present();
 }
@@ -491,12 +491,12 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
     const std::string& area = propio.area();
     bool es_granja = estado.granja.areaId == area;
     bool es_mina = estado.mina.contains(area);
-    SDL2pp::Rect camara = calcular_camara(propio);
+    SDL2pp::Rect camara_area = calcular_camara(propio);
     std::vector<Sprite> sprites;
     if (mapa) {
-        mapa->dibujar_suelo(renderer, camara);
+        mapa->dibujar_suelo(renderer, camara_area);
         if (es_granja) {
-            dibujar_tierra(estado.granja, camara);
+            dibujar_tierra(estado.granja, camara_area);
         }
         sprites = mapa->elementos();
         agregar_camas(area, sprites);
@@ -517,10 +517,10 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
         agregar_mina(estado.mina.at(area), sprites);
     }
     agregar_entidades(area, ahora, sprites);
-    dibujar_ordenados(sprites, camara);
-    dibujar_globos(area, camara);
+    dibujar_ordenados(sprites, camara_area);
+    dibujar_globos(area, camara_area);
     if (es_granja) {
-        dibujar_avisos(estado.granja, camara);
+        dibujar_avisos(estado.granja, camara_area);
     }
     dibujar_noche(estado, area);
 }

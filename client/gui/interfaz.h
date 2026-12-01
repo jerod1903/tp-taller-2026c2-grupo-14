@@ -21,6 +21,7 @@
 #include "client/gui/comunidad/panel_comunidad.h"
 #include "client/gui/fin-del-dia/pantalla_fin_del_dia.h"
 #include "client/gui/hud/hud.h"
+#include "client/gui/indicadores/controlador_indicadores.h"
 #include "client/gui/inventario/barra_inventario.h"
 #include "client/gui/inventario/panel_cofre.h"
 #include "client/gui/juego-completado/pantalla_juego_completado.h"
@@ -30,7 +31,6 @@
 #include "client/gui/mapa/mapa.h"
 #include "client/gui/mapa/transicion_area.h"
 #include "client/gui/menu-pausa/menu_pausa.h"
-#include "client/gui/indicadores/controlador_indicadores.h"
 #include "client/gui/nombres/controlador_nombres.h"
 #include "client/gui/sprites/capa.h"
 #include "client/gui/sprites/constructor_capas.h"
@@ -60,10 +60,10 @@ private:
                       std::chrono::steady_clock::time_point ahora);
     SDL2pp::Rect calcular_camara(const EntidadGrafica& propio);
     void agregar_camas(const std::string& area, std::vector<Sprite>& sprites);
-    void agregar_muebles(const std::vector<PlacedDecoration>& muebles, std::vector<Sprite>& sprites);
+    void agregar_muebles(const std::vector<PlacedDecoration>& muebles,
+                         std::vector<Sprite>& sprites);
     void agregar_granja(const FarmState& granja, std::vector<Sprite>& sprites);
-    void agregar_paquete_recompensa(const RewardParcelState& paquete,
-                                    std::vector<Sprite>& sprites);
+    void agregar_paquete_recompensa(const RewardParcelState& paquete, std::vector<Sprite>& sprites);
     void agregar_mina(const DungeonState& nivel, std::vector<Sprite>& sprites);
     void agregar_entidades(const std::string& area, std::chrono::steady_clock::time_point ahora,
                            std::vector<Sprite>& sprites);

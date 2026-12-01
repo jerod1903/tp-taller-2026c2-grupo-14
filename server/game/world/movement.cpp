@@ -1,5 +1,7 @@
 #include "server/game/world/movement.h"
 
+#include <map>
+#include <memory>
 #include <optional>
 #include <queue>
 #include <vector>

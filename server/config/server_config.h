@@ -255,7 +255,7 @@ struct ServerConfig {
     Traps traps;
     Crops crops;
     struct Cheats {
-        int seeds;  // cuántas de cada tipo da "$seeds" sin cantidad
+        int seeds;      // cuántas de cada tipo da "$seeds" sin cantidad
         int add_gold;   // cuánto da "$add_gold" sin cantidad
         int lose_gold;  // cuánto quita "$lose_gold" sin cantidad
     } cheats;

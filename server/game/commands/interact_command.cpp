@@ -1,6 +1,7 @@
 #include "server/game/commands/interact_command.h"
 
 #include <algorithm>
+#include <vector>
 
 #include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"

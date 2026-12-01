@@ -1,5 +1,6 @@
 #include "server/game/day_vote.h"
 
+#include <set>
 #include <utility>
 
 DayVote::DayVote(std::set<uint32_t> voters): waiting(std::move(voters)) {}

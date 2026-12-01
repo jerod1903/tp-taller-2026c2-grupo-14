@@ -30,7 +30,7 @@ bool can_reach(const Player& giver, const Player& receiver) {
 Gifts::Gifts(PlayerCharacters& characters): characters(characters) {}
 
 std::optional<GiftReply> Gifts::offer(Player& giver, const Position& cell) {
-    Player* receiver = characters.player_at(giver.get_location(), cell);
+    const Player* receiver = characters.player_at(giver.get_location(), cell);
     if (receiver == nullptr || receiver == &giver || !can_reach(giver, *receiver)) {
         return std::nullopt;
     }

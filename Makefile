@@ -6,10 +6,13 @@ SOURCES := $(shell git ls-files --cached --others --exclude-standard '*.cpp' '*.
 	| grep -vE '^common/(net|lib)/')
 
 # Mismos flags que el .pre-commit-config.yaml de la cátedra, más googletest para entender los TEST_F.
+# Se ignora el código de terceros de la cátedra (common/lib, common/net), que se cuela por los
+# includes, y useStlAlgorithm: preferimos los for a std::find_if/accumulate con lambdas.
 CPPCHECK_FLAGS := --quiet --inline-suppr --enable=all \
 	--suppress=missingIncludeSystem --suppress=missingInclude \
 	--suppress=unusedFunction --suppress=unusedStructMember \
 	--suppress=unmatchedSuppression --suppress=checkersReport \
+	--suppress='*:common/lib/*' --suppress='*:common/net/*' --suppress=useStlAlgorithm \
 	--library=googletest --language=c++ --std=c++20 --error-exitcode=1 -I .
 
 VALGRIND_FLAGS := --quiet --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1

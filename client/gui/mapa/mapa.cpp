@@ -108,9 +108,10 @@ std::optional<Sprite> Mapa::sprite_elemento(ElementType tipo, int x, int y, int 
     }
     const ElementoGrafico& grafico = graficos_elementos.at(tipo);
     const SDL2pp::Rect& origen = grafico.origen;
-    int ancho_px = ancho * TAMANO_TILE;
-    int alto_px = origen.h * ancho_px / origen.w;
-    SDL2pp::Rect destino(x * TAMANO_TILE, (y + alto) * TAMANO_TILE - alto_px, ancho_px, alto_px);
+    int ancho_destino = ancho * TAMANO_TILE;
+    int alto_destino = origen.h * ancho_destino / origen.w;
+    SDL2pp::Rect destino(x * TAMANO_TILE, (y + alto) * TAMANO_TILE - alto_destino, ancho_destino,
+                         alto_destino);
     return Sprite{&grafico.textura, origen, destino, grafico.espejado};
 }
 

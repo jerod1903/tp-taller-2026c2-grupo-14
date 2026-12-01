@@ -40,7 +40,8 @@ protected:
     std::vector<std::unique_ptr<Player>> players;
 
     // Un jugador en `location`, en esa celda.
-    Player& player_at(const Position& pos, Location& location) {
+    Player& player_at(int x, int y, Location& location) {
+        Position pos{x, y};
         players.push_back(std::make_unique<Player>(static_cast<uint32_t>(players.size() + 1), pos,
                                                    location, "jero", 100, 1.0f, GOLD, ENERGY));
         return *players.back();
@@ -48,7 +49,7 @@ protected:
 
     // Un jugador en el mercado, una casilla debajo del comerciante, que ya le habló.
     Player& talking_to(const Position& merchant) {
-        Player& player = player_at(Position{merchant.x, merchant.y + 1}, market_location);
+        Player& player = player_at(merchant.x, merchant.y + 1, market_location);
         market.talk(player, merchant);
         return player;
     }
@@ -57,7 +58,7 @@ protected:
 }  // namespace
 
 TEST_F(MarketTest, ClickingAMerchantNearbyGreetsAndTires) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 1}, market_location);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 1, market_location);
     std::optional<ChatMessage> greeting = market.talk(player, MARNIE_POS);
     ASSERT_TRUE(greeting.has_value());
     EXPECT_EQ(greeting->kind, ChatKind::Merchant);
@@ -66,28 +67,28 @@ TEST_F(MarketTest, ClickingAMerchantNearbyGreetsAndTires) {
 }
 
 TEST_F(MarketTest, ClickingItsHeadAlsoCounts) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 1}, market_location);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 1, market_location);
     EXPECT_TRUE(market.talk(player, Position{MARNIE_POS.x, MARNIE_POS.y - 1}).has_value());
 }
 
 TEST_F(MarketTest, AMerchantTooFarAwayDoesNotAnswerNorTires) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 4}, market_location);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 4, market_location);
     EXPECT_FALSE(market.talk(player, MARNIE_POS).has_value());
     EXPECT_EQ(player.get_energy(), ENERGY);
 }
 
 TEST_F(MarketTest, FromAnotherAreaNobodyAnswers) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 1}, outside);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 1, outside);
     EXPECT_FALSE(market.talk(player, MARNIE_POS).has_value());
 }
 
 TEST_F(MarketTest, ClickingAnEmptyCellDoesNothing) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 1}, market_location);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 1, market_location);
     EXPECT_FALSE(market.talk(player, Position{MARNIE_POS.x + 1, MARNIE_POS.y}).has_value());
 }
 
 TEST_F(MarketTest, WithoutTalkingFirstACommandGetsAWarning) {
-    Player& player = player_at(Position{MARNIE_POS.x, MARNIE_POS.y + 1}, market_location);
+    Player& player = player_at(MARNIE_POS.x, MARNIE_POS.y + 1, market_location);
     EXPECT_EQ(market.trade(player, "/consultar_catalogo").message.kind, ChatKind::System);
 }
 

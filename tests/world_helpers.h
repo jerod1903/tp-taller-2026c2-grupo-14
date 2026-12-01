@@ -28,7 +28,7 @@ public:
 // Creature que solo camina y cuenta sus updates.
 class TestCreature: public Creature {
 public:
-    TestCreature(Location& location, const Position& pos = {0, 0}, float speed = 1.0f):
+    explicit TestCreature(Location& location, const Position& pos = {0, 0}, float speed = 1.0f):
             Creature(next_id++, pos, location, 10, speed) {}
     void update(float dt) override {
         ++updates;

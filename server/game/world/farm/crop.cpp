@@ -107,13 +107,14 @@ bool Crop::update_time(float minute) {
     if (!growing() || now == window) {
         return false;
     }
-    bool needed = needs_water();
+    bool was_watered = watered;
     // La que se cierra, más las que se salteó entera si pasó mucho tiempo de golpe
     skipped += (watered ? 0 : 1) + (now - window - 1);
     window = now;
     watered = false;
     window_start = minute;
-    return needed != needs_water();
+    // Vuelve a necesitar agua: cambió solo si estaba regada
+    return was_watered;
 }
 
 void Crop::grow() {

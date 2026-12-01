@@ -9,7 +9,7 @@ constexpr int WIDE_TEXT = 640;
 
 bool ask(QWidget* parent, const QString& title, const QString& text) {
     QMessageBox box(QMessageBox::Question, title, text, QMessageBox::NoButton, parent);
-    QPushButton* yes = box.addButton("Sí", QMessageBox::YesRole);
+    const QPushButton* yes = box.addButton("Sí", QMessageBox::YesRole);
     QPushButton* no = box.addButton("No", QMessageBox::NoRole);
     box.setDefaultButton(no);
     box.exec();

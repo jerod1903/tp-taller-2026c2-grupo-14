@@ -110,7 +110,7 @@ private:
     // Saca a todos sus enemigos y sus trampas, y pone trampas nuevas y 1 + depth / levels_per_group
     // grupos de enemigos, cada uno de un tipo sorteado (con una sola calavera).
     void repopulate();
-    
+
     void remove_enemies();
     void remove_traps();
     // Lejos de todos sus portales: el que entra (por la salida o la escalera) no los tiene encima.

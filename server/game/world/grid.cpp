@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 Grid::Grid(int width, int height, std::vector<Tile> tiles):
         width(width), height(height), tiles(std::move(tiles)) {

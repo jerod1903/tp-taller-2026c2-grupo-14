@@ -61,7 +61,7 @@ TEST_F(PickaxeTest, StrikingOreAheadConsumesEnergyAndGivesItem) {
     const int energy_before = context.player.get_energy();
 
     CellCommand(FakeGameContext::PLAYER_ID,
-                 CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
+                CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
             .execute(context);
     EXPECT_EQ(context.player.get_energy(), energy_before - server_config().energy.mine);
     EXPECT_EQ(context.player.count(ItemType::Coal), 1);
@@ -70,7 +70,7 @@ TEST_F(PickaxeTest, StrikingOreAheadConsumesEnergyAndGivesItem) {
 
 TEST_F(PickaxeTest, MiningShowsThePlayerUsingThePickaxe) {
     CellCommand(FakeGameContext::PLAYER_ID,
-                 CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
+                CellRequest{static_cast<uint16_t>(coal_pos.x), static_cast<uint16_t>(coal_pos.y)})
             .execute(context);
     EXPECT_EQ(context.player.action(), EntityAction::Attacking);
 }
