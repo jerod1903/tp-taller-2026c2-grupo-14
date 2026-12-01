@@ -5,11 +5,9 @@
 
 #include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"
-#include "server/game/tools/tool.h"
 
 bool RemoveDecoration::try_at(Player& player, GameContext& context, const Position& cell) const {
-    if (tool_for(player.selected_item()) != nullptr ||
-        !context.decor().has_decoration_at(player, cell)) {
+    if (!context.decor().has_decoration_at(player, cell)) {
         return false;
     }
     std::optional<std::string> rejected = context.decor().remove(player, cell);

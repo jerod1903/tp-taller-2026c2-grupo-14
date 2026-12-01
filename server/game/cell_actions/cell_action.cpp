@@ -16,6 +16,6 @@ const std::vector<const CellAction*>& cell_actions() {
     static const RemoveDecoration remove_decoration;
     static const UseTool use_tool;
     static const std::vector<const CellAction*> all = {
-            &talk_to_merchant, &give_gift, &place_decoration, &remove_decoration, &use_tool};
+            &talk_to_merchant, &give_gift, &remove_decoration, &place_decoration, &use_tool};
     return all;
 }
