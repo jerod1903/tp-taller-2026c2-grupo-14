@@ -1,6 +1,7 @@
 #include "client/menu/components/WorldPreview.h"
 
 #include <exception>
+#include <string>
 
 #include "client/mapa-general/grilla_mapa.h"
 #include "client/mapa-general/mundo.h"

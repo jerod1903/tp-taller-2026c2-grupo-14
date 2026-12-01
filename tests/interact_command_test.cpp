@@ -48,7 +48,7 @@ protected:
 }  // namespace
 
 TEST_F(InteractCommandTest, MilksAReadyCowNextToThePlayer) {
-    Animal& cow = add(AnimalKind::Cow, Position{1, 0});
+    const Animal& cow = add(AnimalKind::Cow, Position{1, 0});
     interact();
 
     EXPECT_FALSE(cow.is_ready());
@@ -59,13 +59,13 @@ TEST_F(InteractCommandTest, MilksAReadyCowNextToThePlayer) {
 }
 
 TEST_F(InteractCommandTest, ReachesACowInTheDiagonalCell) {
-    Animal& cow = add(AnimalKind::Cow, Position{1, 1});  // a 1,41 casillas
+    const Animal& cow = add(AnimalKind::Cow, Position{1, 1});  // a 1,41 casillas
     interact();
     EXPECT_FALSE(cow.is_ready());
 }
 
 TEST_F(InteractCommandTest, ACowTooFarIsNotMilked) {
-    Animal& cow = add(AnimalKind::Cow, Position{2, 0});  // a 2 casillas
+    const Animal& cow = add(AnimalKind::Cow, Position{2, 0});  // a 2 casillas
     interact();
 
     EXPECT_TRUE(cow.is_ready());
@@ -74,8 +74,8 @@ TEST_F(InteractCommandTest, ACowTooFarIsNotMilked) {
 }
 
 TEST_F(InteractCommandTest, MilksTheNearestOfTwo) {
-    Animal& far = add(AnimalKind::Cow, Position{1, 1});
-    Animal& near = add(AnimalKind::Cow, Position{1, 0});
+    const Animal& far = add(AnimalKind::Cow, Position{1, 1});
+    const Animal& near = add(AnimalKind::Cow, Position{1, 0});
     interact();
 
     EXPECT_FALSE(near.is_ready());
@@ -107,7 +107,7 @@ TEST_F(InteractCommandTest, ACowInAnotherAreaIsIgnored) {
 
 TEST_F(InteractCommandTest, WithAFullInventoryTheCowStaysReadyAndThePlayerIsWarned) {
     context.player.receive(ItemType::Milk, 250);  // llena los 5 slots libres
-    Animal& cow = add(AnimalKind::Cow, Position{1, 0});
+    const Animal& cow = add(AnimalKind::Cow, Position{1, 0});
     interact();
 
     EXPECT_TRUE(cow.is_ready());

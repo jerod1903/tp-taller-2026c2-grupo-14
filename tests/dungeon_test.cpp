@@ -151,7 +151,7 @@ protected:
     MiningLevelTest() { level.add_portal(Portal{Position{0, 0}, &outside, Point{0.5f, 0.5f}}); }
 
     // Busca la primera celda que tenga el mineral pedido (después de repoblar).
-    Position find_ore(DungeonLevel& target, ItemType ore) const {
+    Position find_ore(const DungeonLevel& target, ItemType ore) const {
         for (const auto& [pos, node]: target.get_ores()) {
             if (node.ore == ore) {
                 return pos;

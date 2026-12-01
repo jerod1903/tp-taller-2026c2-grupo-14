@@ -1,5 +1,7 @@
 #include "common/map/persistence/MapRepository.h"
 
+#include <string>
+
 #include "common/map/persistence/TomlMapFile.h"
 
 namespace stardew::maps {

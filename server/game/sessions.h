@@ -26,7 +26,7 @@ public:
     void send_location_data(uint32_t player_id) override;
     void broadcast(const GameMessage& message) override;
     std::optional<uint32_t> find_player_by_name(const std::string& character_name) override;
-    
+
 private:
     struct ConnectedPlayer {
         std::shared_ptr<Outbox> outbox;

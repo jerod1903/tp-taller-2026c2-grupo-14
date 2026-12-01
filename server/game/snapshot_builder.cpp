@@ -174,9 +174,8 @@ DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {
     const ServerConfig::Mining& mining = server_config().mining;
     for (const auto& [pos, node]: level.get_ores()) {
         int hits_taken = mining.of(node.ore).hits - node.hits_left;
-        state.ores.push_back(OreDeposit{static_cast<uint16_t>(pos.x),
-                                        static_cast<uint16_t>(pos.y), node.ore,
-                                        static_cast<uint8_t>(hits_taken)});
+        state.ores.push_back(OreDeposit{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y),
+                                        node.ore, static_cast<uint8_t>(hits_taken)});
     }
     for (const auto& [pos, item]: level.get_ground_items()) {
         state.items.push_back(
@@ -193,10 +192,9 @@ InteractionSpots SnapshotBuilder::interaction_spots(World& world, const Market& 
     InteractionSpots spots;
     for (const Location* location: world.get_locations()) {
         for (const Position& cell: location->action_portal_cells()) {
-            spots.spots.push_back(InteractionSpot{location->get_name(),
-                                                  static_cast<uint16_t>(cell.x),
-                                                  static_cast<uint16_t>(cell.y),
-                                                  InteractionKind::Door});
+            spots.spots.push_back(
+                    InteractionSpot{location->get_name(), static_cast<uint16_t>(cell.x),
+                                    static_cast<uint16_t>(cell.y), InteractionKind::Door});
         }
     }
     std::vector<InteractionSpot> merchants = market.merchant_spots();

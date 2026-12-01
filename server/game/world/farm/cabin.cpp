@@ -50,8 +50,7 @@ bool Cabin::is_in_bed(const Player& player) const {
 
 std::size_t Cabin::bed_slot_count() const { return bed_slots.size(); }
 
-bool Cabin::place_decoration(const Position& cell,
-                             ItemType item) {
+bool Cabin::place_decoration(const Position& cell, ItemType item) {
     bool placed = decorations.place(cell, item);
     changed |= placed;
     return placed;

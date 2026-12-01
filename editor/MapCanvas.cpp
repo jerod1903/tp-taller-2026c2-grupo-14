@@ -13,6 +13,8 @@
 #include <QWheelEvent>
 #include <cmath>
 #include <optional>
+#include <string>
+#include <vector>
 
 #include "common/map/MapSprites.h"
 #include "editor/MapEditing.h"

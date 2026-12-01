@@ -2,6 +2,7 @@
 #define COMMUNITY_CENTER_H
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -60,7 +61,7 @@ private:
     const BundleStation* station_near(const Player& player) const;
     // Devuelve vacío si alcanzó y consumió los requisitos; si no, el detalle de lo que falta.
     std::string try_fulfill(Player& player, BundleId id) const;
-    void mark_completed(Player& player, BundleId id);
+    void mark_completed(const Player& player, BundleId id);
     void apply_reward(Player& player, BundleId id);
 };
 

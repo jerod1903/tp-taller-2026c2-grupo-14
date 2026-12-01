@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <string>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/player.h"

@@ -33,14 +33,14 @@ std::optional<EndReason> GameLoop::ejecutar() {
     try {
         while (corriendo) {
             auto inicio = std::chrono::steady_clock::now();
-            if (limite_salida && inicio > *limite_salida) { // por si no llega ga GameEnded
+            if (limite_salida && inicio > *limite_salida) {  // por si no llega ga GameEnded
                 return std::nullopt;
             }
             procesar_entrada(interfaz.leer_entrada());
             procesar_mensajes();
             interfaz.dibujar(estado);
             std::this_thread::sleep_until(inicio + client_config().ventana.duracion_frame);
-            // si fuera sleep_for se sumarian los ms a lo q se tarde en hacer otras cosas y 
+            // si fuera sleep_for se sumarian los ms a lo q se tarde en hacer otras cosas y
             // se perderian fps
         }
     } catch (const LobbyConnectionError&) {

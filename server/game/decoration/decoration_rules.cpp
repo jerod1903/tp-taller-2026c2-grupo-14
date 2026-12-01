@@ -70,7 +70,8 @@ public:
 class ChestNotInUse: public DecorationRule {
 public:
     std::optional<std::string> reject(const DecorationRequest& request) const override {
-        if (chest_at(request) != nullptr && request.chests.is_open(request.location, request.cell)) {
+        if (chest_at(request) != nullptr &&
+            request.chests.is_open(request.location, request.cell)) {
             return ServerConstants::DECORATION_CHEST_IN_USE;
         }
         return std::nullopt;
@@ -111,8 +112,8 @@ const RoomInInventory room_in_inventory;
 }  // namespace
 
 const std::vector<const DecorationRule*>& placement_rules() {
-    static const std::vector<const DecorationRule*> all = {&selected_is_decoration,
-                                                           &within_reach, &free_cell};
+    static const std::vector<const DecorationRule*> all = {&selected_is_decoration, &within_reach,
+                                                           &free_cell};
     return all;
 }
 

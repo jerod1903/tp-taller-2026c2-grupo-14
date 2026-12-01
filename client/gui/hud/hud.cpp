@@ -52,7 +52,7 @@ Hud::Hud(SDL2pp::Renderer& renderer):
         icono_oro(renderer, RUTA_ICONO_ORO) {}
 
 void Hud::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, const PlayerState& propio,
-                int escala) {
+                  int escala) {
     if (estado.dia == 0 || estado.energia_maxima <= 0 || estado.vida_maxima <= 0) {
         return;
     }
@@ -63,8 +63,8 @@ void Hud::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado, const P
     SDL2pp::Point carteles_en(ventana.x - margen - en_pixeles(ANCHO_CARTEL, escala_carteles),
                               margen);
     dibujar_carteles(renderer, estado.dia, estado.minuto_del_dia, carteles_en, escala_carteles);
-    int alto_carteles = en_pixeles(PASO_CARTELES * (CANTIDAD_CARTELES - 1) + ALTO_CARTEL,
-                                   escala_carteles);
+    int alto_carteles =
+            en_pixeles(PASO_CARTELES * (CANTIDAD_CARTELES - 1) + ALTO_CARTEL, escala_carteles);
     int separacion_oro = en_pixeles(SEPARACION_CARTEL_ORO, escala_carteles);
     dibujar_oro(renderer, propio.gold,
                 SDL2pp::Point(carteles_en.x, carteles_en.y + alto_carteles + separacion_oro),
@@ -101,9 +101,9 @@ void Hud::dibujar_oro(SDL2pp::Renderer& renderer, uint32_t oro, const SDL2pp::Po
 
 void Hud::escribir_con_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& icono,
                              const std::string& texto, const SDL2pp::Point& cartel, float escala) {
-    renderer.Copy(icono, SDL2pp::NullOpt,
-                  en_cartel(icono, cartel.x + en_pixeles(RELLENO_CARTEL, escala), cartel.y,
-                            escala));
+    renderer.Copy(
+            icono, SDL2pp::NullOpt,
+            en_cartel(icono, cartel.x + en_pixeles(RELLENO_CARTEL, escala), cartel.y, escala));
     escribir(renderer, texto, cartel.x + en_pixeles(ANCHO_CARTEL - RELLENO_CARTEL, escala),
              cartel.y + en_pixeles(ALTO_CARA_CARTEL, escala) / 2, true);
 }

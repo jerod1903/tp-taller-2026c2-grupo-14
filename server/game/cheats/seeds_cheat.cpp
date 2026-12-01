@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <string>
 
 #include "common/game_dto.h"
 #include "server/config/server_config.h"

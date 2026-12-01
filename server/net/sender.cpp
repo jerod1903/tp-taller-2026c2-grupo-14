@@ -79,6 +79,6 @@ Sender::~Sender() {
         outbox->close();
     } catch (const std::runtime_error&) {}
     if (started) {
-        join();
+        Sender::join();
     }
 }

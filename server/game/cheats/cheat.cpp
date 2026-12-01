@@ -2,16 +2,17 @@
 
 #include <charconv>
 #include <map>
+#include <string>
 
 #include "common/game_dto.h"
 #include "server/game/characters/player.h"
 #include "server/game/cheats/add_gold_cheat.h"
+#include "server/game/cheats/bundle_cheat.h"
 #include "server/game/cheats/finish_cheat.h"
 #include "server/game/cheats/lose_gold_cheat.h"
 #include "server/game/cheats/seeds_cheat.h"
 #include "server/game/cheats/sleep_cheat.h"
 #include "server/game/commands/game_context.h"
-#include "server/game/cheats/bundle_cheat.h"
 
 std::optional<int> Cheat::amount(const std::string& payload, int fallback) {
     if (payload.empty()) {
@@ -39,7 +40,7 @@ const Cheat* cheat_for(const std::string& name) {
     static const BundleCheat bundle;
     static const std::map<std::string, const Cheat*> cheats = {
             {"seeds", &seeds}, {"add_gold", &add_gold}, {"lose_gold", &lose_gold},
-            {"sleep", &sleep}, {"finish", &finish},{"bundle", &bundle},
+            {"sleep", &sleep}, {"finish", &finish},     {"bundle", &bundle},
     };
     auto it = cheats.find(name);
     return it != cheats.end() ? it->second : nullptr;

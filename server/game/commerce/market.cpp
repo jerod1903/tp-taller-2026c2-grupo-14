@@ -2,6 +2,7 @@
 
 #include <charconv>
 #include <cmath>
+#include <map>
 #include <sstream>
 #include <string>
 #include <system_error>
@@ -196,9 +197,7 @@ void Market::grant_animal(Player& player, AnimalKind kind) {
     player.add_gold(price);
 }
 
-void Market::schedule_sale() {
-    sale_tomorrow = true;
-}
+void Market::schedule_sale() { sale_tomorrow = true; }
 
 bool Market::start_new_day() {
     for (Merchant& merchant: merchants) {

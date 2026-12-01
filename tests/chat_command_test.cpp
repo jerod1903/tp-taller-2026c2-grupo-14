@@ -143,7 +143,8 @@ TEST(ChatCommandTest, BundleCheatCompletesSingleBundleAndAllBundles) {
     FakeGameContext context;
     say(context, "$bundle crops");
     say(context, "$bundle combate");
-    EXPECT_EQ(context.completed_bundles, (std::vector<BundleId>{BundleId::Crops, BundleId::Combat}));
+    EXPECT_EQ(context.completed_bundles,
+              (std::vector<BundleId>{BundleId::Crops, BundleId::Combat}));
 
     context.completed_bundles.clear();
     say(context, "$bundle all");

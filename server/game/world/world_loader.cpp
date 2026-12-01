@@ -4,7 +4,9 @@
 #include <exception>
 #include <filesystem>
 #include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "common/logger.h"
 #include "common/map/persistence/MapRepository.h"

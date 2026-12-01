@@ -1,6 +1,7 @@
 #include "server/game/community/combat_tracker.h"
 
 #include <cstddef>
+#include <map>
 
 #include "server/game/characters/player.h"
 #include "server/game/world/dungeon/dungeon.h"
@@ -85,7 +86,7 @@ bool CombatTracker::is_done(uint32_t player_id) const {
     return it != states.end() && it->second.all_done();
 }
 
-void CombatTracker::sync_room(Player& player, PlayerState& state, Dungeon& dungeon) {
+void CombatTracker::sync_room(const Player& player, PlayerState& state, Dungeon& dungeon) {
     DungeonLevel* room = dungeon.level_at(player.get_location());
     if (room != state.current_room) {
         if (state.current_room != nullptr) {
@@ -109,8 +110,8 @@ void CombatTracker::sync_room(Player& player, PlayerState& state, Dungeon& dunge
 std::map<uint32_t, SavedCombat> CombatTracker::saved() const {
     std::map<uint32_t, SavedCombat> out;
     for (const auto& [player_id, state]: states) {
-        out[player_id] = SavedCombat{state.skeleton_streak, state.skeleton_done,
-                                     state.vampire_pair, state.orc_group, state.skull_survived};
+        out[player_id] = SavedCombat{state.skeleton_streak, state.skeleton_done, state.vampire_pair,
+                                     state.orc_group, state.skull_survived};
     }
     return out;
 }

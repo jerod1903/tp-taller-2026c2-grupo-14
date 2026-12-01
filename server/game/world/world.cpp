@@ -55,9 +55,9 @@ void World::spawn_player(uint32_t player_id, std::string name) {
                                                std::move(name), stats.health, stats.speed,
                                                stats.gold, stats.energy);
         player->place_at(spawn.point);
-        auto saved = stored.find(player_id);
-        if (saved != stored.end()) {
-            player->restore(saved->second);
+        auto stored_player = stored.find(player_id);
+        if (stored_player != stored.end()) {
+            player->restore(stored_player->second);
         }
         add_player(std::move(player));
     }
@@ -172,8 +172,8 @@ bool World::attack(Player& player, const Position& cell) {
     player.add_gold(*gold);
     if (was_alive && !enemy->is_alive()) {
         pending_kills.push_back(EnemyKill{player.get_id(), enemy->entity_type(),
-                                          enemy->level_depth(), enemy->pair_id(),
-                                          enemy->group_id(), enemy->get_id()});
+                                          enemy->level_depth(), enemy->pair_id(), enemy->group_id(),
+                                          enemy->get_id()});
     }
     return true;
 }

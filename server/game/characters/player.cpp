@@ -139,8 +139,10 @@ void Player::select_inventory_slot(uint8_t slot) { inventory.select_slot(slot); 
 InventoryState Player::get_inventory_state() const { return inventory.get_state(); }
 
 SavedPlayer Player::saved() const {
-    return SavedPlayer{gold, health, energy, inventory.get_state(), pending,
-                       reward_pack_inventory.get_state().slots, max_health, max_energy};
+    return SavedPlayer{gold,       health,
+                       energy,     inventory.get_state(),
+                       pending,    reward_pack_inventory.get_state().slots,
+                       max_health, max_energy};
 }
 
 void Player::restore(const SavedPlayer& saved) {

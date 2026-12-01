@@ -23,16 +23,11 @@ constexpr int SEPARACION_SET = 12;
 
 std::string nombre_item(ItemType item) {
     static const std::map<ItemType, std::string> nombres = {
-            {ItemType::Milk, "leche"},
-            {ItemType::Egg, "huevo"},
-            {ItemType::Strawberry, "frutilla"},
-            {ItemType::Scallion, "cebolla de verdeo"},
-            {ItemType::Potato, "papa"},
-            {ItemType::Pumpkin, "calabaza"},
-            {ItemType::Coal, "carbón"},
-            {ItemType::Lapis, "lapislázuli"},
-            {ItemType::Silver, "plata"},
-            {ItemType::GoldOre, "oro"},
+            {ItemType::Milk, "leche"},          {ItemType::Egg, "huevo"},
+            {ItemType::Strawberry, "frutilla"}, {ItemType::Scallion, "cebolla de verdeo"},
+            {ItemType::Potato, "papa"},         {ItemType::Pumpkin, "calabaza"},
+            {ItemType::Coal, "carbón"},         {ItemType::Lapis, "lapislázuli"},
+            {ItemType::Silver, "plata"},        {ItemType::GoldOre, "oro"},
     };
     auto it = nombres.find(item);
     return it != nombres.end() ? it->second : "objeto";
@@ -160,8 +155,7 @@ void PanelComunidad::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point& ta
             };
             for (const auto& [hecho, texto]: hitos) {
                 dibujar_casilla(renderer, x_detalle, y + (alto_linea - LADO_CASILLA) / 2, hecho);
-                dibujar_texto(renderer, fuente, texto,
-                              hecho ? COLOR_BARRA_ALTA : COLOR_TEXTO_BOTON,
+                dibujar_texto(renderer, fuente, texto, hecho ? COLOR_BARRA_ALTA : COLOR_TEXTO_BOTON,
                               x_detalle + LADO_CASILLA + SEPARACION_CASILLA, y);
                 y += alto_linea + SEPARACION_SUBLINEA;
             }

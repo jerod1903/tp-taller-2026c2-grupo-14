@@ -24,7 +24,7 @@ void Sessions::add_player(uint32_t player_id, const GameMember& member,
         send(*other.outbox, info);
     }
     send(*outbox, info);
-    if (Player* character = world.find_player(player_id)) {
+    if (const Player* character = world.find_player(player_id)) {
         send(*outbox, character->get_inventory_state());
     }
     send(*outbox, SnapshotBuilder::farm_state(world.get_farm()));
@@ -90,10 +90,10 @@ void Sessions::send(Outbox& outbox, const GameMessage& message) {
 
 LocationData Sessions::build_location_data(uint32_t player_id) const {
     const Player* character = const_cast<World&>(world).find_player(player_id);
-    const uint16_t max_energy = static_cast<uint16_t>(
-            character ? character->get_max_energy() : server_config().player.energy);
-    const uint16_t max_health = static_cast<uint16_t>(
-            character ? character->get_max_health() : server_config().player.health);
+    const uint16_t max_energy = static_cast<uint16_t>(character ? character->get_max_energy() :
+                                                                  server_config().player.energy);
+    const uint16_t max_health = static_cast<uint16_t>(character ? character->get_max_health() :
+                                                                  server_config().player.health);
     return LocationData{world_id, static_cast<uint16_t>(server_config().game.tick_rate),
                         server_config().game.max_players, max_energy, max_health};
 }

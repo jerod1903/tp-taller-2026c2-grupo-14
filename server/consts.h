@@ -82,8 +82,8 @@ public:
 
     // Multiplicador del precio de venta según la calidad (enunciado, "Cuidados y calidad")
     static inline const std::map<ItemQuality, float> QUALITY_PRICE_MULTIPLIER = {
-            {ItemQuality::Base, 1.0f},       {ItemQuality::Good, 1.25f},
-            {ItemQuality::Excellent, 2.0f},  {ItemQuality::Incredible, 4.0f},
+            {ItemQuality::Base, 1.0f},      {ItemQuality::Good, 1.25f},
+            {ItemQuality::Excellent, 2.0f}, {ItemQuality::Incredible, 4.0f},
             {ItemQuality::Perfect, 8.0f},
     };
     static constexpr int SALE_BUY_DIVISOR = 2;

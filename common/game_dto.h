@@ -22,9 +22,9 @@ enum class GameOp : uint8_t {
     Click = 0x08,        // payload: u16 x, u16 y, la celda clickeada; ahí usa el ítem elegido
     Invite = 0x09,       // sin payload: pide el código de invitación; llega por el chat
     DayReady = 0x0A,     // sin payload: dio el Ok para pasar al día siguiente
-    ChestTransfer = 0x0B,  // payload: u8 side (ChestSide), u8 slot: pasa esa pila entera al otro
-    CloseChest = 0x0C,     // sin payload: cerró el panel del cofre
-    ChestSplit = 0x0D,     // payload: u8 side, u8 slot: pasa la mitad al primer slot vacío
+    ChestTransfer = 0x0B,     // payload: u8 side (ChestSide), u8 slot: pasa esa pila entera al otro
+    CloseChest = 0x0C,        // sin payload: cerró el panel del cofre
+    ChestSplit = 0x0D,        // payload: u8 side, u8 slot: pasa la mitad al primer slot vacío
     PlaceDecoration = 0x0E,   // payload: u16 x, u16 y: pone ahí el mueble del slot elegido
     RemoveDecoration = 0x0F,  // payload: u16 x, u16 y: levanta el mueble de esa celda
 };
@@ -300,7 +300,7 @@ struct ChestState {
 struct OreDeposit {
     uint16_t x;
     uint16_t y;
-    ItemType ore;            // Coal, Lapis, Silver, GoldOre
+    ItemType ore;           // Coal, Lapis, Silver, GoldOre
     uint8_t hitsTaken = 0;  // golpes de pico que ya recibió
 
     bool operator==(const OreDeposit&) const = default;

@@ -57,6 +57,4 @@ int ControladorNombres::alto(int escala) const {
     return (fuente.alto_linea() + escala - 1) / escala + SEPARACION_NOMBRE;
 }
 
-std::map<uint32_t, CartelNombre>& ControladorNombres::carteles() {
-    return nombres;
-}
+std::map<uint32_t, CartelNombre>& ControladorNombres::carteles() { return nombres; }

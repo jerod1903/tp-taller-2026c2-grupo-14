@@ -6,7 +6,7 @@
 CloseChestCommand::CloseChestCommand(uint32_t player_id): GameCommand(player_id) {}
 
 void CloseChestCommand::execute(GameContext& context) {
-    if (Player* player = context.characters().find_player(player_id)) {
+    if (const Player* player = context.characters().find_player(player_id)) {
         context.storage().close(*player);
     }
 }

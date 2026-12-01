@@ -16,13 +16,9 @@ void ControladorSonidos::actualizar(const EstadoJuego& estado, const PlayerState
     sonar_movimiento(propio, estado.tick, ahora);
 }
 
-void ControladorSonidos::alternar_musica() {
-    reproductor.alternar_musica();
-}
+void ControladorSonidos::alternar_musica() { reproductor.alternar_musica(); }
 
-bool ControladorSonidos::musica_apagada() const {
-    return reproductor.musica_apagada();
-}
+bool ControladorSonidos::musica_apagada() const { return reproductor.musica_apagada(); }
 
 void ControladorSonidos::sonar_recibidos(const InventoryState& inventario) {
     for (const auto& [item, sonido]: SONIDOS_AL_RECIBIR) {

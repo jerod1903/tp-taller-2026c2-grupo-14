@@ -1,8 +1,8 @@
 #include "server/game/characters/enemies/vampire.h"
 
 #include <algorithm>
-#include <vector>
 #include <atomic>
+#include <vector>
 
 #include "server/config/server_config.h"
 

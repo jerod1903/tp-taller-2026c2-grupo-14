@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <map>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -139,9 +140,7 @@ void CommunityCenter::claim_pending(Player& player) {
     send_parcel_state(player);
 }
 
-void CommunityCenter::complete_combat(Player& player) {
-    complete_bundle(player, BundleId::Combat);
-}
+void CommunityCenter::complete_combat(Player& player) { complete_bundle(player, BundleId::Combat); }
 
 bool CommunityCenter::complete_bundle(Player& player, BundleId id) {
     if (is_completed(id)) {
@@ -264,7 +263,7 @@ std::string CommunityCenter::try_fulfill(Player& player, BundleId id) const {
     return "";
 }
 
-void CommunityCenter::mark_completed(Player& player, BundleId id) {
+void CommunityCenter::mark_completed(const Player& player, BundleId id) {
     const bool was_all_completed = is_all_completed();
     const uint32_t bit = bundle_bit(id);
     completed_mask |= bit;
