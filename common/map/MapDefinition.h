@@ -57,6 +57,7 @@ enum class ElementType {
     MetalsBundle,
     AnimalBundle,
     MoneyBundle,
+    CombatBundle,
 };
 
 enum class ElementLayer {
@@ -227,7 +228,8 @@ inline constexpr std::pair<ElementType, std::string_view> ELEMENT_NAMES[] = {
         {ElementType::CropsBundle, "crops_bundle"},
         {ElementType::MetalsBundle, "metals_bundle"},
         {ElementType::AnimalBundle, "animal_bundle"},
-        {ElementType::MoneyBundle, "money_bundle"}};
+        {ElementType::MoneyBundle, "money_bundle"},
+        {ElementType::CombatBundle, "combat_bundle"}};
 
 inline std::optional<ElementType> elementTypeFromString(std::string_view value) {
     return fromName(ELEMENT_NAMES, value);
@@ -304,6 +306,7 @@ inline ElementTraits elementTraits(ElementType type) {
         case ElementType::MetalsBundle:
         case ElementType::AnimalBundle:
         case ElementType::MoneyBundle:
+        case ElementType::CombatBundle:
             return {.hasDoor = false, .travel = false};
     }
     return {.hasDoor = false, .travel = false};
