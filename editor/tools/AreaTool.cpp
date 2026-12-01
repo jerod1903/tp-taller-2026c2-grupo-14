@@ -3,8 +3,8 @@
 #include <string>
 #include <utility>
 
-#include "editor/MapEditing.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/model/MapEditing.h"
 
 namespace maps = stardew::maps;
 

@@ -1,10 +1,10 @@
-#include "editor/MineHelper.h"
+#include "editor/helpers/MineHelper.h"
 
 #include <algorithm>
 #include <string>
 #include <vector>
 
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 namespace maps = stardew::maps;
 

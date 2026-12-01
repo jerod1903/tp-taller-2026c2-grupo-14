@@ -1,4 +1,4 @@
-#include "editor/BlockPalette.h"
+#include "editor/ui/BlockPalette.h"
 
 #include <QButtonGroup>
 #include <QColor>
@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-#include "editor/SpriteSheets.h"
+#include "editor/ui/SpriteSheets.h"
 
 namespace maps = stardew::maps;
 

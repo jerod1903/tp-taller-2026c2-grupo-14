@@ -1,6 +1,6 @@
 #include "editor/tools/PassageTool.h"
 
-#include "editor/MapEditing.h"
+#include "editor/model/MapEditing.h"
 
 PassageTool::PassageTool(MapEditing& editing): editing(editing) {}
 

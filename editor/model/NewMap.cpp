@@ -1,9 +1,9 @@
-#include "editor/NewMap.h"
+#include "editor/model/NewMap.h"
 
 #include <string>
 
-#include "editor/Areas.h"
-#include "editor/Passages.h"
+#include "editor/model/Areas.h"
+#include "editor/model/Passages.h"
 
 namespace maps = stardew::maps;
 

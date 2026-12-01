@@ -1,8 +1,8 @@
-#include "editor/NameDialog.h"
+#include "editor/ui/NameDialog.h"
 
 #include <QLineEdit>
 
-#include "editor/Guidelines.h"
+#include "editor/model/Guidelines.h"
 
 namespace {
 constexpr int INPUT_WIDTH = 420;

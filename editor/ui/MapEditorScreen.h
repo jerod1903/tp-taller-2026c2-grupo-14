@@ -7,8 +7,7 @@
 #include "common/map/MapDefinition.h"
 #include "common/map/MapValidationIssue.h"
 #include "common/map/service/MapService.h"
-#include "editor/MapEditing.h"
-#include "editor/SpriteSheets.h"
+#include "editor/model/MapEditing.h"
 #include "editor/tools/AreaTool.h"
 #include "editor/tools/EntranceTool.h"
 #include "editor/tools/PaintTool.h"
@@ -16,6 +15,7 @@
 #include "editor/tools/PlaceAreaTool.h"
 #include "editor/tools/PlaceTool.h"
 #include "editor/tools/SelectTool.h"
+#include "editor/ui/SpriteSheets.h"
 
 class MapCanvas;
 class QButtonGroup;

@@ -7,8 +7,8 @@
 
 #include "common/map/MapDefinition.h"
 #include "common/map/MapRequirements.h"
-#include "editor/MapHelper.h"
-#include "editor/Mine.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/model/Mine.h"
 
 // Cuanto ocuparia un elemento apoyado en una casilla y si entra ahi
 struct Placement {

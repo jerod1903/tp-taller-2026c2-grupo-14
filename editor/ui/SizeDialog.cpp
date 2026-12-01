@@ -1,4 +1,4 @@
-#include "editor/SizeDialog.h"
+#include "editor/ui/SizeDialog.h"
 
 #include <QIntValidator>
 #include <QLineEdit>

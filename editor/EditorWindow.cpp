@@ -14,9 +14,9 @@
 #include "client/menu/components/MenuButton.h"
 #include "client/menu/styles/StyleManager.h"
 #include "common/map/persistence/MapRequirementsLoader.h"
-#include "editor/MapEditorScreen.h"
-#include "editor/Messages.h"
-#include "editor/NameDialog.h"
+#include "editor/ui/MapEditorScreen.h"
+#include "editor/ui/Messages.h"
+#include "editor/ui/NameDialog.h"
 
 namespace {
 // Mas grande que la ventana del juego: entran el mapa y el panel de elementos. Se puede agrandar a
