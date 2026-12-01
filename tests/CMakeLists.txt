@@ -45,6 +45,7 @@ target_sources(taller_tests
     select_slot_command_test.cpp
     pickaxe_test.cpp
     community_center_test.cpp
+    toml_saves_test.cpp
     # Código del servidor bajo test (sin main.cpp)
     ../server/config/server_config.cpp
     ../server/game/characters/animals/animal.cpp

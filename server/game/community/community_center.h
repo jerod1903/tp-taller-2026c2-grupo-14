@@ -39,6 +39,8 @@ public:
     bool is_all_completed() const;
     uint32_t completed_bundles() const;
     void restore_completed(uint32_t mask);
+    std::map<uint32_t, SavedCombat> saved_combat() const;
+    void restore_combat(const std::map<uint32_t, SavedCombat>& saved);
 
     void on_enemy_killed(const World::EnemyKill& kill);
     void update_combat();

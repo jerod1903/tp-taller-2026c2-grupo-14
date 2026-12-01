@@ -90,8 +90,21 @@ struct SavedPlayer {
     InventoryState inventory;
     uint32_t pending = 0;  // premios del centro comunitario que todavía no cobró
     std::vector<InventorySlot> reward_pack = {};
+    int max_health = 0;  // 0 = guardado viejo: queda el valor del config
+    int max_energy = 0;
 
     bool operator==(const SavedPlayer&) const = default;
+};
+
+// Progreso de un jugador en el set de combate (los hitos, no las bajas parciales).
+struct SavedCombat {
+    uint8_t skeleton_streak = 0;
+    bool skeleton_done = false;
+    bool vampire_pair = false;
+    bool orc_group = false;
+    bool skull_survived = false;
+
+    bool operator==(const SavedCombat&) const = default;
 };
 
 struct SavedGame {
@@ -99,6 +112,8 @@ struct SavedGame {
     SavedFarm farm;
     // Por playerId: todos los que alguna vez entraron a la partida
     std::map<uint32_t, SavedPlayer> players;
+    uint32_t completed_bundles = 0;  // máscara de BundleId
+    std::map<uint32_t, SavedCombat> combat = {};
 
     bool operator==(const SavedGame&) const = default;
 };

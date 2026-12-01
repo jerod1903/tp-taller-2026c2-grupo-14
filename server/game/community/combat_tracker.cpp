@@ -105,3 +105,24 @@ void CombatTracker::sync_room(Player& player, PlayerState& state, Dungeon& dunge
         state.encountered_skull_in_room = true;
     }
 }
+
+std::map<uint32_t, SavedCombat> CombatTracker::saved() const {
+    std::map<uint32_t, SavedCombat> out;
+    for (const auto& [player_id, state]: states) {
+        out[player_id] = SavedCombat{state.skeleton_streak, state.skeleton_done,
+                                     state.vampire_pair, state.orc_group, state.skull_survived};
+    }
+    return out;
+}
+
+void CombatTracker::restore(const std::map<uint32_t, SavedCombat>& saved) {
+    states.clear();
+    for (const auto& [player_id, combat]: saved) {
+        PlayerState& state = states[player_id];
+        state.skeleton_streak = combat.skeleton_streak;
+        state.skeleton_done = combat.skeleton_done;
+        state.vampire_pair = combat.vampire_pair;
+        state.orc_group = combat.orc_group;
+        state.skull_survived = combat.skull_survived;
+    }
+}
