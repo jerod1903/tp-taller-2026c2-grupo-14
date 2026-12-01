@@ -273,10 +273,6 @@ void CommunityCenter::mark_completed(Player& player, BundleId id) {
     }
     world.add_pending_reward(bit);
     for (const auto& [player_id, connected_player]: world.get_players()) {
-        static_cast<void>(player_id);
-        claim_pending(*connected_player);
-    }
-    for (const auto& [player_id, connected_player]: world.get_players()) {
         claim_pending(*connected_player);
         send_state(player_id);
     }
@@ -434,4 +430,10 @@ void CommunityCenter::update_combat() {
             complete_combat(*player);
         }
     }
+}
+
+std::map<uint32_t, SavedCombat> CommunityCenter::saved_combat() const { return combat.saved(); }
+
+void CommunityCenter::restore_combat(const std::map<uint32_t, SavedCombat>& saved) {
+    combat.restore(saved);
 }

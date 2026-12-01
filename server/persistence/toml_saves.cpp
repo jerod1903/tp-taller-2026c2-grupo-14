@@ -106,9 +106,10 @@ toml::array slots_to_toml(const std::vector<InventorySlot>& slots) {
     return array;
 }
 
-std::vector<InventorySlot> slots_from(const TomlTableReader& table) {
+std::vector<InventorySlot> slots_from(const TomlTableReader& table,
+                                      std::string_view key = "slots") {
     std::vector<InventorySlot> slots;
-    for_each_table(table, "slots", [&slots](const TomlTableReader& slot) {
+    for_each_table(table, key, [&slots](const TomlTableReader& slot) {
         slots.push_back(InventorySlot{enum_of<ItemType>(slot, "item"),
                                       static_cast<uint8_t>(slot.requiredInt("quantity")),
                                       enum_of<ItemQuality>(slot, "quality")});
@@ -122,14 +123,39 @@ toml::table player_to_toml(uint32_t player_id, const SavedPlayer& player) {
                        {"health", player.health},
                        {"energy", player.energy},
                        {"selected_slot", player.inventory.selectedSlot},
-                       {"slots", slots_to_toml(player.inventory.slots)}};
+                       {"slots", slots_to_toml(player.inventory.slots)},
+                       {"pending", player.pending},
+                       {"reward_pack", slots_to_toml(player.reward_pack)},
+                       {"max_health", player.max_health},
+                       {"max_energy", player.max_energy}};
 }
 
 SavedPlayer player_from(const TomlTableReader& table) {
-    return SavedPlayer{table.requiredInt("gold"), table.requiredInt("health"),
+    SavedPlayer player{table.requiredInt("gold"), table.requiredInt("health"),
                        table.requiredInt("energy"),
                        InventoryState{static_cast<uint8_t>(table.requiredInt("selected_slot")),
                                       slots_from(table)}};
+    // Las partidas guardadas antes del centro comunitario no tienen estos campos
+    player.pending = static_cast<uint32_t>(table.optionalValue<int64_t>("pending").value_or(0));
+    player.reward_pack = slots_from(table, "reward_pack");
+    player.max_health = static_cast<int>(table.optionalValue<int64_t>("max_health").value_or(0));
+    player.max_energy = static_cast<int>(table.optionalValue<int64_t>("max_energy").value_or(0));
+    return player;
+}
+
+toml::table combat_to_toml(uint32_t player_id, const SavedCombat& combat) {
+    return toml::table{{"player", player_id},
+                       {"skeleton_streak", combat.skeleton_streak},
+                       {"skeleton_done", combat.skeleton_done},
+                       {"vampire_pair", combat.vampire_pair},
+                       {"orc_group", combat.orc_group},
+                       {"skull_survived", combat.skull_survived}};
+}
+
+SavedCombat combat_from(const TomlTableReader& table) {
+    return SavedCombat{static_cast<uint8_t>(table.requiredInt("skeleton_streak")),
+                       bool_of(table, "skeleton_done"), bool_of(table, "vampire_pair"),
+                       bool_of(table, "orc_group"), bool_of(table, "skull_survived")};
 }
 
 toml::table plot_to_toml(const Position& pos, const SavedPlot& plot) {
@@ -257,6 +283,14 @@ toml::table saved_game_to_toml(const SavedGame& game) {
         }
         saved.insert("decorations", std::move(decorations));
     }
+
+    saved.insert("completed_bundles", static_cast<int64_t>(game.completed_bundles));
+    toml::array combat;
+    for (const auto& [player_id, progress]: game.combat) {
+        combat.push_back(combat_to_toml(player_id, progress));
+    }
+    saved.insert("combat", std::move(combat));
+
     return saved;
 }
 
@@ -285,5 +319,12 @@ SavedGame saved_game_from_toml(const toml::table& table) {
             saved.farm.decorations->push_back(decoration_from(decoration));
         });
     }
+
+    saved.completed_bundles =
+            static_cast<uint32_t>(game.optionalValue<int64_t>("completed_bundles").value_or(0));
+    for_each_table(game, "combat", [&saved](const TomlTableReader& combat) {
+        saved.combat[static_cast<uint32_t>(combat.requiredInt("player"))] = combat_from(combat);
+    });
+    
     return saved;
 }

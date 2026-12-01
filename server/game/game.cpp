@@ -35,6 +35,8 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         community_center(build_community_center(*world, market, player_sessions)) {
     if (saved) {
         world->restore(*saved);
+        community_center.restore_completed(saved->completed_bundles);
+        community_center.restore_combat(saved->combat);
     }
 }
 
@@ -195,7 +197,10 @@ void Game::broadcast_snapshot() { player_sessions.broadcast(SnapshotBuilder::bui
 
 void Game::save() {
     try {
-        store.save_game(game_id, world->saved());
+        SavedGame snapshot = world->saved();
+        snapshot.completed_bundles = community_center.completed_bundles();
+        snapshot.combat = community_center.saved_combat();
+        store.save_game(game_id, snapshot);
         Logger::info("partida {} guardada (día {})", game_id, world->get_clock().get_day());
     } catch (const std::exception& e) {
         Logger::error("no se pudo guardar la partida {}: {}", game_id, e.what());

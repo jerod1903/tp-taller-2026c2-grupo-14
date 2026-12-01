@@ -24,6 +24,9 @@ public:
     CombatProgress progress_for(uint32_t player_id) const;
     bool is_done(uint32_t player_id) const;
 
+    std::map<uint32_t, SavedCombat> saved() const;
+    void restore(const std::map<uint32_t, SavedCombat>& saved);
+
 private:
     struct PlayerState {
         uint8_t skeleton_streak = 0;
