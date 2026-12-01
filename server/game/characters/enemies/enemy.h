@@ -30,6 +30,18 @@ public:
     // Queda dolorido un rato. Llama a on_death() cada vez que la vida llega a 0.
     void take_damage(int amount) override;
 
+    // Profundidad del nivel de mazmorra donde apareció (-1 si no está en un nivel).
+    int level_depth() const;
+    void set_level_depth(int depth);
+
+    // Identificador de pareja de vampiros (0 si no pertenece a una).
+    uint32_t pair_id() const;
+    void set_pair_id(uint32_t id);
+
+    // Identificador de grupo de orcos (0 si no pertenece a uno).
+    uint32_t group_id() const;
+    void set_group_id(uint32_t id);
+
     // Lo que está haciendo: muerto, dolorido, pegando o nada (camina o está quieto).
     EntityAction action() const;
 
@@ -102,6 +114,10 @@ private:
     bool sees(const Creature& target) const;
     // Recorre las celdas de la recta entre los dos: ninguna puede ser una pared.
     bool clear_line_to(const Creature& target) const;
+
+    int depth = -1;
+    uint32_t pair = 0;
+    uint32_t group = 0;
 };
 
 #endif  // ENEMY_H

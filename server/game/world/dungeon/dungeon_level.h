@@ -58,6 +58,9 @@ public:
     OreNode* ore_at(const Position& pos);
     void remove_ore(const Position& pos);
 
+    uint32_t new_group_id();
+    bool has_skull() const;
+
     // Qué pasó con un golpe de pico.
     enum class Strike {
         NoOre,     // no había mineral en la celda
@@ -107,7 +110,7 @@ private:
     // Saca a todos sus enemigos y sus trampas, y pone trampas nuevas y 1 + depth / levels_per_group
     // grupos de enemigos, cada uno de un tipo sorteado (con una sola calavera).
     void repopulate();
-    bool has_skull() const;
+    
     void remove_enemies();
     void remove_traps();
     // Lejos de todos sus portales: el que entra (por la salida o la escalera) no los tiene encima.
@@ -119,6 +122,8 @@ private:
     // Pone los minerales de server_config.toml en celdas libres, lejos de los portales. El oro solo
     // desde gold_min_depth.
     void populate_ores();
+
+    uint32_t groups_made = 1;
 };
 
 #endif  // DUNGEON_LEVEL_H

@@ -163,3 +163,15 @@ bool Enemy::clear_line_to(const Creature& target) const {
 float Enemy::distance_to(const Creature& target) const {
     return std::hypot(target.get_x() - x, target.get_y() - y);
 }
+
+int Enemy::level_depth() const { return depth; }
+
+void Enemy::set_level_depth(int level_depth) { depth = level_depth; }
+
+uint32_t Enemy::pair_id() const { return pair; }
+
+void Enemy::set_pair_id(uint32_t id) { pair = id; }
+
+uint32_t Enemy::group_id() const { return group; }
+
+void Enemy::set_group_id(uint32_t id) { group = id; }

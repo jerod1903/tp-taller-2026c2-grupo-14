@@ -97,6 +97,17 @@ public:
     // que se fueron y los del guardado que todavía no entraron. Los que se unan después no cobran.
     void add_pending_reward(uint32_t mask);
 
+    struct EnemyKill {
+        uint32_t killer_id;
+        EntityType enemy_type;
+        int level_depth;
+        uint32_t pair_id;
+        uint32_t group_id;
+        uint32_t enemy_id;
+    };
+
+    std::vector<EnemyKill> drain_kills();
+
 private:
     std::unique_ptr<Farm> farm;
     std::unique_ptr<Town> town;
@@ -118,6 +129,8 @@ private:
     bool reaches(const Player& player, const Position& cell) const;
     // El día termina antes si cayeron todos.
     bool everyone_unconscious() const;
+
+    std::vector<EnemyKill> pending_kills;
 };
 
 #endif  // WORLD_H
