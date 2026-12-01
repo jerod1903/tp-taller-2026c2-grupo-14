@@ -18,6 +18,7 @@ target_sources(taller_tests
     golpe_herramienta_test.cpp
     herramienta_en_mano_test.cpp
     sonidos_granja_test.cpp
+    sonidos_combate_test.cpp
     grilla_mapa_test.cpp
     command_factory_test.cpp
     game_commands_test.cpp
@@ -164,6 +165,7 @@ target_sources(taller_tests
     ../client/gui/mapa/transicion_area.cpp
     ../client/gui/mapa/noche.cpp
     ../client/audio/sonidos_granja.cpp
+    ../client/audio/sonidos_combate.cpp
     ../client/mapa-general/grilla_mapa.cpp
     ../client/mapa-general/mundo.cpp
     # Inventario

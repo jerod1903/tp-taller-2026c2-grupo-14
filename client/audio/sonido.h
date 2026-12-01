@@ -19,6 +19,16 @@ enum class Sonido : uint8_t {
     Moneda,
     NuevoDia,
     Gallina,
+    Espadazo,
+    GolpeAcierta,
+    TePegan,
+    MuereEnemigo,
+    Grunido,
+    Llama,
+    Lanzallamas,
+    Pinches,
+    Desmayo,
+    VetaRota,
 };
 
 #endif

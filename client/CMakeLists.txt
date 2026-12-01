@@ -87,6 +87,7 @@ target_sources(taller_client
     network/recibidor.cpp
     audio/reproductor_sonidos.cpp
     audio/sonidos_granja.cpp
+    audio/sonidos_combate.cpp
     audio/musica.cpp
     audio/controlador_sonidos.cpp
     PUBLIC
@@ -145,6 +146,8 @@ target_sources(taller_client
     audio/sonido.h
     audio/reproductor_sonidos.h
     audio/sonidos_granja.h
+    audio/sonidos_combate.h
+    audio/constantes_sonidos_combate.h
     audio/musica.h
     audio/controlador_sonidos.h
     audio/constantes_musica.h
