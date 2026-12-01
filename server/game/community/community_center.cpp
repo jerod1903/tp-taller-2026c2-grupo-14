@@ -313,6 +313,7 @@ void CommunityCenter::apply_reward(Player& player, BundleId id) {
             break;
         case BundleId::Combat:
             player.boost_max_stats(COMBAT_STAT_BOOST);
+            sessions.send_location_data(player.get_id());
             break;
     }
 }
@@ -378,7 +379,6 @@ void CommunityCenter::send_parcel_state(const Player& player) const {
 }
 
 CommunityState CommunityCenter::state_for(uint32_t player_id) const {
-    static_cast<void>(player_id);
     const ServerConfig::Community& cfg = server_config().community;
     const uint16_t crops = static_cast<uint16_t>(cfg.crops_required);
     return CommunityState{
@@ -408,6 +408,30 @@ CommunityState CommunityCenter::state_for(uint32_t player_id) const {
                                 static_cast<uint32_t>(cfg.money)},
                     BundleState{BundleId::Combat, is_completed(BundleId::Combat), {}, 0},
             },
-            CombatProgress{},
+            combat.progress_for(player_id),
     };
+}
+
+void CommunityCenter::on_enemy_killed(const World::EnemyKill& kill) {
+    Player* player = world.find_player(kill.killer_id);
+    if (player == nullptr) {
+        return;
+    }
+    if (combat.on_kill(*player, kill, world.get_dungeon())) {
+        send_state(kill.killer_id);
+    }
+    if (!is_completed(BundleId::Combat) && combat.is_done(kill.killer_id)) {
+        complete_combat(*player);
+    }
+}
+
+void CommunityCenter::update_combat() {
+    for (const auto& [player_id, player]: world.get_players()) {
+        if (combat.update_player(*player, world.get_dungeon())) {
+            send_state(player_id);
+        }
+        if (!is_completed(BundleId::Combat) && combat.is_done(player_id)) {
+            complete_combat(*player);
+        }
+    }
 }

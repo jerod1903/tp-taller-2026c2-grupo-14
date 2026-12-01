@@ -413,6 +413,9 @@ CommunityCenter build_community_center(World& world, Market& market, PlayerSessi
             case maps::ElementType::MoneyBundle:
                 stations.push_back(BundleStation{BundleId::Money, cells_of(element)});
                 break;
+            case maps::ElementType::CombatBundle:
+                stations.push_back(BundleStation{BundleId::Combat, cells_of(element)});
+                break;
             default:
                 break;
         }

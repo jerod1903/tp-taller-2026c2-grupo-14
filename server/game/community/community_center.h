@@ -8,10 +8,9 @@
 #include "server/game/commands/player_community.h"
 #include "server/game/commands/player_sessions.h"
 #include "server/game/commerce/market.h"
+#include "server/game/community/combat_tracker.h"
 #include "server/game/world/position.h"
 #include "server/game/world/world.h"
-
- 
 
 struct BundleStation {
     BundleId id;
@@ -27,7 +26,7 @@ public:
     const Outcome& donate(Player& player) override;
     void claim_pending(Player& player) override;
 
-    // Marca completado el set de combate (se dispara al limpiar un piso sin recibir daño).
+    // Marca completado el set de combate (se dispara al cumplir los 4 hitos).
     void complete_combat(Player& player);
 
     // Marca completado el set `id` (si faltaba) y dispara su premio. false si ya estaba completo.
@@ -41,13 +40,17 @@ public:
     uint32_t completed_bundles() const;
     void restore_completed(uint32_t mask);
 
+    void on_enemy_killed(const World::EnemyKill& kill);
+    void update_combat();
+
 private:
     World& world;
     Market& market;
     PlayerSessions& sessions;
     std::vector<BundleStation> stations;
     uint32_t completed_mask = 0;
-    
+    CombatTracker combat;
+
     CommunityState state_for(uint32_t player_id) const;
     RewardParcelState parcel_state_for(const Player& player) const;
     void send_parcel_state(const Player& player) const;
@@ -57,8 +60,6 @@ private:
     std::string try_fulfill(Player& player, BundleId id) const;
     void mark_completed(Player& player, BundleId id);
     void apply_reward(Player& player, BundleId id);
-
-    
 };
 
 #endif  // COMMUNITY_CENTER_H

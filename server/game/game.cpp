@@ -70,6 +70,12 @@ void Game::run() {
                 open_vote();
             }
             ++tick;
+            
+            for (const World::EnemyKill& kill: world->drain_kills()) {
+                community_center.on_enemy_killed(kill);
+            }
+            community_center.update_combat();
+
             broadcast_snapshot();
             if (world->get_farm().take_changes()) {
                 player_sessions.broadcast(SnapshotBuilder::farm_state(world->get_farm()));
