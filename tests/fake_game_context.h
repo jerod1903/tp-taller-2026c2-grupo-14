@@ -188,6 +188,14 @@ public:
     std::vector<uint32_t> community_state_sent_to;
 
     void send_state(uint32_t player_id) override { community_state_sent_to.push_back(player_id); }
+    
+    const Player* tracked_player = nullptr;
+
+    void send_location_data(uint32_t player_id) override {
+        uint16_t max_en = tracked_player ? static_cast<uint16_t>(tracked_player->get_max_energy()) : 100;
+        uint16_t max_hp = tracked_player ? static_cast<uint16_t>(tracked_player->get_max_health()) : 100;
+        send_to(player_id, LocationData{"fake", 30, 4, max_en, max_hp});
+    }
 };
 
 #endif  // FAKE_GAME_CONTEXT_H

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <variant>
+#include <cmath>
 
 #include <gtest/gtest.h>
 
@@ -17,6 +18,11 @@
 #include "server/game/world/world.h"
 #include "server/game/world/world_builder.h"
 #include "tests/fake_game_context.h"
+#include "server/game/characters/enemies/orc.h"
+#include "server/game/characters/enemies/skeleton.h"
+#include "server/game/characters/enemies/skull.h"
+#include "server/game/characters/enemies/vampire.h"
+
 
 namespace {
 
@@ -355,4 +361,175 @@ TEST_F(CommunityCenterTest, CropsOverflowSpawnsParcelAtCabinDoorAndPickUpMovesTo
     parcel = last_parcel_sent();
     ASSERT_TRUE(parcel.has_value());
     EXPECT_FALSE(parcel->present);
+}
+
+TEST_F(CommunityCenterTest, CombatMilestonesCompleteBundleAndResendLocationData) {
+    Player& p = spawn_in_center(1, "santi", Position{12, 6});
+    context.tracked_player = &p;
+    const int base_hp = p.get_max_health();
+    const int base_en = p.get_max_energy();
+
+    // 1. 3 esqueletos en salas seguidas (pisos 0, 1 y 2)
+    for (int depth = 0; depth < 3; ++depth) {
+        DungeonLevel& level = world->get_dungeon().level(depth);
+        Position cell{5, 5};
+        p.relocate(level, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+
+        level.spawn(std::make_unique<Skeleton>(level.new_enemy_id(), cell, level,
+                                               level.get_visitors(), 42));
+        while (world->attack(p, cell)) {
+            p.update(server_config().player.attack_cooldown + 0.1f);
+        }
+        for (const World::EnemyKill& kill: world->drain_kills()) {
+            center.on_enemy_killed(kill);
+        }
+    }
+    EXPECT_FALSE(center.is_completed(BundleId::Combat));
+
+    // 2. 2 vampiros de una pareja
+    {
+        DungeonLevel& level = world->get_dungeon().level(3);
+        Position cell{6, 6};
+        p.relocate(level, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+
+        auto vamp = std::make_unique<Vampire>(level.new_enemy_id(), cell, level,
+                                              level.get_visitors(), VampireKind::Vampire, 1);
+        auto vampiress = std::make_unique<Vampire>(level.new_enemy_id(), cell, level,
+                                                   level.get_visitors(), VampireKind::Vampiress, 2);
+        vamp->pair_with(*vampiress);
+        level.spawn(std::move(vamp));
+        level.spawn(std::move(vampiress));
+
+        for (int i = 0; i < 2; ++i) {
+            while (world->attack(p, cell)) {
+                p.update(server_config().player.attack_cooldown + 0.1f);
+            }
+            for (const World::EnemyKill& kill: world->drain_kills()) {
+                center.on_enemy_killed(kill);
+            }
+        }
+    }
+    EXPECT_FALSE(center.is_completed(BundleId::Combat));
+
+    // 3. 4 orcos de un grupo
+    {
+        DungeonLevel& level = world->get_dungeon().level(4);
+        Position cell{7, 7};
+        p.relocate(level, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+
+        const uint32_t gid = level.new_group_id();
+        for (int i = 0; i < 4; ++i) {
+            auto orc = std::make_unique<Orc>(level.new_enemy_id(), cell, level,
+                                             level.get_visitors(), static_cast<uint32_t>(10 + i));
+            orc->set_group_id(gid);
+            level.spawn(std::move(orc));
+        }
+        for (int i = 0; i < 4; ++i) {
+            while (world->attack(p, cell)) {
+                p.update(server_config().player.attack_cooldown + 0.1f);
+            }
+            for (const World::EnemyKill& kill: world->drain_kills()) {
+                center.on_enemy_killed(kill);
+            }
+        }
+    }
+    EXPECT_FALSE(center.is_completed(BundleId::Combat));
+
+    // 4. Sobrevivir a sala con calavera sin daño
+    {
+        DungeonLevel& level = world->get_dungeon().level(5);
+        Position cell{8, 8};
+        level.spawn(std::make_unique<Skull>(level.new_enemy_id(), Position{10, 8}, level,
+                                            level.get_visitors(), FlameKind::Blue, 99));
+        p.relocate(level, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+
+        DungeonLevel& next = world->get_dungeon().level(6);
+        p.relocate(next, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+    }
+
+    EXPECT_TRUE(center.is_completed(BundleId::Combat));
+    EXPECT_EQ(p.get_max_health(), static_cast<int>(std::lround(base_hp * 1.25f)));
+    EXPECT_EQ(p.get_max_energy(), static_cast<int>(std::lround(base_en * 1.25f)));
+
+    std::optional<LocationData> loc;
+    for (const auto& [id, msg]: context.sent) {
+        if (id == 1) {
+            if (const auto* l = std::get_if<LocationData>(&msg)) {
+                loc = *l;
+            }
+        }
+    }
+    ASSERT_TRUE(loc.has_value());
+    EXPECT_EQ(loc->maxHealth, static_cast<uint16_t>(p.get_max_health()));
+    EXPECT_EQ(loc->maxEnergy, static_cast<uint16_t>(p.get_max_energy()));
+}
+
+TEST_F(CommunityCenterTest, BrokenSkeletonStreakAndDamagedSkullRoomResetProgress) {
+    Player& p = spawn_in_center(1, "santi", Position{12, 6});
+
+    for (int depth: {0, 1, 2}) {
+        DungeonLevel& level = world->get_dungeon().level(depth);
+        Position cell{5, 5};
+        p.relocate(level, cell);
+        p.place_at(center_of(cell));
+        center.update_combat();
+        if (depth != 1) {
+            level.spawn(std::make_unique<Skeleton>(level.new_enemy_id(), cell, level,
+                                                   level.get_visitors(), 11));
+            while (world->attack(p, cell)) {
+                p.update(server_config().player.attack_cooldown + 0.1f);
+            }
+            for (const World::EnemyKill& kill: world->drain_kills()) {
+                center.on_enemy_killed(kill);
+            }
+        }
+    }
+
+    auto last_state = [&]() -> std::optional<CommunityState> {
+        std::optional<CommunityState> out;
+        for (const auto& [id, msg]: context.sent) {
+            if (id == 1) {
+                if (const auto* s = std::get_if<CommunityState>(&msg)) {
+                    out = *s;
+                }
+            }
+        }
+        return out;
+    };
+
+    std::optional<CommunityState> after_streak = last_state();
+    ASSERT_TRUE(after_streak.has_value());
+    EXPECT_EQ(after_streak->combat.skeletonStreak, 1);
+
+    DungeonLevel& skull_level = world->get_dungeon().level(3);
+    Position cell{6, 6};
+    skull_level.spawn(std::make_unique<Skull>(skull_level.new_enemy_id(), Position{8, 6},
+                                              skull_level, skull_level.get_visitors(),
+                                              FlameKind::Blue, 55));
+    p.relocate(skull_level, cell);
+    p.place_at(center_of(cell));
+    center.update_combat();
+    p.take_damage(5);
+    center.update_combat();
+
+    DungeonLevel& next_level = world->get_dungeon().level(4);
+    p.relocate(next_level, cell);
+    p.place_at(center_of(cell));
+    center.update_combat();
+
+    std::optional<CommunityState> state = last_state();
+    ASSERT_TRUE(state.has_value());
+    EXPECT_EQ(state->combat.skeletonStreak, 0);
+    EXPECT_FALSE(state->combat.skullSurvived);
+    EXPECT_FALSE(center.is_completed(BundleId::Combat));
 }
