@@ -77,6 +77,7 @@ public:
     void clear_decorations() override;
     bool has_decoration(const Position& cell) const override;
     bool has_plot(const Position& cell) const override;
+    bool has_bed(const Position& cell) const override;
     Chest* chest_at(const Position& cell) override;
     std::map<Position, const Chest*> get_chests() const override;
     const Decorations& get_decorations() const override;

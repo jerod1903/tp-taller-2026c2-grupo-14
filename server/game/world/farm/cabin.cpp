@@ -72,6 +72,13 @@ bool Cabin::has_decoration(const Position& cell) const { return decorations.cont
 
 bool Cabin::has_plot(const Position&) const { return false; }
 
+bool Cabin::has_bed(const Position& cell) const {
+    return std::any_of(bed_slots.begin(), bed_slots.end(), [&cell](const Position& corner) {
+        return cell.x >= corner.x && cell.x < corner.x + stardew::maps::BED_WIDTH &&
+               cell.y >= corner.y && cell.y < corner.y + stardew::maps::BED_HEIGHT;
+    });
+}
+
 Chest* Cabin::chest_at(const Position& cell) { return decorations.chest_at(cell); }
 
 std::map<Position, const Chest*> Cabin::get_chests() const { return decorations.get_chests(); }

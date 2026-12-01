@@ -8,7 +8,6 @@
 
 #include "common/decoration.h"
 #include "server/consts.h"
-#include "server/game/world/tile.h"
 
 namespace {
 
@@ -40,10 +39,8 @@ public:
 
 bool is_free_for_decoration(const DecorationRequest& request, const Position& cell) {
     const Location& location = request.location;
-    bool sleepable = location.get_grid().in_bounds(cell) &&
-                     location.get_grid().at(cell).get_type() == TileType::Sleepable;
-    return location.is_free(cell) && !sleepable && !location.get_ground_items().contains(cell) &&
-           !request.area.has_plot(cell);
+    return location.is_free(cell) && !request.area.has_bed(cell) &&
+           !location.get_ground_items().contains(cell) && !request.area.has_plot(cell);
 }
 
 class FreeCell: public DecorationRule {
