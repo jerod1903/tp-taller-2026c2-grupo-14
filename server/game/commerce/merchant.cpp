@@ -1,5 +1,6 @@
 #include "server/game/commerce/merchant.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
@@ -44,8 +45,43 @@ std::string list(const std::vector<Offer>& offers) {
 }  // namespace
 
 Merchant::Merchant(std::string name, const Position& pos, std::vector<Offer> sells,
-                   std::vector<Offer> buys):
-        name(std::move(name)), pos(pos), sells(std::move(sells)), buys(std::move(buys)) {}
+                   std::vector<Offer> buys, std::size_t daily_offers):
+        name(std::move(name)),
+        pos(pos),
+        sells(std::move(sells)),
+        buys(std::move(buys)),
+        daily_offers(daily_offers) {
+    if (this->daily_offers > 0) {
+        stock = std::move(this->sells);
+        fill_catalog();
+    }
+}
+
+void Merchant::restock() {
+    if (daily_offers == 0 || stock.empty()) {
+        return;
+    }
+    catalog_start = (catalog_start + 1) % stock.size();
+    fill_catalog();
+}
+
+std::size_t Merchant::get_catalog_start() const { return catalog_start; }
+
+void Merchant::restore_catalog(std::size_t start) {
+    if (daily_offers == 0 || stock.empty()) {
+        return;
+    }
+    catalog_start = start % stock.size();
+    fill_catalog();
+}
+
+void Merchant::fill_catalog() {
+    const std::size_t count = std::min(daily_offers, stock.size());
+    sells.clear();
+    for (std::size_t i = 0; i < count; ++i) {
+        sells.push_back(stock[(catalog_start + i) % stock.size()]);
+    }
+}
 
 const std::string& Merchant::get_name() const { return name; }
 

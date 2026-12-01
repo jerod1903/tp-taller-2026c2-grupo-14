@@ -97,6 +97,7 @@ struct SavedGame {
     SavedFarm farm;
     // Por playerId: todos los que alguna vez entraron a la partida
     std::map<uint32_t, SavedPlayer> players;
+    std::map<std::string, uint32_t> catalog_starts = {};
 
     bool operator==(const SavedGame&) const = default;
 };

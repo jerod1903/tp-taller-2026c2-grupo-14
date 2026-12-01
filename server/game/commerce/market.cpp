@@ -192,3 +192,28 @@ std::vector<InteractionSpot> Market::merchant_spots() const {
     }
     return spots;
 }
+
+void Market::start_new_day() {
+    for (Merchant& merchant: merchants) {
+        merchant.restock();
+    }
+}
+
+std::map<std::string, uint32_t> Market::saved_catalogs() const {
+    std::map<std::string, uint32_t> starts;
+    for (const Merchant& merchant: merchants) {
+        if (merchant.get_catalog_start() > 0) {
+            starts[merchant.get_name()] = static_cast<uint32_t>(merchant.get_catalog_start());
+        }
+    }
+    return starts;
+}
+
+void Market::restore_catalogs(const std::map<std::string, uint32_t>& starts) {
+    for (Merchant& merchant: merchants) {
+        auto it = starts.find(merchant.get_name());
+        if (it != starts.end()) {
+            merchant.restore_catalog(it->second);
+        }
+    }
+}

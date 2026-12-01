@@ -27,6 +27,10 @@ public:
     // Dónde está cada comerciante, para que el cliente indique que se le puede hablar.
     std::vector<InteractionSpot> merchant_spots() const;
 
+    void start_new_day();
+    std::map<std::string, uint32_t> saved_catalogs() const;
+    void restore_catalogs(const std::map<std::string, uint32_t>& starts);
+
 private:
     const Location& location;
     std::vector<Merchant> merchants;

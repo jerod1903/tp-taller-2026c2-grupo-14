@@ -33,6 +33,7 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
                         SnapshotBuilder::interaction_spots(*world, market)) {
     if (saved) {
         world->restore(*saved);
+        market.restore_catalogs(saved->catalog_starts);
     }
 }
 
@@ -149,6 +150,7 @@ void Game::update_vote() {
     if (vote->is_done()) {
         vote.reset();
         world->start_new_day();
+        market.start_new_day();
         save();
     }
 }
@@ -173,7 +175,9 @@ void Game::broadcast_snapshot() { player_sessions.broadcast(SnapshotBuilder::bui
 
 void Game::save() {
     try {
-        store.save_game(game_id, world->saved());
+        SavedGame game = world->saved();
+        game.catalog_starts = market.saved_catalogs();
+        store.save_game(game_id, game);
         Logger::info("partida {} guardada (día {})", game_id, world->get_clock().get_day());
     } catch (const std::exception& e) {
         Logger::error("no se pudo guardar la partida {}: {}", game_id, e.what());

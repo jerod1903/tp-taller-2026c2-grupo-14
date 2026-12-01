@@ -358,6 +358,8 @@ ServerConfig::Market read_market(const toml::table& root, const ServerConfig::An
     ServerConfig::Market read{positive(required_float(market, "reach"), "reach"),
                               positive(market.requiredInt("cow_buyback"), "cow_buyback"),
                               positive(market.requiredInt("chicken_buyback"), "chicken_buyback"),
+                              positive(market.requiredInt("robin_daily_offers"),
+                                       "robin_daily_offers"),
                               read_decorations(market)};
     check_buyback(animals.cow.price, read.cow_buyback, "cow_buyback");
     check_buyback(animals.chicken.price, read.chicken_buyback, "chicken_buyback");

@@ -257,6 +257,14 @@ toml::table saved_game_to_toml(const SavedGame& game) {
         }
         saved.insert("decorations", std::move(decorations));
     }
+    if (!game.catalog_starts.empty()) {
+        toml::array catalogs;
+        for (const auto& [merchant, start]: game.catalog_starts) {
+            catalogs.push_back(
+                    toml::table{{"merchant", merchant}, {"start", static_cast<int64_t>(start)}});
+        }
+        saved.insert("catalog_starts", std::move(catalogs));
+    }
     return saved;
 }
 
@@ -285,5 +293,9 @@ SavedGame saved_game_from_toml(const toml::table& table) {
             saved.farm.decorations->push_back(decoration_from(decoration));
         });
     }
+    for_each_table(game, "catalog_starts", [&saved](const TomlTableReader& catalog) {
+        saved.catalog_starts[catalog.requiredValue<std::string>("merchant")] =
+                static_cast<uint32_t>(catalog.requiredInt("start"));
+    });
     return saved;
 }

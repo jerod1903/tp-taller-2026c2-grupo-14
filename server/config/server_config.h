@@ -175,6 +175,7 @@ struct ServerConfig {
         // Lo que paga Marnie por un animal que le vendés; no puede superar su price.
         int cow_buyback;
         int chicken_buyback;
+        int robin_daily_offers;
         std::vector<DecorationOffer> decorations;
     };
 

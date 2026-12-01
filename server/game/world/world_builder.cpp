@@ -327,7 +327,8 @@ Merchant build_merchant(maps::ElementType type, const Position& pos) {
                          {"oro", ItemType::GoldOre, mining.gold.price}});
     }
     if (type == maps::ElementType::MerchantRobin) {
-        return Merchant(name, pos, robin_catalog(), {});
+        return Merchant(name, pos, robin_catalog(), {},
+                        static_cast<std::size_t>(market.robin_daily_offers));
     }
     return Merchant(name, pos, {}, {});
 }
