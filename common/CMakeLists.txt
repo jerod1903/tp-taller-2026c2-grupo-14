@@ -1,6 +1,47 @@
 target_sources(taller_common
     PRIVATE
     # .cpp files
+    base_protocol.cpp
+    logger.cpp
+    net/liberror.cpp
+    net/resolver.cpp
+    net/resolvererror.cpp
+    net/socket.cpp
+    map/persistence/MapRepository.cpp
+    map/persistence/MapRequirementsLoader.cpp
+    map/persistence/TomlMapFile.cpp
+    map/service/MapService.cpp
+    map/CabinInterior.cpp
+    map/CommunityCenterInterior.cpp
+    map/MarketInterior.cpp
+    map/InteriorWalls.cpp
+    map/validation/MapValidator.cpp
     PUBLIC
     # .h files
+    appearance_catalog.h
+    base_protocol.h
+    character/CharacterSheets.h
+    game_dto.h
+    lobby_dto.h
+    logger.h
+    lib/queue.h
+    lib/thread.h
+    map/CabinInterior.h
+    map/CommunityCenterInterior.h
+    map/MarketInterior.h
+    map/InteriorWalls.h
+    map/MapDefinition.h
+    map/MapRequirements.h
+    map/MapSprites.h
+    map/MapValidationIssue.h
+    map/persistence/MapRepository.h
+    map/persistence/MapRequirementsLoader.h
+    map/persistence/TomlMapFile.h
+    map/persistence/TomlTableReader.h
+    map/service/MapService.h
+    map/validation/MapValidator.h
+    net/liberror.h
+    net/resolver.h
+    net/resolvererror.h
+    net/socket.h
     )

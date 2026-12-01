@@ -1,0 +1,373 @@
+format_version = 1
+allow_structure_overlap = false
+require_outgoing_transition_for_each_area = true
+
+[[required_areas]]
+type = "farm"
+count = 1
+
+[[required_areas]]
+type = "village"
+count = 1
+
+[[required_areas]]
+type = "dungeon_level"
+count = 10
+level_numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+# Reglas de cada tipo de elemento: en que tipo de area puede ir, cuanto mide en casillas, cuantos
+# puede haber por area (sin max_per_area no hay limite) y si es obligatorio. Un tipo que va en
+# varios tipos de area tiene una regla por cada uno (los portones de los pasajes).
+# width tiene que coincidir con el ancho del sprite (common/map/MapSprites.h) / 16, o el
+# dibujo se estira. height es la base que choca, el resto del dibujo sobresale hacia arriba.
+
+[[elements]]
+area_type = "farm"
+type = "cabin"
+layer = "structure"
+width = 5
+height = 3
+max_per_area = 1
+required = true
+
+[[elements]]
+area_type = "farm"
+type = "animal_spawn"
+layer = "object"
+width = 1
+height = 1
+max_per_area = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "door"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "market"
+layer = "structure"
+width = 10
+height = 3
+max_per_area = 1
+required = true
+
+[[elements]]
+area_type = "village"
+type = "community_center"
+layer = "structure"
+width = 12
+height = 4
+max_per_area = 1
+required = true
+
+[[elements]]
+area_type = "village"
+type = "dungeon_entrance"
+layer = "structure"
+width = 2
+height = 1
+max_per_area = 1
+required = true
+
+[[elements]]
+area_type = "village"
+type = "door"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "exit"
+layer = "structure"
+width = 1
+height = 1
+max_per_area = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "stairs"
+layer = "structure"
+width = 1
+height = 1
+max_per_area = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "rock"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "tree"
+layer = "structure"
+width = 2
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "bush"
+layer = "structure"
+width = 2
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "tree"
+layer = "structure"
+width = 2
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "bush"
+layer = "structure"
+width = 2
+height = 1
+required = false
+
+# Decoracion: la pone el editor y choca. Ninguna es obligatoria ni tiene limite.
+
+[[elements]]
+area_type = "farm"
+type = "rock"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "rock"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "fence"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "fence"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "well"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "well"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "barrel"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "barrel"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "barrel"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "crate"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "crate"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "crate"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "flowers"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "flowers"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "statue"
+layer = "structure"
+width = 2
+height = 1
+required = false
+
+[[elements]]
+area_type = "farm"
+type = "lamp"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "village"
+type = "lamp"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[elements]]
+area_type = "dungeon_level"
+type = "torch"
+layer = "structure"
+width = 1
+height = 1
+required = false
+
+[[required_transitions]]
+from_area_type = "farm"
+to_area_type = "village"
+
+[[required_transitions]]
+from_area_type = "village"
+to_area_type = "farm"
+
+[[required_transitions]]
+from_area_type = "village"
+to_area_type = "dungeon_level"
+to_level = 1
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+to_area_type = "village"
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 1
+to_area_type = "dungeon_level"
+to_level = 2
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 2
+to_area_type = "dungeon_level"
+to_level = 3
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 3
+to_area_type = "dungeon_level"
+to_level = 4
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 4
+to_area_type = "dungeon_level"
+to_level = 5
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 5
+to_area_type = "dungeon_level"
+to_level = 6
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 6
+to_area_type = "dungeon_level"
+to_level = 7
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 7
+to_area_type = "dungeon_level"
+to_level = 8
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 8
+to_area_type = "dungeon_level"
+to_level = 9
+
+[[required_transitions]]
+from_area_type = "dungeon_level"
+from_level = 9
+to_area_type = "dungeon_level"
+to_level = 10
+
+# Los tiles que se pueden pintar en cada tipo de area. Los de los interiores (pisos y paredes de la
+# casa) no van en los mapas: estan en los .toml de cada interior.
+
+[[tiles]]
+area_type = "farm"
+types = ["grass", "dirt", "tilled_soil", "water", "path", "sand", "wood_floor", "stone"]
+
+[[tiles]]
+area_type = "village"
+types = ["grass", "dirt", "tilled_soil", "water", "path", "sand", "wood_floor", "stone"]
+
+[[tiles]]
+area_type = "dungeon_level"
+types = ["cave_floor", "cave_wall", "stone"]

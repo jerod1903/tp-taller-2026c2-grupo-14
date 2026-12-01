@@ -38,10 +38,14 @@
 *.out
 *.app
 
+# Partidas guardadas al jugar desde el repo
+saves/
+
 # Build directories
 build/
 Build/
 build-*/
+build_server/
 
 # CMake generated files
 CMakeFiles/
@@ -68,3 +72,6 @@ Testing/
 
 # ctags
 tags.*
+juego
+libSDL2pp/
+.DS_Store
