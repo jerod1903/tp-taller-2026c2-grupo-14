@@ -6,6 +6,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "client/audio/reproductor_sonidos.h"
 #include "client/game/estado_juego.h"
@@ -24,6 +25,7 @@ public:
 private:
     void sonar_recibidos(const InventoryState& inventario);
     void sonar_granja(const FarmState& granja, const std::string& area_propia);
+    void sonar_combate(const EstadoJuego& estado, const PlayerState& propio);
     void sonar_movimiento(const PlayerState& propio, uint32_t tick,
                           std::chrono::steady_clock::time_point ahora);
     ReproductorSonidos reproductor;
@@ -33,6 +35,9 @@ private:
     std::chrono::steady_clock::time_point proximo_paso;
     std::map<ItemType, int> cantidades_anteriores;
     std::optional<FarmState> granja_anterior;
+    std::vector<EntityState> entidades_anteriores;
+    std::string area_anterior;
+    std::optional<DungeonState> mina_anterior;
 };
 
 #endif

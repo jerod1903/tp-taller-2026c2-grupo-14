@@ -108,6 +108,16 @@ inline const std::map<Sonido, const char*> RUTAS_SONIDOS = {
         {Sonido::Moneda, TALLER_ASSETS_DIR "/Sounds/Gathering/coin_01.ogg"},
         {Sonido::NuevoDia, TALLER_ASSETS_DIR "/Sounds/DayCycle/morning_01.ogg"},
         {Sonido::Gallina, TALLER_ASSETS_DIR "/Sounds/Animals/hen_cluck_02.ogg"},
+        {Sonido::Espadazo, TALLER_ASSETS_DIR "/Sounds/Combat/sword_swing.ogg"},
+        {Sonido::GolpeAcierta, TALLER_ASSETS_DIR "/Sounds/Combat/enemy_hit.ogg"},
+        {Sonido::TePegan, TALLER_ASSETS_DIR "/Sounds/Combat/player_hurt.ogg"},
+        {Sonido::MuereEnemigo, TALLER_ASSETS_DIR "/Sounds/Combat/enemy_die.ogg"},
+        {Sonido::Grunido, TALLER_ASSETS_DIR "/Sounds/Combat/monster_roar.ogg"},
+        {Sonido::Llama, TALLER_ASSETS_DIR "/Sounds/Combat/flame_cast.ogg"},
+        {Sonido::Lanzallamas, TALLER_ASSETS_DIR "/Sounds/Combat/flamethrower.ogg"},
+        {Sonido::Pinches, TALLER_ASSETS_DIR "/Sounds/Combat/spikes.ogg"},
+        {Sonido::Desmayo, TALLER_ASSETS_DIR "/Sounds/Combat/faint.ogg"},
+        {Sonido::VetaRota, TALLER_ASSETS_DIR "/Sounds/Combat/rock_break.ogg"},
 };
 
 inline const char* const RUTA_MUSICA_GRANJA_PUEBLO = TALLER_ASSETS_DIR "/Music/granja_pueblo.ogg";

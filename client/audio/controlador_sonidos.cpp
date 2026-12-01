@@ -3,6 +3,7 @@
 #include <string>
 
 #include "client/audio/musica.h"
+#include "client/audio/sonidos_combate.h"
 #include "client/audio/sonidos_granja.h"
 #include "client/config/client_config.h"
 #include "client/constants.h"
@@ -12,6 +13,7 @@ void ControladorSonidos::actualizar(const EstadoJuego& estado, const PlayerState
                                     std::chrono::steady_clock::time_point ahora) {
     sonar_recibidos(estado.inventario);
     sonar_granja(estado.granja, propio.areaId);
+    sonar_combate(estado, propio);
     reproductor.poner_musica(musica_de(tipo_area));
     sonar_movimiento(propio, estado.tick, ahora);
 }
@@ -47,6 +49,32 @@ void ControladorSonidos::sonar_granja(const FarmState& granja, const std::string
     granja_anterior = granja;
 }
 
+void ControladorSonidos::sonar_combate(const EstadoJuego& estado, const PlayerState& propio) {
+    bool misma_area = area_anterior == propio.areaId;
+    if (misma_area) {
+        ItemType en_mano = ItemType::Empty;
+        const InventoryState& inventario = estado.inventario;
+        if (inventario.selectedSlot < inventario.slots.size()) {
+            en_mano = inventario.slots[inventario.selectedSlot].item;
+        }
+        for (Sonido sonido: sonidos_combate(entidades_anteriores, estado.entidades, propio.areaId,
+                                            propio.playerId, en_mano)) {
+            reproductor.reproducir(sonido);
+        }
+    }
+    if (estado.mina.contains(propio.areaId)) {
+        const DungeonState& mina = estado.mina.at(propio.areaId);
+        if (misma_area && mina_anterior && se_rompio_una_veta(*mina_anterior, mina)) {
+            reproductor.reproducir(Sonido::VetaRota);
+        }
+        mina_anterior = mina;
+    } else {
+        mina_anterior.reset();
+    }
+    entidades_anteriores = estado.entidades;
+    area_anterior = propio.areaId;
+}
+
 void ControladorSonidos::sonar_movimiento(const PlayerState& propio, uint32_t tick,
                                           std::chrono::steady_clock::time_point ahora) {
     if (tick != tick_escuchado) {
@@ -56,6 +84,9 @@ void ControladorSonidos::sonar_movimiento(const PlayerState& propio, uint32_t ti
             caminando = tiene_direccion && se_movio;
             if (propio.gold > propio_anterior->gold) {
                 reproductor.reproducir(Sonido::Moneda);
+            }
+            if (propio.unconscious && !propio_anterior->unconscious) {
+                reproductor.reproducir(Sonido::Desmayo);
             }
         }
         propio_anterior = propio;

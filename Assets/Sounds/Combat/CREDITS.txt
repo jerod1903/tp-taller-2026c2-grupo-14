@@ -1,0 +1,22 @@
+Sonidos de combate y de donde salen
+
+sword_swing.ogg, flame_cast.ogg
+    Retro Quest 16-Bit RPG SFX Pack (free sample) - EazyD Studio
+    https://eazydstudio.itch.io/retro-quest-16-bit-rpg-sfx-pack
+    Libre para juegos personales y comerciales; no se redistribuye como pack.
+
+enemy_hit.ogg (knifeSlice), spikes.ogg (metalLatch)
+    RPG Audio - Kenney (kenney.nl), CC0
+
+player_hurt.ogg (Retro_Hurt_1), faint.ogg (Retro_GameOver)
+    SFX Game Sounds Basics v2 (PSX Asset Pack licence)
+    Uso en proyectos personales y comerciales; no se redistribuye como pack.
+
+enemy_die.ogg (die_01), monster_roar.ogg (roar_04)
+    80 CC0 creature SFX #2 - https://opengameart.org/content/80-cc0-creture-sfx-2, CC0
+
+flamethrower.ogg (fire-1)
+    Fire Crackling - AntumDeluge - https://opengameart.org/content/fire-crackling, CC0
+
+rock_break.ogg
+    Breaking rock - https://opengameart.org/content/breaking-rock
