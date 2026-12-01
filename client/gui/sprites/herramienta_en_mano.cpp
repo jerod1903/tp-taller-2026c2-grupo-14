@@ -4,13 +4,13 @@
 
 std::optional<HerramientaEnMano> herramienta_en_mano_de(ItemType item, Orientacion mirando,
                                                         int ancho_icono, float escala) {
-    auto empunadura = EMPUNADURAS.find(item);
-    if (empunadura == EMPUNADURAS.end()) {
+    if (!EMPUNADURAS.contains(item)) {
         return std::nullopt;
     }
+    const auto& [empunadura_x, empunadura_y] = EMPUNADURAS.at(item);
     const auto& [mano_x, mano_y, espejada, detras] = POSICIONES_EN_MANO.at(mirando);
-    int agarre_x = static_cast<int>(empunadura->second.first * escala);
-    int agarre_y = static_cast<int>(empunadura->second.second * escala);
+    int agarre_x = static_cast<int>(empunadura_x * escala);
+    int agarre_y = static_cast<int>(empunadura_y * escala);
     if (espejada) {
         agarre_x = ancho_icono - 1 - agarre_x;
     }

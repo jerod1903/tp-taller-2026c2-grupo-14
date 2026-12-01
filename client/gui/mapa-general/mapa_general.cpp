@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -52,8 +53,11 @@ void MapaGeneral::mostrar_entero(const SDL2pp::Point& tamano_ventana) {
 }
 
 void MapaGeneral::acercar(bool acercando, const SDL2pp::Point& mouse) {
-    const float nueva = std::clamp(acercando ? escala * ZOOM_PASO : escala / ZOOM_PASO,
-                                   escala_entera, escala_entera * ZOOM_MAXIMO);
+    float pedida = escala / ZOOM_PASO;
+    if (acercando) {
+        pedida = escala * ZOOM_PASO;
+    }
+    const float nueva = std::clamp(pedida, escala_entera, escala_entera * ZOOM_MAXIMO);
     // La casilla bajo el mouse sigue bajo el mouse
     const float casilla_x = (static_cast<float>(mouse.x) - origen_x) / escala;
     const float casilla_y = (static_cast<float>(mouse.y) - origen_y) / escala;
@@ -74,10 +78,10 @@ void MapaGeneral::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point& taman
                                static_cast<int>(std::lround(origen_y)),
                                static_cast<int>(std::lround(grilla.ancho * escala)),
                                static_cast<int>(std::lround(grilla.alto * escala))));
-    recorrer_jugadores(estado.jugadores, estado.id_propio,
-                       [&](const PlayerState& jugador, bool propio) {
-                           dibujar_jugador(renderer, jugador, propio, estado, caras, nombres);
-                       });
+    for (const PlayerState* jugador: en_orden_de_dibujo(estado.jugadores, estado.id_propio)) {
+        bool propio = jugador->playerId == estado.id_propio;
+        dibujar_jugador(renderer, *jugador, propio, estado, caras, nombres);
+    }
 }
 
 void MapaGeneral::dibujar_jugador(SDL2pp::Renderer& renderer, const PlayerState& jugador,
@@ -87,13 +91,18 @@ void MapaGeneral::dibujar_jugador(SDL2pp::Renderer& renderer, const PlayerState&
     if (!casilla) {
         return;
     }
-    const int lado = std::max(propio ? LADO_MINIMO_CARA_PROPIA : LADO_MINIMO_CARA,
-                              static_cast<int>((propio ? LADO_CARA_PROPIA : LADO_CARA) * escala));
+    int lado_minimo = LADO_MINIMO_CARA;
+    float lado_cara = LADO_CARA;
+    if (propio) {
+        lado_minimo = LADO_MINIMO_CARA_PROPIA;
+        lado_cara = LADO_CARA_PROPIA;
+    }
+    const int lado = std::max(lado_minimo, static_cast<int>(lado_cara * escala));
     const SDL_FPoint centro{origen_x + casilla->x * escala, origen_y + casilla->y * escala};
     dibujar_jugador_en_mapa(renderer, caras, estado.info_jugadores, jugador.playerId, centro, lado);
-    auto cartel = nombres.find(jugador.playerId);
-    if (cartel != nombres.end()) {
-        dibujar_cartel(renderer, cartel->second, static_cast<int>(std::lround(centro.x)),
+    if (nombres.contains(jugador.playerId)) {
+        dibujar_cartel(renderer, nombres.at(jugador.playerId),
+                       static_cast<int>(std::lround(centro.x)),
                        static_cast<int>(std::lround(centro.y)) + lado / 2 + SEPARACION_NOMBRE);
     }
 }

@@ -18,7 +18,10 @@ void CalculadorPosicion::actualizar(const SDL2pp::Point& pies, const std::string
                                     std::chrono::steady_clock::time_point ahora) {
     if (!this->tick || *this->tick != tick) {
         bool salta = !this->tick || area != area_id;
-        desde = salta ? pies : actual;
+        desde = actual;
+        if (salta) {
+            desde = pies;
+        }
         hasta = pies;
         llegada = ahora;
         this->tick = tick;

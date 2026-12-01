@@ -58,14 +58,13 @@ Interfaz::Interfaz():
         objetos_piso.try_emplace(item, renderer, ruta);
     }
     for (const auto& [tipo, hojas]: HOJAS_POR_POSE) {
-        auto tinte = TINTES.find(tipo);
         for (const auto& [pose, hoja]: hojas) {
             SDL2pp::Texture& textura =
                     hojas_por_pose.try_emplace(hoja.ruta, renderer, hoja.ruta).first->second;
             Capa capa = capa_animal(textura, hoja.formato);
             capa.desplazamiento = SDL2pp::Point(hoja.corrimiento_x, hoja.corrimiento_y);
-            if (tinte != TINTES.end()) {
-                capa.tinte = tinte->second;
+            if (TINTES.contains(tipo)) {
+                capa.tinte = TINTES.at(tipo);
             }
             aspectos_por_pose[tipo].emplace(pose, Aspecto{&hoja.formato, {capa}});
         }
@@ -166,14 +165,13 @@ void Interfaz::actualizar_entidades(const EstadoJuego& estado,
 
 void Interfaz::vestir(EntidadGrafica& jugador, uint32_t player_id, const EstadoJuego& estado,
                       bool recien_creado) {
-    auto info = estado.info_jugadores.find(player_id);
-    bool tiene_apariencia = info != estado.info_jugadores.end();
+    bool tiene_apariencia = estado.info_jugadores.contains(player_id);
     if (!recien_creado && (!tiene_apariencia || vestidos.contains(player_id))) {
         return;
     }
     std::optional<CharacterAppearance> apariencia_elegida;
     if (tiene_apariencia) {
-        apariencia_elegida = info->second.appearance;
+        apariencia_elegida = estado.info_jugadores.at(player_id).appearance;
         vestidos.insert(player_id);
     }
     jugador.vestir(constructor_capas.capas(player_id, apariencia_elegida));
@@ -396,11 +394,11 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
     if (!item) {
         return std::nullopt;
     }
-    auto textura = objetos_piso.find(*item);
-    if (textura == objetos_piso.end()) {
+    if (!objetos_piso.contains(*item)) {
         return std::nullopt;
     }
-    SDL2pp::Point tamano = textura->second.GetSize();
+    SDL2pp::Texture& textura = objetos_piso.at(*item);
+    SDL2pp::Point tamano = textura.GetSize();
     int ancho = static_cast<int>(tamano.x * ESCALA_HERRAMIENTA);
     int alto = static_cast<int>(tamano.y * ESCALA_HERRAMIENTA);
     std::optional<HerramientaEnMano> herramienta =
@@ -409,31 +407,34 @@ std::optional<Sprite> Interfaz::sprite_en_mano(const EntidadGrafica& entidad,
         return std::nullopt;
     }
     SDL2pp::Point pies = entidad.pies();
-    Sprite sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+    Sprite sprite{&textura, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
                   SDL2pp::Rect(pies.x + herramienta->dx, pies.y + herramienta->dy, ancho, alto),
                   herramienta->espejada};
-    sprite.apoyo = herramienta->detras ? pies.y - 1 : pies.y + 1;
+    if (herramienta->detras) {
+        sprite.apoyo = pies.y - 1;
+    } else {
+        sprite.apoyo = pies.y + 1;
+    }
     return sprite;
 }
 
 std::optional<Sprite> Interfaz::sprite_objeto(const GroundItem& objeto) {
-    auto mineral = ICONOS_MINERALES.find(objeto.item);
-    if (mineral != ICONOS_MINERALES.end()) {
-        const SDL2pp::Rect& origen = mineral->second;
+    if (ICONOS_MINERALES.contains(objeto.item)) {
+        const SDL2pp::Rect& origen = ICONOS_MINERALES.at(objeto.item);
         SDL2pp::Point esquina(objeto.x * TAMANO_TILE + (TAMANO_TILE - origen.w) / 2,
                               objeto.y * TAMANO_TILE + (TAMANO_TILE - origen.h) / 2);
         Sprite sprite{&hoja_minerales, origen, SDL2pp::Rect(esquina, origen.GetSize())};
         sprite.apoyo = objeto.y * TAMANO_TILE;
         return sprite;
     }
-    auto textura = objetos_piso.find(objeto.item);
-    if (textura == objetos_piso.end()) {
+    if (!objetos_piso.contains(objeto.item)) {
         return std::nullopt;
     }
-    SDL2pp::Point tamano = textura->second.GetSize();
+    SDL2pp::Texture& textura = objetos_piso.at(objeto.item);
+    SDL2pp::Point tamano = textura.GetSize();
     SDL2pp::Point esquina(objeto.x * TAMANO_TILE + (TAMANO_TILE - tamano.x) / 2,
                           objeto.y * TAMANO_TILE + (TAMANO_TILE - tamano.y) / 2);
-    return Sprite{&textura->second, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+    return Sprite{&textura, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
                   SDL2pp::Rect(esquina, tamano)};
 }
 
@@ -531,10 +532,11 @@ void Interfaz::agregar_muebles(const std::vector<PlacedDecoration>& muebles,
                                std::vector<Sprite>& sprites) {
     for (const PlacedDecoration& mueble: muebles) {
         std::optional<DecorationSpec> spec = decoration_spec(mueble.item);
+        if (!spec) {
+            continue;
+        }
         std::optional<Sprite> sprite =
-                spec ? mapa->sprite_elemento(spec->sprite, mueble.x, mueble.y, spec->width,
-                                             spec->height) :
-                       std::nullopt;
+                mapa->sprite_elemento(spec->sprite, mueble.x, mueble.y, spec->width, spec->height);
         if (sprite) {
             sprites.push_back(*sprite);
         }

@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <climits>
+#include <map>
+#include <string>
 #include <vector>
 
 #include "client/mapa-general/colores_mapa.h"
@@ -17,8 +19,10 @@ bool es_del_mundo(const maps::MapArea& area) {
 }
 
 const ColorMapa& color_terreno(maps::TileType tipo) {
-    auto color = COLORES_TERRENO.find(tipo);
-    return color != COLORES_TERRENO.end() ? color->second : COLOR_DESCONOCIDO;
+    if (COLORES_TERRENO.contains(tipo)) {
+        return COLORES_TERRENO.at(tipo);
+    }
+    return COLOR_DESCONOCIDO;
 }
 
 // Ubica cada área del mundo, corrida para que la de más arriba y la de más a la izquierda
@@ -67,27 +71,27 @@ GrillaMapa grilla_del_mapa(const maps::MapDefinition& mapa) {
     grilla.areas = ubicar_areas(mapa, grilla.ancho, grilla.alto);
     grilla.colores.assign(static_cast<std::size_t>(grilla.ancho) * grilla.alto, COLOR_FONDO);
     for (const maps::MapArea& area: mapa.areas) {
-        auto lugar = grilla.areas.find(area.id);
-        if (lugar == grilla.areas.end()) {
+        if (!grilla.areas.contains(area.id)) {
             continue;
         }
+        const LugarArea& lugar = grilla.areas.at(area.id);
         // Una grilla más chica que lo declarado (mapa con errores) pinta lo que tiene
         for (int y = 0; y < std::min<int>(area.height, area.tiles.size()); ++y) {
             for (int x = 0; x < std::min<int>(area.width, area.tiles[y].size()); ++x) {
-                pintar(grilla, lugar->second.x + x, lugar->second.y + y,
-                       color_terreno(area.tiles[y][x]));
+                pintar(grilla, lugar.x + x, lugar.y + y, color_terreno(area.tiles[y][x]));
             }
         }
     }
     for (const maps::MapElement& elemento: mapa.elements) {
-        auto lugar = grilla.areas.find(elemento.areaId);
-        auto color = elemento.type ? COLORES_ELEMENTO.find(*elemento.type) : COLORES_ELEMENTO.end();
-        if (lugar == grilla.areas.end() || color == COLORES_ELEMENTO.end()) {
+        if (!elemento.type || !grilla.areas.contains(elemento.areaId) ||
+            !COLORES_ELEMENTO.contains(*elemento.type)) {
             continue;
         }
+        const LugarArea& lugar = grilla.areas.at(elemento.areaId);
+        const ColorMapa& color = COLORES_ELEMENTO.at(*elemento.type);
         for (int y = elemento.y; y < elemento.y + elemento.height; ++y) {
             for (int x = elemento.x; x < elemento.x + elemento.width; ++x) {
-                pintar(grilla, lugar->second.x + x, lugar->second.y + y, color->second);
+                pintar(grilla, lugar.x + x, lugar.y + y, color);
             }
         }
     }

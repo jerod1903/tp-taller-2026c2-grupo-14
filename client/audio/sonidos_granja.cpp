@@ -32,10 +32,13 @@ std::set<Sonido> sonidos_granja(const FarmState& antes, const FarmState& despues
         previas.emplace(std::make_pair(celda.x, celda.y), celda);
     }
     for (const FarmTile& celda: despues.tiles) {
-        auto previa = previas.find({celda.x, celda.y});
-        if (previa == previas.end()) {
+        std::pair<uint16_t, uint16_t> posicion(celda.x, celda.y);
+        if (!previas.contains(posicion)) {
             sonidos.insert(Sonido::Azada);
-        } else if (std::optional<Sonido> sonido = sonido_de(previa->second, celda)) {
+            continue;
+        }
+        std::optional<Sonido> sonido = sonido_de(previas.at(posicion), celda);
+        if (sonido) {
             sonidos.insert(*sonido);
         }
     }

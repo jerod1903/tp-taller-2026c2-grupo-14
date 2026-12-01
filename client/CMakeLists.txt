@@ -58,6 +58,7 @@ target_sources(taller_client
     gui/calculadores/calculador_posicion.cpp
     gui/sprites/animador_sprites.cpp
     gui/sprites/entidad_grafica.cpp
+    gui/sprites/sprite.cpp
     gui/sprites/pose.cpp
     gui/sprites/golpe_herramienta.cpp
     gui/sprites/herramienta_en_mano.cpp

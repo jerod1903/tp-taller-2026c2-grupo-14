@@ -16,7 +16,10 @@ std::string texto_de(const ChatMessage& mensaje, const std::string& nombre_propi
         mensaje.to != nombre_propio) {
         return PREFIJO_PRIVADO_ENVIADO + mensaje.to + ": " + mensaje.text;
     }
-    std::string privado = mensaje.kind == ChatKind::Private ? MARCA_PRIVADO : "";
+    std::string privado;
+    if (mensaje.kind == ChatKind::Private) {
+        privado = MARCA_PRIVADO;
+    }
     return mensaje.from + privado + ": " + mensaje.text;
 }
 }  // namespace
@@ -78,7 +81,10 @@ std::vector<std::string> PanelChat::partir(const std::string& texto, int ancho_m
     std::istringstream palabras(texto);
     std::string palabra;
     while (palabras >> palabra) {
-        std::string probada = actual.empty() ? palabra : actual + " " + palabra;
+        std::string probada = palabra;
+        if (!actual.empty()) {
+            probada = actual + " " + palabra;
+        }
         if (!actual.empty() && fuente.ancho(probada) > ancho_maximo) {
             lineas.push_back(actual);
             actual = palabra;

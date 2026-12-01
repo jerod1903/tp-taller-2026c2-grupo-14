@@ -2,7 +2,6 @@
 #define DIBUJO_MAPA_H
 
 #include <cstdint>
-#include <functional>
 #include <map>
 #include <optional>
 #include <vector>
@@ -24,9 +23,9 @@ SDL2pp::Texture textura_de_grilla(SDL2pp::Renderer& renderer, const GrillaMapa& 
 // no está en el mapa general: está en un interior
 std::optional<SDL_FPoint> jugador_en_grilla(const GrillaMapa& grilla, const PlayerState& jugador);
 
-// Cada jugador con si es el propio; el propio al final, para que su punto quede encima
-void recorrer_jugadores(const std::vector<PlayerState>& jugadores, uint32_t id_propio,
-                        const std::function<void(const PlayerState&, bool)>& hacer);
+// Los jugadores en el orden en que se dibujan: el propio al final, para que quede encima
+std::vector<const PlayerState*> en_orden_de_dibujo(const std::vector<PlayerState>& jugadores,
+                                                   uint32_t id_propio);
 
 // Un jugador centrado ahí: su cara, de ese lado en píxeles. Si todavía no llegó su apariencia
 // (PlayerInfo), un punto blanco con borde negro, de un cuarto de ese lado de radio.
