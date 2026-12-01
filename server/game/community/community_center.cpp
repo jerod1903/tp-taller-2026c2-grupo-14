@@ -251,8 +251,8 @@ std::string CommunityCenter::try_fulfill(Player& player, BundleId id) const {
             return "";
         }
         case BundleId::Money: {
-            if (player.get_gold() <= cfg.money) {
-                int needed = (cfg.money + 1) - player.get_gold();
+            if (player.get_gold() < cfg.money) {
+                int needed = cfg.money - player.get_gold();
                 return "Falta: " + std::to_string(needed) + " monedas de oro";
             }
             player.spend_gold(cfg.money);
@@ -268,6 +268,9 @@ void CommunityCenter::mark_completed(Player& player, BundleId id) {
     const bool was_all_completed = is_all_completed();
     const uint32_t bit = bundle_bit(id);
     completed_mask |= bit;
+    if (id == BundleId::Money) {
+        market.schedule_sale();
+    }
     world.add_pending_reward(bit);
     for (const auto& [player_id, connected_player]: world.get_players()) {
         static_cast<void>(player_id);

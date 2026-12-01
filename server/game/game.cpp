@@ -10,6 +10,7 @@
 
 #include "common/logger.h"
 #include "server/config/server_config.h"
+#include "server/consts.h"
 #include "server/game/snapshot_builder.h"
 #include "server/game/world/world_builder.h"
 
@@ -160,6 +161,10 @@ void Game::update_vote() {
     if (vote->is_done()) {
         vote.reset();
         world->start_new_day();
+        if (market.start_new_day()) {
+            player_sessions.broadcast(
+                    ChatMessage{ChatKind::System, "", ServerConstants::MONEY_SALE_DAY});
+        }
         save();
     }
 }

@@ -238,7 +238,7 @@ struct ServerConfig {
         int gold_ore;
         int milk;
         int eggs;
-        int money;                // hay que tener mas de esto para poder donar
+        int money;                // lo que hay que donar
         int seeds_reward;         // de cada cultivo
         int metals_gold;          // oro que da el set de metales
         float reach;              // casillas, del centro del jugador al del puesto

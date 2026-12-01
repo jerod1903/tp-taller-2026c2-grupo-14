@@ -31,6 +31,9 @@ public:
     // precio de compra.
     void grant_animal(Player& player, AnimalKind kind);
 
+    void schedule_sale();
+    bool start_new_day();
+
 private:
     const Location& location;
     std::vector<Merchant> merchants;
@@ -38,6 +41,8 @@ private:
     Position animal_spawn;
     // Con qué comerciante habla cada jugador, por id.
     std::map<uint32_t, const Merchant*> talking;
+    bool sale_tomorrow = false;
+    bool sale_today = false;
 
     // Si está en el mercado y le llega.
     bool can_reach(const Player& player, const Merchant& merchant) const;
