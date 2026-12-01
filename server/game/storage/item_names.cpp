@@ -30,6 +30,13 @@ std::string item_name(ItemType item) {
             {ItemType::Lamp, "lámpara"},
             {ItemType::Flowers, "flores"},
             {ItemType::Torch, "antorcha"},
+            {ItemType::Well, "pozo"},
+            {ItemType::Fence, "cerco"},
+            {ItemType::Bush, "arbusto"},
+            {ItemType::Plant, "planta"},
+            {ItemType::Shelf, "estante"},
+            {ItemType::Tv, "tele"},
+            {ItemType::Fireplace, "chimenea"},
     };
     auto it = names.find(item);
     return it != names.end() ? it->second : "objeto";

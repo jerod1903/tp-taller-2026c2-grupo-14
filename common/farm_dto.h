@@ -42,7 +42,14 @@ enum class ItemType : uint8_t {
     Statue,
     Lamp,
     Flowers,
-    Torch
+    Torch,
+    Well,
+    Fence,
+    Bush,
+    Plant,
+    Shelf,
+    Tv,
+    Fireplace
 };
 
 enum class SoilType : uint8_t { Dirt, Tilled };

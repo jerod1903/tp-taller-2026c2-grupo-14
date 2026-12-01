@@ -8,7 +8,6 @@
 
 #include "common/decoration.h"
 #include "server/consts.h"
-#include "server/game/world/tile.h"
 
 namespace {
 
@@ -28,10 +27,11 @@ public:
     }
 };
 
-class NextToPlayer: public DecorationRule {
+class WithinReach: public DecorationRule {
 public:
     std::optional<std::string> reject(const DecorationRequest& request) const override {
-        if (!are_adjacent(request.player.get_position(), request.cell)) {
+        if (!are_within(request.player.get_position(), request.cell,
+                        ServerConstants::DECORATION_REACH)) {
             return ServerConstants::DECORATION_TOO_FAR;
         }
         return std::nullopt;
@@ -40,10 +40,8 @@ public:
 
 bool is_free_for_decoration(const DecorationRequest& request, const Position& cell) {
     const Location& location = request.location;
-    bool sleepable = location.get_grid().in_bounds(cell) &&
-                     location.get_grid().at(cell).get_type() == TileType::Sleepable;
-    return location.is_free(cell) && !sleepable && !location.get_ground_items().contains(cell) &&
-           !request.area.has_plot(cell);
+    return location.is_free(cell) && !request.area.has_bed(cell) &&
+           !location.get_ground_items().contains(cell) && !request.area.has_plot(cell);
 }
 
 class FreeCell: public DecorationRule {
@@ -103,7 +101,7 @@ public:
 };
 
 const SelectedIsDecoration selected_is_decoration;
-const NextToPlayer next_to_player;
+const WithinReach within_reach;
 const FreeCell free_cell;
 const HasDecoration has_decoration;
 const ChestNotInUse chest_not_in_use;
@@ -114,13 +112,13 @@ const RoomInInventory room_in_inventory;
 
 const std::vector<const DecorationRule*>& placement_rules() {
     static const std::vector<const DecorationRule*> all = {&selected_is_decoration,
-                                                           &next_to_player, &free_cell};
+                                                           &within_reach, &free_cell};
     return all;
 }
 
 const std::vector<const DecorationRule*>& removal_rules() {
     static const std::vector<const DecorationRule*> all = {
-            &next_to_player, &has_decoration, &chest_not_in_use, &chest_empty, &room_in_inventory};
+            &within_reach, &has_decoration, &chest_not_in_use, &chest_empty, &room_in_inventory};
     return all;
 }
 

@@ -37,6 +37,7 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         world->restore(*saved);
         community_center.restore_completed(saved->completed_bundles);
         community_center.restore_combat(saved->combat);
+        market.restore_catalogs(saved->catalog_starts);
     }
 }
 
@@ -200,6 +201,7 @@ void Game::save() {
         SavedGame snapshot = world->saved();
         snapshot.completed_bundles = community_center.completed_bundles();
         snapshot.combat = community_center.saved_combat();
+        snapshot.catalog_starts = market.saved_catalogs();
         store.save_game(game_id, snapshot);
         Logger::info("partida {} guardada (día {})", game_id, world->get_clock().get_day());
     } catch (const std::exception& e) {

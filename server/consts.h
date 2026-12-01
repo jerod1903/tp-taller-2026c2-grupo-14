@@ -58,7 +58,8 @@ public:
     static constexpr const char* DECORATION_NOT_SELECTED =
             "Elegí en la barra el mueble que querés poner";
     static constexpr const char* DECORATION_WRONG_AREA = "Los muebles van en la granja o la cabaña";
-    static constexpr const char* DECORATION_TOO_FAR = "Tiene que ser una celda pegada a la tuya";
+    static constexpr const char* DECORATION_TOO_FAR = "Tiene que estar a 2 casillas o menos de vos";
+    static constexpr int DECORATION_REACH = 2;
     static constexpr const char* DECORATION_CELL_TAKEN = "Ahí no se puede poner";
     static constexpr const char* DECORATION_NOTHING_HERE = "Ahí no hay ningún mueble";
     static constexpr const char* DECORATION_CHEST_IN_USE = "Alguien está usando ese cofre";

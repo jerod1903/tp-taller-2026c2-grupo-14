@@ -57,6 +57,8 @@ bool Farm::has_decoration(const Position& cell) const { return decorations.conta
 
 bool Farm::has_plot(const Position& cell) const { return plots.contains(cell); }
 
+bool Farm::has_bed(const Position&) const { return false; }
+
 Chest* Farm::chest_at(const Position& cell) { return decorations.chest_at(cell); }
 
 std::map<Position, const Chest*> Farm::get_chests() const { return decorations.get_chests(); }

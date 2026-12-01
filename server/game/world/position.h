@@ -14,8 +14,10 @@ struct Position {
     bool operator<(const Position& other) const { return y != other.y ? y < other.y : x < other.x; }
 };
 
-inline bool are_adjacent(const Position& a, const Position& b) {
-    return std::abs(a.x - b.x) <= 1 && std::abs(a.y - b.y) <= 1;
+inline bool are_within(const Position& a, const Position& b, int cells) {
+    return std::abs(a.x - b.x) <= cells && std::abs(a.y - b.y) <= cells;
 }
+
+inline bool are_adjacent(const Position& a, const Position& b) { return are_within(a, b, 1); }
 
 #endif  // POSITION_H

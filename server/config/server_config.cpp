@@ -327,7 +327,10 @@ std::vector<ServerConfig::DecorationOffer> read_decorations(const TomlTableReade
             {"chest", ItemType::Chest},   {"barrel", ItemType::Barrel},
             {"crate", ItemType::Crate},   {"statue", ItemType::Statue},
             {"lamp", ItemType::Lamp},     {"flowers", ItemType::Flowers},
-            {"torch", ItemType::Torch}};
+            {"torch", ItemType::Torch},   {"well", ItemType::Well},
+            {"fence", ItemType::Fence},   {"bush", ItemType::Bush},
+            {"plant", ItemType::Plant},   {"shelf", ItemType::Shelf},
+            {"tv", ItemType::Tv},         {"fireplace", ItemType::Fireplace}};
     std::vector<ServerConfig::DecorationOffer> offers;
     const toml::array* array = market.optionalArray("decorations");
     if (array == nullptr) {
@@ -355,6 +358,8 @@ ServerConfig::Market read_market(const toml::table& root, const ServerConfig::An
     ServerConfig::Market read{positive(required_float(market, "reach"), "reach"),
                               positive(market.requiredInt("cow_buyback"), "cow_buyback"),
                               positive(market.requiredInt("chicken_buyback"), "chicken_buyback"),
+                              positive(market.requiredInt("robin_daily_offers"),
+                                       "robin_daily_offers"),
                               read_decorations(market)};
     check_buyback(animals.cow.price, read.cow_buyback, "cow_buyback");
     check_buyback(animals.chicken.price, read.chicken_buyback, "chicken_buyback");

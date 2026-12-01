@@ -211,6 +211,7 @@ lose_gold = 100              # cuánto oro quita "$lose_gold" sin cantidad
 reach = 2.5              # hasta donde se le habla a un comerciante, de centro a centro, en casillas
 cow_buyback = 40         # lo que paga Marnie por una vaca (no puede superar su price)
 chicken_buyback = 10
+robin_daily_offers = 7
 
 [[market.decorations]]
 name = "cofre"
@@ -246,6 +247,41 @@ price = 30
 name = "antorcha"
 item = "torch"
 price = 50
+
+[[market.decorations]]
+name = "pozo"
+item = "well"
+price = 200
+
+[[market.decorations]]
+name = "cerco"
+item = "fence"
+price = 20
+
+[[market.decorations]]
+name = "arbusto"
+item = "bush"
+price = 40
+
+[[market.decorations]]
+name = "planta"
+item = "plant"
+price = 35
+
+[[market.decorations]]
+name = "estante"
+item = "shelf"
+price = 90
+
+[[market.decorations]]
+name = "tele"
+item = "tv"
+price = 300
+
+[[market.decorations]]
+name = "chimenea"
+item = "fireplace"
+price = 280
 
 
 # Minería. Los golpes de pico salen de "tiempo hasta conseguir el material" del enunciado (poco,
