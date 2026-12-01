@@ -327,7 +327,10 @@ std::vector<ServerConfig::DecorationOffer> read_decorations(const TomlTableReade
             {"chest", ItemType::Chest},   {"barrel", ItemType::Barrel},
             {"crate", ItemType::Crate},   {"statue", ItemType::Statue},
             {"lamp", ItemType::Lamp},     {"flowers", ItemType::Flowers},
-            {"torch", ItemType::Torch}};
+            {"torch", ItemType::Torch},   {"well", ItemType::Well},
+            {"fence", ItemType::Fence},   {"bush", ItemType::Bush},
+            {"plant", ItemType::Plant},   {"shelf", ItemType::Shelf},
+            {"tv", ItemType::Tv},         {"fireplace", ItemType::Fireplace}};
     std::vector<ServerConfig::DecorationOffer> offers;
     const toml::array* array = market.optionalArray("decorations");
     if (array == nullptr) {

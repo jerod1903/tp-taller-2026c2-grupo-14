@@ -22,6 +22,13 @@ inline const std::map<ItemType, DecorationSpec>& decoration_specs() {
             {ItemType::Lamp, {stardew::maps::ElementType::Lamp, 1, 1}},
             {ItemType::Flowers, {stardew::maps::ElementType::Flowers, 1, 1}},
             {ItemType::Torch, {stardew::maps::ElementType::Torch, 1, 1}},
+            {ItemType::Well, {stardew::maps::ElementType::Well, 1, 1}},
+            {ItemType::Fence, {stardew::maps::ElementType::Fence, 1, 1}},
+            {ItemType::Bush, {stardew::maps::ElementType::Bush, 2, 1}},
+            {ItemType::Plant, {stardew::maps::ElementType::Plant, 1, 1}},
+            {ItemType::Shelf, {stardew::maps::ElementType::Shelf, 2, 1}},
+            {ItemType::Tv, {stardew::maps::ElementType::Tv, 2, 1}},
+            {ItemType::Fireplace, {stardew::maps::ElementType::Fireplace, 2, 1}},
     };
     return specs;
 }
