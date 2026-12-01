@@ -234,6 +234,7 @@ target_sources(taller_server
     persistence/toml_saves.h
     game/commands/player_community.h
     game/community/community_center.h
+    game/community/combat_tracker.cpp
     game/interactions/donate_to_bundle.h
     game/cheats/bundle_cheat.h
     game/interactions/pick_up_parcel.h

@@ -150,6 +150,7 @@ target_sources(taller_tests
     ../server/persistence/file_game_store.cpp
     ../server/persistence/toml_saves.cpp
     ../server/game/community/community_center.cpp
+    ../server/game/community/combat_tracker.cpp
     ../server/game/interactions/donate_to_bundle.cpp
     ../server/game/interactions/pick_up_parcel.cpp
     # Código del cliente bajo test (sin Qt)
