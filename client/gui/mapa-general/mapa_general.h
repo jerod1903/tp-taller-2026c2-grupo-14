@@ -8,7 +8,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "client/game/estado_juego.h"
-#include "client/gui/sprites/cartel_nombre.h"
+#include "client/gui/nombres/cartel_nombre.h"
 #include "client/gui/sprites/constructor_capas.h"
 #include "client/mapa-general/grilla_mapa.h"
 

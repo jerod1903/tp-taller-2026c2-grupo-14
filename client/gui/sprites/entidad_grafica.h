@@ -10,8 +10,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "client/gui/calculadores/calculador_posicion.h"
 #include "client/gui/sprites/animador_sprites.h"
+#include "client/gui/sprites/calculador_posicion.h"
 #include "client/gui/sprites/capa.h"
 #include "client/gui/sprites/pose.h"
 #include "client/gui/sprites/sprite.h"

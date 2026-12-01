@@ -54,7 +54,7 @@ Interfaz::Interfaz():
         hud(renderer),
         lector(ventana, renderer, controlador_sonidos, menu_pausa, pantalla_fin_del_dia,
                pantalla_juego_completado, panel_cofre, panel_comunidad, mapa_general),
-        globo(renderer),
+        dibujador_globos(renderer),
         transicion(DURACION_TRANSICION) {
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
         objetos_piso.try_emplace(item, renderer, ruta);
@@ -472,11 +472,11 @@ void Interfaz::dibujar_aviso(const FarmTile& celda, const SDL2pp::Rect& camara) 
         SDL2pp::Rect producto(COLUMNAS_CALIDAD.at(ItemQuality::Base) * TAMANO_CUADRO_CULTIVO,
                               FILAS_CULTIVOS.at(celda.crop) * TAMANO_CUADRO_CULTIVO,
                               TAMANO_CUADRO_CULTIVO, TAMANO_CUADRO_CULTIVO);
-        globo.dibujar_icono(renderer, hoja_cultivos, producto, arriba, camara);
+        dibujador_globos.dibujar_icono(renderer, hoja_cultivos, producto, arriba, camara);
     } else if (celda.needsWater) {
-        globo.dibujar_icono(renderer, icono_regadera,
-                            SDL2pp::Rect(SDL2pp::Point(0, 0), icono_regadera.GetSize()), arriba,
-                            camara);
+        dibujador_globos.dibujar_icono(renderer, icono_regadera,
+                                       SDL2pp::Rect(SDL2pp::Point(0, 0), icono_regadera.GetSize()),
+                                       arriba, camara);
     }
 }
 
@@ -636,7 +636,7 @@ void Interfaz::dibujar_globos(const std::string& area, const SDL2pp::Rect& camar
         if (clave.first == EntityType::Player && controlador_nombres.tiene_nombre(clave.second)) {
             cabeza.y -= controlador_nombres.alto(escala);
         }
-        globo.dibujar(renderer, entidad.emote(), cabeza, camara);
+        dibujador_globos.dibujar(renderer, entidad.emote(), cabeza, camara);
     }
 }
 

@@ -1,13 +1,13 @@
-#ifndef GLOBO_H
-#define GLOBO_H
+#ifndef DIBUJADOR_GLOBOS_H
+#define DIBUJADOR_GLOBOS_H
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "common/game_dto.h"
 
-class Globo {
+class DibujadorGlobos {
 public:
-    explicit Globo(SDL2pp::Renderer& renderer);
+    explicit DibujadorGlobos(SDL2pp::Renderer& renderer);
     void dibujar(SDL2pp::Renderer& renderer, Emote emote, const SDL2pp::Point& cabeza,
                  const SDL2pp::Rect& camara);
     void dibujar_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,

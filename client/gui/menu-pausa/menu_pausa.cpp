@@ -6,6 +6,16 @@
 #include "client/gui/fondo/oscurecer_ventana.h"
 #include "client/gui/rutas.h"
 
+namespace {
+std::size_t vecina(std::size_t indice, bool hacia_abajo) {
+    std::size_t cantidad = BOTONES_PAUSA.size();
+    if (hacia_abajo) {
+        return (indice + 1) % cantidad;
+    }
+    return (indice + cantidad - 1) % cantidad;
+}
+}  // namespace
+
 MenuPausa::MenuPausa(SDL2pp::Renderer& renderer, Fuente& fuente_botones, Fuente& fuente_titulo):
         textura_boton(renderer, RUTA_BOTON_MENU),
         textura_deshabilitado(renderer, RUTA_BOTON_DESHABILITADO),
@@ -108,14 +118,10 @@ std::optional<std::size_t> MenuPausa::boton_en(const SDL2pp::Point& punto,
 }
 
 void MenuPausa::mover(bool hacia_abajo) {
-    std::size_t cantidad = BOTONES_PAUSA.size();
-    do {
-        if (hacia_abajo) {
-            seleccionada = (seleccionada + 1) % cantidad;
-        } else {
-            seleccionada = (seleccionada + cantidad - 1) % cantidad;
-        }
-    } while (!BOTONES_PAUSA[seleccionada].habilitado);
+    seleccionada = vecina(seleccionada, hacia_abajo);
+    while (!BOTONES_PAUSA[seleccionada].habilitado) {
+        seleccionada = vecina(seleccionada, hacia_abajo);
+    }
 }
 
 std::optional<OpcionPausa> MenuPausa::elegir() {

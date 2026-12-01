@@ -1,4 +1,4 @@
-#include "client/gui/sprites/cartel_nombre.h"
+#include "client/gui/nombres/cartel_nombre.h"
 
 void dibujar_cartel(SDL2pp::Renderer& renderer, CartelNombre& cartel, int centro_x, int arriba) {
     SDL2pp::Point tamano = cartel.letras.GetSize();

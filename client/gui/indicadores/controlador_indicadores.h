@@ -10,7 +10,7 @@
 
 #include "client/game/estado_juego.h"
 #include "client/gui/chat/fuente.h"
-#include "client/gui/sprites/cartel_nombre.h"
+#include "client/gui/nombres/cartel_nombre.h"
 #include "common/game_dto.h"
 
 struct Interactuable {
