@@ -18,11 +18,10 @@ Minimapa::Minimapa(SDL2pp::Renderer& renderer, GrillaMapa grilla):
 
 void Minimapa::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado,
                        const PlayerState& propio, ConstructorCapas& caras, int escala_hud) {
-    auto lugar = grilla.areas.find(propio.areaId);
-    if (lugar == grilla.areas.end()) {
+    if (!grilla.areas.contains(propio.areaId)) {
         return;
     }
-    const LugarArea& area = lugar->second;
+    const LugarArea& area = grilla.areas.at(propio.areaId);
     // Píxeles por casilla: el área entra entera en el tamaño máximo sin deformarse
     const float escala = std::min(
             static_cast<float>(ANCHO_MAXIMO_MINIMAPA * escala_hud) / static_cast<float>(area.ancho),
@@ -38,17 +37,19 @@ void Minimapa::dibujar(SDL2pp::Renderer& renderer, const EstadoJuego& estado,
     renderer.Copy(textura, SDL2pp::Rect(area.x, area.y, area.ancho, area.alto), adentro);
     // Una cara en el borde del área no se sale del marco
     renderer.SetClipRect(adentro);
-    recorrer_jugadores(estado.jugadores, propio.playerId,
-                       [&](const PlayerState& jugador, bool es_propio) {
-        std::optional<SDL_FPoint> casilla = jugador_en_grilla(grilla, jugador);
-        if (jugador.areaId != propio.areaId || !casilla) {
-            return;
+    for (const PlayerState* jugador: en_orden_de_dibujo(estado.jugadores, propio.playerId)) {
+        std::optional<SDL_FPoint> casilla = jugador_en_grilla(grilla, *jugador);
+        if (jugador->areaId != propio.areaId || !casilla) {
+            continue;
         }
-        dibujar_jugador_en_mapa(
-                renderer, caras, estado.info_jugadores, jugador.playerId,
-                SDL_FPoint{adentro.x + (casilla->x - area.x) * escala,
-                           adentro.y + (casilla->y - area.y) * escala},
-                (es_propio ? LADO_CARA_PROPIA_MINIMAPA : LADO_CARA_MINIMAPA) * escala_hud);
-    });
+        int lado = LADO_CARA_MINIMAPA * escala_hud;
+        if (jugador->playerId == propio.playerId) {
+            lado = LADO_CARA_PROPIA_MINIMAPA * escala_hud;
+        }
+        SDL_FPoint centro{adentro.x + (casilla->x - area.x) * escala,
+                          adentro.y + (casilla->y - area.y) * escala};
+        dibujar_jugador_en_mapa(renderer, caras, estado.info_jugadores, jugador->playerId, centro,
+                                lado);
+    }
     renderer.SetClipRect();
 }

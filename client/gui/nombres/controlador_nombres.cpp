@@ -38,11 +38,11 @@ void ControladorNombres::dibujar(
         const std::map<std::pair<EntityType, uint32_t>, EntidadGrafica>& entidades,
         const std::string& area, const SDL2pp::Rect& camara, int escala) {
     for (auto& [id, cartel]: nombres) {
-        auto entidad = entidades.find({EntityType::Player, id});
-        if (entidad == entidades.end() || entidad->second.area() != area) {
+        std::pair<EntityType, uint32_t> clave(EntityType::Player, id);
+        if (!entidades.contains(clave) || entidades.at(clave).area() != area) {
             continue;
         }
-        SDL2pp::Point cabeza = entidad->second.cabeza();
+        SDL2pp::Point cabeza = entidades.at(clave).cabeza();
         SDL2pp::Point punta((cabeza.x - camara.x) * escala,
                             (cabeza.y - SEPARACION_NOMBRE - camara.y) * escala);
         dibujar_cartel(renderer, cartel, punta.x, punta.y - cartel.letras.GetHeight());

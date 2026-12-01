@@ -300,7 +300,7 @@ PlayerInfo ClientProtocol::recvPlayerInfo() {
 void ClientProtocol::sendInteract() { ensure(sendGameOp(GameOp::Interact)); }
 
 void ClientProtocol::sendTyping(bool escribiendo) {
-    ensure(sendGameOp(GameOp::Typing) && baseProtocol.send_u8(escribiendo ? 1 : 0));
+    ensure(sendGameOp(GameOp::Typing) && baseProtocol.send_u8(static_cast<uint8_t>(escribiendo)));
 }
 
 void ClientProtocol::sendChat(const std::string& texto) {

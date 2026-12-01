@@ -32,8 +32,7 @@ void ControladorSonidos::sonar_recibidos(const InventoryState& inventario) {
                 cantidad += slot.quantity;
             }
         }
-        auto anterior = cantidades_anteriores.find(item);
-        if (anterior != cantidades_anteriores.end() && cantidad > anterior->second) {
+        if (cantidades_anteriores.contains(item) && cantidad > cantidades_anteriores.at(item)) {
             reproductor.reproducir(sonido);
         }
         cantidades_anteriores[item] = cantidad;

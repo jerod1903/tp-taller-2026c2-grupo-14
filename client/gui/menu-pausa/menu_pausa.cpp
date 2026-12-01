@@ -65,9 +65,10 @@ void MenuPausa::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point& tamano_
             SDL2pp::Point(tamano_ventana.x / 2, primero.y - SEPARACION_TITULO_PAUSA));
     for (std::size_t i = 0; i < BOTONES_PAUSA.size(); ++i) {
         const BotonPausa& datos = BOTONES_PAUSA[i];
-        const char* texto = datos.opcion == OpcionPausa::Musica && musica_apagada ?
-                                    TEXTO_PRENDER_MUSICA :
-                                    datos.texto;
+        const char* texto = datos.texto;
+        if (datos.opcion == OpcionPausa::Musica && musica_apagada) {
+            texto = TEXTO_PRENDER_MUSICA;
+        }
         SDL2pp::Rect rect = boton(i, tamano_ventana);
         SDL2pp::Point centro(rect.x + rect.w / 2, rect.y + rect.h / 2);
         if (!datos.habilitado) {
@@ -75,7 +76,10 @@ void MenuPausa::dibujar(SDL2pp::Renderer& renderer, const SDL2pp::Point& tamano_
             fuente_botones.dibujar_centrado(renderer, texto, COLOR_TEXTO_DESHABILITADO, centro);
             continue;
         }
-        Uint8 brillo = i == seleccionada ? BRILLO_SELECCIONADO : BRILLO_NO_SELECCIONADO;
+        Uint8 brillo = BRILLO_NO_SELECCIONADO;
+        if (i == seleccionada) {
+            brillo = BRILLO_SELECCIONADO;
+        }
         textura_boton.SetColorMod(brillo, brillo, brillo);
         renderer.Copy(textura_boton, SDL2pp::NullOpt, rect);
         fuente_botones.dibujar_centrado(renderer, texto, COLOR_TEXTO_BOTON, centro);
@@ -106,8 +110,11 @@ std::optional<std::size_t> MenuPausa::boton_en(const SDL2pp::Point& punto,
 void MenuPausa::mover(bool hacia_abajo) {
     std::size_t cantidad = BOTONES_PAUSA.size();
     do {
-        seleccionada = hacia_abajo ? (seleccionada + 1) % cantidad :
-                                     (seleccionada + cantidad - 1) % cantidad;
+        if (hacia_abajo) {
+            seleccionada = (seleccionada + 1) % cantidad;
+        } else {
+            seleccionada = (seleccionada + cantidad - 1) % cantidad;
+        }
     } while (!BOTONES_PAUSA[seleccionada].habilitado);
 }
 
