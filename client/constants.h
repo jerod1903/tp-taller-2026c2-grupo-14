@@ -303,7 +303,7 @@ inline constexpr SDL_Color COLOR_BARRA_ALTA = {120, 200, 60, 255};
 inline constexpr SDL_Color COLOR_BARRA_MEDIA = {230, 190, 50, 255};
 inline constexpr SDL_Color COLOR_BARRA_BAJA = {200, 60, 50, 255};
 
-// globo.cpp: el globito con el emote arriba de un personaje
+// dibujador_globos.cpp: el globito con el emote arriba de un personaje
 inline constexpr int SEPARACION_GLOBO = 1;
 inline constexpr int TAMANO_FUENTE_NOMBRE = 18;
 inline constexpr int SEPARACION_NOMBRE = 1;

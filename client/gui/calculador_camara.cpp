@@ -1,4 +1,4 @@
-#include "client/gui/calculadores/calculador_camara.h"
+#include "client/gui/calculador_camara.h"
 
 #include <SDL2/SDL.h>
 

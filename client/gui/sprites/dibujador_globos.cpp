@@ -1,4 +1,4 @@
-#include "client/gui/sprites/globo.h"
+#include "client/gui/sprites/dibujador_globos.h"
 
 #include "client/constants.h"
 #include "client/gui/rutas.h"
@@ -9,11 +9,11 @@ void pintar(SDL2pp::Renderer& renderer, const SDL_Color& color) {
 }
 }  // namespace
 
-Globo::Globo(SDL2pp::Renderer& renderer):
+DibujadorGlobos::DibujadorGlobos(SDL2pp::Renderer& renderer):
         puntos(renderer, RUTA_GLOBO_ESCRIBIENDO), leche(renderer, RUTA_ICONO_LECHE) {}
 
-void Globo::dibujar(SDL2pp::Renderer& renderer, Emote emote, const SDL2pp::Point& cabeza,
-                    const SDL2pp::Rect& camara) {
+void DibujadorGlobos::dibujar(SDL2pp::Renderer& renderer, Emote emote, const SDL2pp::Point& cabeza,
+                              const SDL2pp::Rect& camara) {
     SDL2pp::Point punta(cabeza.x - camara.x, cabeza.y - camara.y - SEPARACION_GLOBO);
     if (emote == Emote::Typing) {
         SDL2pp::Point tamano = puntos.GetSize();
@@ -25,9 +25,9 @@ void Globo::dibujar(SDL2pp::Renderer& renderer, Emote emote, const SDL2pp::Point
     }
 }
 
-void Globo::dibujar_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
-                          const SDL2pp::Rect& origen, const SDL2pp::Point& cabeza,
-                          const SDL2pp::Rect& camara) {
+void DibujadorGlobos::dibujar_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
+                                    const SDL2pp::Rect& origen, const SDL2pp::Point& cabeza,
+                                    const SDL2pp::Rect& camara) {
     SDL2pp::Point punta(cabeza.x - camara.x, cabeza.y - camara.y - SEPARACION_GLOBO);
     SDL2pp::Rect contenido(punta.x - origen.w / 2, punta.y - ALTO_PALITO - RELLENO_GLOBO - origen.h,
                            origen.w, origen.h);
@@ -35,7 +35,7 @@ void Globo::dibujar_icono(SDL2pp::Renderer& renderer, SDL2pp::Texture& textura,
     renderer.Copy(textura, origen, contenido);
 }
 
-void Globo::dibujar_ventanita(SDL2pp::Renderer& renderer, const SDL2pp::Rect& contenido) {
+void DibujadorGlobos::dibujar_ventanita(SDL2pp::Renderer& renderer, const SDL2pp::Rect& contenido) {
     SDL2pp::Rect caja(contenido.x - RELLENO_GLOBO, contenido.y - RELLENO_GLOBO,
                       contenido.w + 2 * RELLENO_GLOBO, contenido.h + 2 * RELLENO_GLOBO);
     int medio = caja.x + caja.w / 2;

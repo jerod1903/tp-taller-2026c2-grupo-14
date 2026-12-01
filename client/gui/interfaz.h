@@ -15,7 +15,7 @@
 #include "client/audio/controlador_sonidos.h"
 #include "client/game/entrada.h"
 #include "client/game/estado_juego.h"
-#include "client/gui/calculadores/calculador_camara.h"
+#include "client/gui/calculador_camara.h"
 #include "client/gui/chat/fuente.h"
 #include "client/gui/chat/panel_chat.h"
 #include "client/gui/comunidad/panel_comunidad.h"
@@ -34,8 +34,8 @@
 #include "client/gui/nombres/controlador_nombres.h"
 #include "client/gui/sprites/capa.h"
 #include "client/gui/sprites/constructor_capas.h"
+#include "client/gui/sprites/dibujador_globos.h"
 #include "client/gui/sprites/entidad_grafica.h"
-#include "client/gui/sprites/globo.h"
 #include "client/gui/sprites/pose.h"
 #include "common/game_dto.h"
 
@@ -132,7 +132,7 @@ private:
     PanelComunidad panel_comunidad;
     Hud hud;
     LectorEntrada lector;
-    Globo globo;
+    DibujadorGlobos dibujador_globos;
     TransicionArea transicion;
     std::optional<SDL2pp::Texture> congelado;
     std::string area_anterior;

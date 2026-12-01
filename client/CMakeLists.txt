@@ -55,17 +55,17 @@ target_sources(taller_client
     gui/lector_entrada.cpp
     gui/nombres/controlador_nombres.cpp
     gui/indicadores/controlador_indicadores.cpp
-    gui/calculadores/calculador_posicion.cpp
+    gui/sprites/calculador_posicion.cpp
     gui/sprites/animador_sprites.cpp
     gui/sprites/entidad_grafica.cpp
     gui/sprites/sprite.cpp
     gui/sprites/pose.cpp
     gui/sprites/golpe_herramienta.cpp
     gui/sprites/herramienta_en_mano.cpp
-    gui/sprites/globo.cpp
+    gui/sprites/dibujador_globos.cpp
     gui/sprites/constructor_capas.cpp
-    gui/sprites/cartel_nombre.cpp
-    gui/calculadores/calculador_camara.cpp
+    gui/nombres/cartel_nombre.cpp
+    gui/calculador_camara.cpp
     gui/mapa/mapa.cpp
     gui/mapa/transicion_area.cpp
     gui/mapa/noche.cpp
@@ -105,7 +105,7 @@ target_sources(taller_client
     game/estado_juego.h
     game/game_loop.h
     gui/interfaz.h
-    gui/calculadores/calculador_posicion.h
+    gui/sprites/calculador_posicion.h
     gui/sprites/animador_sprites.h
     gui/sprites/entidad_grafica.h
     gui/sprites/pose.h
@@ -113,11 +113,11 @@ target_sources(taller_client
     gui/sprites/constantes_golpe_herramienta.h
     gui/sprites/herramienta_en_mano.h
     gui/sprites/constantes_herramienta_en_mano.h
-    gui/sprites/globo.h
+    gui/sprites/dibujador_globos.h
     gui/sprites/capa.h
     gui/sprites/constructor_capas.h
-    gui/sprites/cartel_nombre.h
-    gui/calculadores/calculador_camara.h
+    gui/nombres/cartel_nombre.h
+    gui/calculador_camara.h
     gui/mapa/mapa.h
     gui/mapa/transicion_area.h
     gui/mapa/noche.h
