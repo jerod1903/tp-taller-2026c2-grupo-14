@@ -27,10 +27,11 @@ public:
     }
 };
 
-class NextToPlayer: public DecorationRule {
+class WithinReach: public DecorationRule {
 public:
     std::optional<std::string> reject(const DecorationRequest& request) const override {
-        if (!are_adjacent(request.player.get_position(), request.cell)) {
+        if (!are_within(request.player.get_position(), request.cell,
+                        ServerConstants::DECORATION_REACH)) {
             return ServerConstants::DECORATION_TOO_FAR;
         }
         return std::nullopt;
@@ -100,7 +101,7 @@ public:
 };
 
 const SelectedIsDecoration selected_is_decoration;
-const NextToPlayer next_to_player;
+const WithinReach within_reach;
 const FreeCell free_cell;
 const HasDecoration has_decoration;
 const ChestNotInUse chest_not_in_use;
@@ -111,13 +112,13 @@ const RoomInInventory room_in_inventory;
 
 const std::vector<const DecorationRule*>& placement_rules() {
     static const std::vector<const DecorationRule*> all = {&selected_is_decoration,
-                                                           &next_to_player, &free_cell};
+                                                           &within_reach, &free_cell};
     return all;
 }
 
 const std::vector<const DecorationRule*>& removal_rules() {
     static const std::vector<const DecorationRule*> all = {
-            &next_to_player, &has_decoration, &chest_not_in_use, &chest_empty, &room_in_inventory};
+            &within_reach, &has_decoration, &chest_not_in_use, &chest_empty, &room_in_inventory};
     return all;
 }
 
