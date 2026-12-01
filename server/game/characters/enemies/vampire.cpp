@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <vector>
+#include <atomic>
 
 #include "server/config/server_config.h"
 
@@ -32,8 +33,12 @@ Vampire::Vampire(uint32_t id, const Position& pos, Location& location,
         kind(kind) {}
 
 void Vampire::pair_with(Vampire& other) {
+    static std::atomic<uint32_t> next_pair_id{1};
+    const uint32_t pid = next_pair_id.fetch_add(1, std::memory_order_relaxed);
     partner = &other;
     other.partner = this;
+    set_pair_id(pid);
+    other.set_pair_id(pid);
 }
 
 void Vampire::partner_died() { frenzy = is_alive(); }

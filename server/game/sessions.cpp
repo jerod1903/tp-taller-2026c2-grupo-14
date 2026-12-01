@@ -16,10 +16,8 @@ void Sessions::add_player(uint32_t player_id, const GameMember& member,
                           std::shared_ptr<Outbox> outbox) {
     remove(player_id);
     world.spawn_player(player_id, member.characterName);
-    send(*outbox, LocationData{world_id, static_cast<uint16_t>(server_config().game.tick_rate),
-                               server_config().game.max_players,
-                               static_cast<uint16_t>(server_config().player.energy),
-                               static_cast<uint16_t>(server_config().player.health)});
+    send(*outbox, build_location_data(player_id));
+
     PlayerInfo info{player_id, member.characterName, member.appearance};
     for (const auto& [other_id, other]: players) {
         send(*outbox, other.info);
@@ -88,4 +86,18 @@ void Sessions::send(Outbox& outbox, const GameMessage& message) {
             Logger::debug("outbox llena: se descarta un mensaje");
         }
     } catch (const ClosedQueue&) {}
+}
+
+LocationData Sessions::build_location_data(uint32_t player_id) const {
+    const Player* character = const_cast<World&>(world).find_player(player_id);
+    const uint16_t max_energy = static_cast<uint16_t>(
+            character ? character->get_max_energy() : server_config().player.energy);
+    const uint16_t max_health = static_cast<uint16_t>(
+            character ? character->get_max_health() : server_config().player.health);
+    return LocationData{world_id, static_cast<uint16_t>(server_config().game.tick_rate),
+                        server_config().game.max_players, max_energy, max_health};
+}
+
+void Sessions::send_location_data(uint32_t player_id) {
+    send_to(player_id, build_location_data(player_id));
 }

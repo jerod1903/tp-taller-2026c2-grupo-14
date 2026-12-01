@@ -14,6 +14,7 @@ inline const char* const RUTA_FUENTE = TALLER_ASSETS_DIR "/Fonts/m6x11plus.ttf";
 inline const char* const RUTA_GLOBO_ESCRIBIENDO = TALLER_ASSETS_DIR "/Misc/expression_chat.png";
 inline const char* const RUTA_ICONO_LECHE = TALLER_ASSETS_DIR "/Farm/Animals/milk.png";
 inline const char* const RUTA_ICONO_REGADERA = TALLER_ASSETS_DIR "/Misc/watering_can.png";
+inline const char* const RUTA_PAQUETE_RECOMPENSA = TALLER_ASSETS_DIR "/Misc/basket.png";
 
 inline const char* const RUTA_CARTELES_HUD =
         TALLER_ASSETS_DIR "/Menu/botones/botones_madera_enlazados.png";

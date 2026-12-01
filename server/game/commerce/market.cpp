@@ -77,7 +77,7 @@ TradeReply Market::trade(Player& player, const std::string& command) {
     std::string amount;
     words >> action >> product >> amount;
     if (action == CATALOG_COMMAND) {
-        return reply(*merchant, merchant->catalog());
+        return reply(*merchant, merchant->catalog(sale_today));
     }
     if (action != BUY_COMMAND && action != SELL_COMMAND) {
         return reply(*merchant, merchant->greeting());
@@ -126,9 +126,11 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
                        int quantity) {
     const Offer* offer = merchant.find_sold(name);
     if (offer == nullptr) {
-        return reply(merchant, "No vendo " + name + ". " + merchant.catalog());
+        return reply(merchant, "No vendo " + name + ". " + merchant.catalog(sale_today));
     }
-    int total = offer->price * quantity;
+    const int unit_price =
+            sale_today ? offer->price / ServerConstants::SALE_BUY_DIVISOR : offer->price;
+    int total = unit_price * quantity;
     if (player.get_gold() < total) {
         return reply(merchant, "Son " + std::to_string(total) + " monedas y no te alcanza");
     }
@@ -155,7 +157,7 @@ TradeReply Market::sell(Player& player, const Merchant& merchant, const std::str
                         int quantity) {
     const Offer* offer = merchant.find_bought(name);
     if (offer == nullptr) {
-        return reply(merchant, "No compro " + name + ". " + merchant.catalog());
+        return reply(merchant, "No compro " + name + ". " + merchant.catalog(sale_today));
     }
     int total = offer->price * quantity;
     bool inventory_changed = false;
@@ -173,14 +175,35 @@ TradeReply Market::sell(Player& player, const Merchant& merchant, const std::str
         total = 0;
         for (const auto& [quality, amount]: player.take(item, quantity)) {
             total += static_cast<int>(std::lround(
-                    offer->price * amount *
-                    ServerConstants::QUALITY_PRICE_MULTIPLIER.at(quality)));
+                    offer->price * amount * ServerConstants::QUALITY_PRICE_MULTIPLIER.at(quality)));
         }
         inventory_changed = true;
+    }
+    if (sale_today) {
+        total *= ServerConstants::SALE_SELL_MULTIPLIER;
     }
     player.add_gold(total);
     return reply(merchant, "¡Gracias! Te pago " + std::to_string(total) + " monedas",
                  inventory_changed);
+}
+
+void Market::grant_animal(Player& player, AnimalKind kind) {
+    if (farm.add_animal(kind, animal_spawn)) {
+        return;
+    }
+    int price = kind == AnimalKind::Cow ? server_config().animals.cow.price :
+                                          server_config().animals.chicken.price;
+    player.add_gold(price);
+}
+
+void Market::schedule_sale() {
+    sale_tomorrow = true;
+}
+
+bool Market::start_new_day() {
+    sale_today = sale_tomorrow;
+    sale_tomorrow = false;
+    return sale_today;
 }
 
 std::vector<InteractionSpot> Market::merchant_spots() const {

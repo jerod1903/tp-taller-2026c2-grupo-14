@@ -107,6 +107,10 @@ target_sources(taller_server
     persistence/in_memory_game_store.cpp
     persistence/file_game_store.cpp
     persistence/toml_saves.cpp
+    game/community/community_center.cpp
+    game/interactions/donate_to_bundle.cpp
+    game/cheats/bundle_cheat.cpp
+    game/interactions/pick_up_parcel.cpp
     PUBLIC
     # .h files
     consts.h
@@ -228,4 +232,10 @@ target_sources(taller_server
     persistence/file_game_store.h
     persistence/saved_game.h
     persistence/toml_saves.h
+    game/commands/player_community.h
+    game/community/community_center.h
+    game/community/combat_tracker.cpp
+    game/interactions/donate_to_bundle.h
+    game/cheats/bundle_cheat.h
+    game/interactions/pick_up_parcel.h
     )

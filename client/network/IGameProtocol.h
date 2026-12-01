@@ -10,7 +10,7 @@
 using ServerGameMessage =
         std::variant<LocationData, Snapshot, GameEnded, PlayerInfo, InventoryState, ChatMessage,
                      FarmState, CabinState, DungeonState, DayEnded, ChestState, GameCompleted,
-                     InteractionSpots>;
+                     CommunityState, InteractionSpots, RewardParcelState>;
 
 
 // Lo que la partida necesita del servidor: un send por cada accion del jugador y el recv de lo que

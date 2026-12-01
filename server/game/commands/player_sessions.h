@@ -26,6 +26,9 @@ public:
     // El id del jugador conectado cuyo personaje se llama así; nullopt si no hay ninguno.
     virtual std::optional<uint32_t> find_player_by_name(const std::string& character_name) = 0;
 
+    // Reenvía LocationData con la vida y energía máximas actuales del jugador (para el HUD).
+    virtual void send_location_data(uint32_t player_id) = 0;
+
     virtual ~PlayerSessions() = default;
 };
 

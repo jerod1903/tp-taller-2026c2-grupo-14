@@ -200,8 +200,7 @@ TEST_F(ServerProtocolTest, RecvChatClosedWithoutDataIsNullopt) {
 }
 
 TEST_F(ServerProtocolTest, ChatMessageGoesWithItsTagKindAuthorTextAndRecipient) {
-    ASSERT_TRUE(
-            server->send_chat_message(ChatMessage{ChatKind::Private, "Ana", "vamos?", "dipa"}));
+    ASSERT_TRUE(server->send_chat_message(ChatMessage{ChatKind::Private, "Ana", "vamos?", "dipa"}));
     EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(GameMsg::ChatMessage));
     EXPECT_EQ(client->recv_u8(), static_cast<uint8_t>(ChatKind::Private));
     EXPECT_EQ(client->recv_string(), std::optional<std::string>("Ana"));
@@ -293,6 +292,37 @@ TEST_F(ServerProtocolTest, InventoryStateGoesWithSelectedSlotAndEachSlot) {
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(ItemType::Potato)));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(4));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(ItemQuality::Base)));
+}
+
+TEST_F(ServerProtocolTest, CommunityStateGoesWithBundlesRequirementsAndCombatProgress) {
+    const CommunityState state{
+            {{BundleId::Metals, false, {{ItemType::Coal, 10}, {ItemType::GoldOre, 3}}, 0},
+             {BundleId::Money, true, {}, 10000}},
+            CombatProgress{2, 3, true, false, true},
+    };
+    ASSERT_TRUE(server->send_community_state(state));
+    expect_msg(GameMsg::CommunityState);
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(2));
+    // Bundle 0: Metals
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(BundleId::Metals)));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(2));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(ItemType::Coal)));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(10));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(ItemType::GoldOre)));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(3));
+    EXPECT_EQ(client->recv_u32(), std::optional<uint32_t>(0));
+    // Bundle 1: Money
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(static_cast<uint8_t>(BundleId::Money)));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
+    EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(0));
+    EXPECT_EQ(client->recv_u32(), std::optional<uint32_t>(10000));
+    // CombatProgress
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(2));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(3));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(1));
 }
 
 TEST_F(ServerProtocolTest, InteractionSpotsGoWithEachSpotAndTheReachOfEachKind) {

@@ -15,13 +15,13 @@ enum class GameOp : uint8_t {
     Move = 0x01,
     LeaveGame = 0x02,  // sin payload
     SelectSlot = 0x03,
-    Chat = 0x04,           // payload: string con el texto tal cual lo escribio el jugador
-    Interact = 0x05,       // sin payload: el servidor decide con que interactua (ordeñar, cosechar)
-    Typing = 0x06,         // payload: u8, 1 si abrio el chat y 0 si lo cerro
-    EnterPortal = 0x07,    // sin payload: cruza la puerta que el jugador tiene al alcance
-    Click = 0x08,          // payload: u16 x, u16 y, la celda clickeada; ahí usa el ítem elegido
-    Invite = 0x09,         // sin payload: pide el código de invitación; llega por el chat
-    DayReady = 0x0A,       // sin payload: dio el Ok para pasar al día siguiente
+    Chat = 0x04,         // payload: string con el texto tal cual lo escribio el jugador
+    Interact = 0x05,     // sin payload: el servidor decide con que interactua (ordeñar, cosechar)
+    Typing = 0x06,       // payload: u8, 1 si abrio el chat y 0 si lo cerro
+    EnterPortal = 0x07,  // sin payload: cruza la puerta que el jugador tiene al alcance
+    Click = 0x08,        // payload: u16 x, u16 y, la celda clickeada; ahí usa el ítem elegido
+    Invite = 0x09,       // sin payload: pide el código de invitación; llega por el chat
+    DayReady = 0x0A,     // sin payload: dio el Ok para pasar al día siguiente
     ChestTransfer = 0x0B,  // payload: u8 side (ChestSide), u8 slot: pasa esa pila entera al otro
     CloseChest = 0x0C,     // sin payload: cerró el panel del cofre
     ChestSplit = 0x0D,     // payload: u8 side, u8 slot: pasa la mitad al primer slot vacío
@@ -52,7 +52,9 @@ enum class GameMsg : uint8_t {
     DayEnded,
     ChestState,
     GameCompleted,
+    CommunityState,
     InteractionSpots,
+    RewardParcelState,
 };
 
 // El mundo de la partida, cuántos Snapshots por segundo manda el servidor, el máximo de jugadores
@@ -312,9 +314,73 @@ struct DungeonState {
     bool operator==(const DungeonState&) const = default;
 };
 
+// Cada uno de los 5 sets del centro comunitario.
+enum class BundleId : uint8_t {
+    Crops = 0,
+    Metals = 1,
+    Animals = 2,
+    Money = 3,
+    Combat = 4,
+};
+
+// Un ítem pedido por un set (por ej. 10 carbón o 3 frutillas).
+struct BundleRequirement {
+    ItemType item;
+    uint16_t quantity;
+
+    bool operator==(const BundleRequirement&) const = default;
+};
+
+// Estado de un set para el panel: en los sets de entrega trae `items` o `minGold`; el progreso
+// individual de Combat viaja en CommunityState::combat.
+struct BundleState {
+    BundleId id;
+    bool completed = false;
+    std::vector<BundleRequirement> items = {};
+    uint32_t minGold = 0;  // > 0 solo en Money: hay que tener más de esto para donar
+
+    bool operator==(const BundleState&) const = default;
+};
+
+// Progreso individual del jugador en los 4 logros del set de combate.
+struct CombatProgress {
+    uint8_t skeletonStreak = 0;  // salas consecutivas matando al menos un esqueleto
+    uint8_t skeletonTarget = 3;
+    bool vampirePair = false;
+    bool orcGroup = false;
+    bool skullSurvived = false;
+
+    bool operator==(const CombatProgress&) const = default;
+};
+
+// Estado del centro comunitario para un jugador: los 5 sets y su progreso propio en combate.
+// Se manda completo al entrar y cada vez que cambia algo.
+// En el cable: tag GameMsg::CommunityState, u16 cantidad de sets y, por cada set, u8 id,
+// u8 completed, u16 cantidad de items (u8 item, u16 quantity) y u32 minGold; después
+// CombatProgress: u8 skeletonStreak, u8 skeletonTarget, u8 vampirePair, u8 orcGroup,
+// u8 skullSurvived.
+struct CommunityState {
+    std::vector<BundleState> bundles = {};
+    CombatProgress combat{};
+
+    bool operator==(const CommunityState&) const = default;
+};
+
+// Paquete de recompensas del centro comunitario en la granja para este jugador (cuando no le
+// entraron todas en el inventario). Llega al entrar y cada vez que aparece, cambia o se vacía.
+// En el cable: tag GameMsg::RewardParcelState, u8 present, areaId, u16 x, u16 y.
+struct RewardParcelState {
+    bool present = false;
+    std::string areaId = "";
+    uint16_t x = 0;
+    uint16_t y = 0;
+
+    bool operator==(const RewardParcelState&) const = default;
+};
+
 // Con qué puede interactuar el jugador: una puerta (se cruza con la X), un comerciante (se le habla
 // con un click), un cofre (se abre con la E) o una cama (se duerme en ella).
-enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed };
+enum class InteractionKind : uint8_t { Door, Merchant, Chest, Bed, RewardParcel };
 
 struct InteractionSpot {
     std::string areaId;

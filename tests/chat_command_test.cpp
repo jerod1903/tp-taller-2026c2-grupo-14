@@ -132,3 +132,29 @@ TEST(ChatCommandTest, TheFinishCheatTellsEveryoneTheGameIsCompleted) {
     EXPECT_TRUE(std::holds_alternative<GameCompleted>(context.broadcasted[0]));
     EXPECT_TRUE(context.sent.empty());
 }
+
+TEST(ChatCommandTest, AddGoldCheatSupportsMoreThanTenThousandGold) {
+    FakeGameContext context;
+    say(context, "$add_gold 10001");
+    EXPECT_EQ(context.player.get_gold(), 10001);
+}
+
+TEST(ChatCommandTest, BundleCheatCompletesSingleBundleAndAllBundles) {
+    FakeGameContext context;
+    say(context, "$bundle crops");
+    say(context, "$bundle combate");
+    EXPECT_EQ(context.completed_bundles, (std::vector<BundleId>{BundleId::Crops, BundleId::Combat}));
+
+    context.completed_bundles.clear();
+    say(context, "$bundle all");
+    EXPECT_EQ(context.completed_bundles.size(), ALL_BUNDLES.size());
+}
+
+TEST(ChatCommandTest, BundleCheatWithInvalidPayloadShowsUsage) {
+    FakeGameContext context;
+    say(context, "$bundle");
+    say(context, "$bundle fruta");
+    EXPECT_TRUE(context.completed_bundles.empty());
+    ASSERT_EQ(context.sent.size(), 2u);
+    EXPECT_EQ(chat_of(context.sent[0].second).kind, ChatKind::System);
+}

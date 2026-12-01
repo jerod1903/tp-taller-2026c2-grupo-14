@@ -1,5 +1,6 @@
 #include "server/game/cheats/lose_gold_cheat.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "server/config/server_config.h"
@@ -11,5 +12,5 @@ void LoseGoldCheat::apply(Player& player, GameContext& context, const std::strin
         tell(player, context, "Uso: $lose_gold [cantidad]");
         return;
     }
-    player.spend_gold(*gold);
+    player.spend_gold(std::min(*gold, player.get_gold()));
 }

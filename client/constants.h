@@ -325,6 +325,7 @@ inline const std::map<InteractionKind, Indicador> INDICADORES = {
         {InteractionKind::Merchant, {"Click", "hablar", 2}},
         {InteractionKind::Chest, {"E", "abrir", 1}},
         {InteractionKind::Bed, {"", "Dormir", 1}},
+        {InteractionKind::RewardParcel, {"E", "recoger", 1}},
 };
 inline const Indicador INDICADOR_DORMIR_SOLO = {"E", "dormir", 1};
 inline constexpr int RELLENO_GLOBO = 2;

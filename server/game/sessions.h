@@ -23,9 +23,10 @@ public:
     void remove_player(uint32_t player_id) override;
 
     void send_to(uint32_t player_id, const GameMessage& message) override;
+    void send_location_data(uint32_t player_id) override;
     void broadcast(const GameMessage& message) override;
     std::optional<uint32_t> find_player_by_name(const std::string& character_name) override;
-
+    
 private:
     struct ConnectedPlayer {
         std::shared_ptr<Outbox> outbox;
@@ -40,6 +41,8 @@ private:
     void remove(uint32_t player_id);
     // Con la outbox llena o cerrada el mensaje se descarta: la partida nunca se bloquea.
     static void send(Outbox& outbox, const GameMessage& message);
+
+    LocationData build_location_data(uint32_t player_id) const;
 };
 
 #endif  // SESSIONS_H

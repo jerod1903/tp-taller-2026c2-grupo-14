@@ -1,6 +1,7 @@
 #include "server/game/characters/player.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <string>
 #include <utility>
@@ -36,9 +37,20 @@ int Player::get_gold() const { return gold; }
 
 int Player::get_energy() const { return energy; }
 
-void Player::add_gold(int amount) { if (amount > 0) { gold += amount; } }
+int Player::get_max_health() const { return max_health; }
 
-void Player::spend_gold(int amount) { if (amount > 0) { gold = std::max(0, gold - amount); } }
+int Player::get_max_energy() const { return max_energy; }
+
+void Player::boost_max_stats(float fraction) {
+    int extra_health = static_cast<int>(std::lround(max_health * fraction));
+    int extra_energy = static_cast<int>(std::lround(max_energy * fraction));
+    max_health += extra_health;
+    max_energy += extra_energy;
+    health += extra_health;
+    energy += extra_energy;
+}
+
+void Player::add_gold(int amount) { gold = std::max(0, gold + amount); }
 
 void Player::spend_energy(int amount) { energy = std::max(0, energy - amount); }
 
@@ -84,6 +96,7 @@ std::optional<int> Player::strike(Enemy& target) {
 void Player::show_action() { attacking_left = server_config().player.attack_time; }
 
 void Player::take_damage(int amount) {
+    ++hurt_total;
     Creature::take_damage(amount);
     if (is_alive()) {
         hurt_left = server_config().player.hurt_time;
@@ -126,7 +139,12 @@ void Player::select_inventory_slot(uint8_t slot) { inventory.select_slot(slot); 
 InventoryState Player::get_inventory_state() const { return inventory.get_state(); }
 
 SavedPlayer Player::saved() const {
-    return SavedPlayer{gold, health, energy, inventory.get_state()};
+    return SavedPlayer{gold,
+                       health,
+                       energy,
+                       inventory.get_state(),
+                       pending,
+                       reward_pack_inventory.get_state().slots};
 }
 
 void Player::restore(const SavedPlayer& saved) {
@@ -134,6 +152,10 @@ void Player::restore(const SavedPlayer& saved) {
     health = saved.health;
     energy = saved.energy;
     inventory.restore(saved.inventory);
+    pending |= saved.pending;
+    if (!saved.reward_pack.empty()) {
+        reward_pack_inventory.restore(InventoryState{0, saved.reward_pack});
+    }
 }
 
 void Player::set_typing(bool typing) { this->typing = typing; }
@@ -165,3 +187,44 @@ uint8_t Player::give_slot_to(uint8_t slot, Player& other) {
 }
 
 bool Player::split_slot(uint8_t slot) { return inventory.split_slot(slot); }
+
+
+bool Player::spend_gold(int amount) {
+    if (amount <= 0 || amount > gold) {
+        return false;
+    }
+    gold -= amount;
+    return true;
+}
+
+int Player::count(ItemType item, ItemQuality quality) const {
+    return inventory.count(item, quality);
+}
+
+void Player::take(ItemType item, ItemQuality quality, int quantity) {
+    inventory.remove(item, quality, quantity);
+}
+
+void Player::add_pending(uint32_t mask) { pending |= mask; }
+
+uint32_t Player::take_pending() {
+    uint32_t mask = pending;
+    pending = 0;
+    return mask;
+}
+
+bool Player::has_pending() const { return pending != 0; }
+
+uint32_t Player::hurt_count() const { return hurt_total; }
+
+
+void Player::receive_or_reward_pack(ItemType item, uint8_t quantity) {
+    uint8_t left = receive(item, quantity);
+    if (left > 0) {
+        reward_pack_inventory.add(item, left);
+    }
+}
+
+Inventory& Player::reward_pack() { return reward_pack_inventory; }
+
+const Inventory& Player::reward_pack() const { return reward_pack_inventory; }

@@ -12,6 +12,7 @@
 #include "server/game/characters/player.h"
 #include "server/game/commands/game_context.h"
 #include "server/game/commands/player_commerce.h"
+#include "server/game/commands/player_community.h"
 #include "tests/world_helpers.h"
 
 // GameContext sin Game: tiene un jugador ya conectado y anota lo que le piden los comandos.
@@ -26,6 +27,7 @@ class FakeGameContext:
         public PlayerDay,
         public PlayerStorage,
         public PlayerGifts,
+        public PlayerCommunity, 
         public PlayerDecoration {
 public:
     static constexpr uint32_t PLAYER_ID = 7;
@@ -165,7 +167,35 @@ public:
     std::optional<ChatMessage> greeting;
     // Los comandos que recibió trade y lo que contesta.
     std::vector<std::string> commands;
+    
     TradeReply trade_reply{ChatMessage{ChatKind::Merchant, "Marnie", "ok"}, false};
+
+    std::vector<BundleId> completed_bundles;
+
+    PlayerCommunity& community() override { return *this; }
+
+    const Outcome& donate(Player&) override { return Outcome::not_here(); }
+    
+    const Outcome& pick_up_parcel(Player&) override { return Outcome::not_here(); }
+
+    void claim_pending(Player&) override {}
+    
+    bool complete_bundle(Player&, BundleId id) override {
+        completed_bundles.push_back(id);
+        return true;
+    }
+
+    std::vector<uint32_t> community_state_sent_to;
+
+    void send_state(uint32_t player_id) override { community_state_sent_to.push_back(player_id); }
+    
+    const Player* tracked_player = nullptr;
+
+    void send_location_data(uint32_t player_id) override {
+        uint16_t max_en = tracked_player ? static_cast<uint16_t>(tracked_player->get_max_energy()) : 100;
+        uint16_t max_hp = tracked_player ? static_cast<uint16_t>(tracked_player->get_max_health()) : 100;
+        send_to(player_id, LocationData{"fake", 30, 4, max_en, max_hp});
+    }
 };
 
 #endif  // FAKE_GAME_CONTEXT_H

@@ -37,6 +37,7 @@ inline const char* const SHEET_CRATE = "Misc/spr_deco_crate_01.png";
 inline const char* const SHEET_FLOWERS = "Misc/spr_deco_flowers_house_02.png";
 inline const char* const SHEET_FARM_OBJECTS = "Farm/Environment/objects_01_16x16.png";
 inline const char* const SHEET_BASKET = "Misc/basket.png";
+inline const char* const SHEET_SWORD = "Misc/sword.png";
 
 struct SpriteRect {
     int x;
@@ -165,6 +166,7 @@ inline const std::map<ElementType, ElementSprite> ELEMENT_SPRITES = {
         {ElementType::MetalsBundle, {SHEET_ORE, {4, 98, 26, 25}, false}},  // piedra con oro
         {ElementType::AnimalBundle, {SHEET_BASKET, {0, 0, 12, 12}, false}},
         {ElementType::MoneyBundle, {SHEET_FARM_OBJECTS, {2, 50, 12, 13}, false}},  // bolsa
+        {ElementType::CombatBundle, {SHEET_SWORD, {0, 0, 16, 16}, false}},
 };
 
 }  // namespace stardew::maps

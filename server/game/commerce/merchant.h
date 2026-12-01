@@ -34,7 +34,7 @@ public:
     // El saludo, con los comandos que reconoce.
     std::string greeting() const;
     // "Vendo: vaca (80), gallina (20). Compro: vaca (40), gallina (10)."
-    std::string catalog() const;
+    std::string catalog(bool sale = false) const;
 
 private:
     std::string name;

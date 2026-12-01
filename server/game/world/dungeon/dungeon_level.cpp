@@ -66,9 +66,13 @@ DungeonLevel::DungeonLevel(std::string name, Grid grid, int depth, uint32_t seed
 int DungeonLevel::get_depth() const { return depth; }
 
 void DungeonLevel::spawn(std::unique_ptr<Enemy> enemy) {
+    enemy->set_level_depth(depth);
     add_entity(*enemy);
     enemies.push_back(std::move(enemy));
 }
+
+uint32_t DungeonLevel::new_group_id() { return groups_made++; }
+
 
 void DungeonLevel::spawn(std::unique_ptr<Trap> trap) {
     add_entity(*trap);

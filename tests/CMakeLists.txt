@@ -44,6 +44,7 @@ target_sources(taller_tests
     market_test.cpp
     select_slot_command_test.cpp
     pickaxe_test.cpp
+    community_center_test.cpp
     # Código del servidor bajo test (sin main.cpp)
     ../server/config/server_config.cpp
     ../server/game/characters/animals/animal.cpp
@@ -114,6 +115,8 @@ target_sources(taller_tests
     ../server/game/tools/watering_can.cpp
     ../server/game/tools/pickaxe.cpp
     ../server/game/cheats/cheat.cpp
+    ../server/game/cheats/cheat.cpp
+    ../server/game/cheats/bundle_cheat.cpp
     ../server/game/cheats/seeds_cheat.cpp
     ../server/game/cheats/add_gold_cheat.cpp
     ../server/game/cheats/lose_gold_cheat.cpp
@@ -146,6 +149,10 @@ target_sources(taller_tests
     ../server/persistence/in_memory_game_store.cpp
     ../server/persistence/file_game_store.cpp
     ../server/persistence/toml_saves.cpp
+    ../server/game/community/community_center.cpp
+    ../server/game/community/combat_tracker.cpp
+    ../server/game/interactions/donate_to_bundle.cpp
+    ../server/game/interactions/pick_up_parcel.cpp
     # Código del cliente bajo test (sin Qt)
     ../client/config/client_config.cpp
     ../client/network/ClientProtocol.cpp

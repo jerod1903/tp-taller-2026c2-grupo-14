@@ -10,6 +10,7 @@
 
 #include "common/logger.h"
 #include "server/config/server_config.h"
+#include "server/consts.h"
 #include "server/game/snapshot_builder.h"
 #include "server/game/world/world_builder.h"
 
@@ -30,7 +31,8 @@ Game::Game(std::string world_id, const stardew::maps::MapDefinition& map, uint32
         gift_offers(*world),
         decorations(*world, chests),
         player_sessions(std::move(world_id), *world,
-                        SnapshotBuilder::interaction_spots(*world, market)) {
+                        SnapshotBuilder::interaction_spots(*world, market)),
+        community_center(build_community_center(*world, market, player_sessions)) {
     if (saved) {
         world->restore(*saved);
     }
@@ -50,6 +52,14 @@ void Game::run() {
     try {
         while (should_keep_running()) {
             process_events();
+
+            for (const auto& [player_id, player]: world->get_players()) {
+                static_cast<void>(player_id);
+                if (player->has_pending()) {
+                    community_center.claim_pending(*player);
+                }
+            }
+
             for (uint32_t player_id: chests.close_unreachable()) {
                 player_sessions.send_to(player_id, ChestState{});
             }
@@ -60,6 +70,12 @@ void Game::run() {
                 open_vote();
             }
             ++tick;
+            
+            for (const World::EnemyKill& kill: world->drain_kills()) {
+                community_center.on_enemy_killed(kill);
+            }
+            community_center.update_combat();
+
             broadcast_snapshot();
             if (world->get_farm().take_changes()) {
                 player_sessions.broadcast(SnapshotBuilder::farm_state(world->get_farm()));
@@ -98,6 +114,8 @@ void Game::process_events() {
         }
     }
 }
+
+PlayerCommunity& Game::community() { return community_center; }
 
 PlayerSessions& Game::sessions() { return player_sessions; }
 
@@ -149,6 +167,10 @@ void Game::update_vote() {
     if (vote->is_done()) {
         vote.reset();
         world->start_new_day();
+        if (market.start_new_day()) {
+            player_sessions.broadcast(
+                    ChatMessage{ChatKind::System, "", ServerConstants::MONEY_SALE_DAY});
+        }
         save();
     }
 }

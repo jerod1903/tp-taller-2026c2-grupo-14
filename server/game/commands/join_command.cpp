@@ -7,4 +7,5 @@ JoinCommand::JoinCommand(uint32_t player_id, GameMember member, std::shared_ptr<
 
 void JoinCommand::execute(GameContext& context) {
     context.sessions().add_player(player_id, member, outbox);
+    context.community().send_state(player_id);
 }

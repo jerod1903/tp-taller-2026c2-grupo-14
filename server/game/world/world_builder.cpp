@@ -392,3 +392,33 @@ Market build_market(const maps::MapDefinition& map, World& world) {
     return Market(world.get_town().get_market(), std::move(merchants), world.get_farm(),
                   spawn_of(map, farm_area, world.get_farm()));
 }
+
+
+CommunityCenter build_community_center(World& world, Market& market, PlayerSessions& sessions) {
+    std::vector<BundleStation> stations;
+    for (const maps::MapElement& element: community_center_interior().elements) {
+        if (!element.type) {
+            continue;
+        }
+        switch (*element.type) {
+            case maps::ElementType::CropsBundle:
+                stations.push_back(BundleStation{BundleId::Crops, cells_of(element)});
+                break;
+            case maps::ElementType::MetalsBundle:
+                stations.push_back(BundleStation{BundleId::Metals, cells_of(element)});
+                break;
+            case maps::ElementType::AnimalBundle:
+                stations.push_back(BundleStation{BundleId::Animals, cells_of(element)});
+                break;
+            case maps::ElementType::MoneyBundle:
+                stations.push_back(BundleStation{BundleId::Money, cells_of(element)});
+                break;
+            case maps::ElementType::CombatBundle:
+                stations.push_back(BundleStation{BundleId::Combat, cells_of(element)});
+                break;
+            default:
+                break;
+        }
+    }
+    return CommunityCenter(world, market, sessions, std::move(stations));
+}

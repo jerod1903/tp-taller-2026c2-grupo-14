@@ -72,6 +72,8 @@ private:
     std::vector<PlacedDecoration> recvDecorations();
     DungeonState recvDungeonState();
     DayEnded recvDayEnded();
+    CommunityState recvCommunityState();
+    RewardParcelState recvRewardParcelState();
 
     BaseProtocol baseProtocol;
 };

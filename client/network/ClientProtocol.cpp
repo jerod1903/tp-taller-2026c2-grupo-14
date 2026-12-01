@@ -189,8 +189,12 @@ ServerGameMessage ClientProtocol::recvGameMessage() {
             return recvChestState();
         case GameMsg::GameCompleted:
             return GameCompleted{};
+        case GameMsg::CommunityState:
+            return recvCommunityState();
         case GameMsg::InteractionSpots:
             return recvInteractionSpots();
+        case GameMsg::RewardParcelState:
+            return recvRewardParcelState();    
     }
     throw std::runtime_error("mensaje de partida desconocido");
 }
@@ -434,4 +438,38 @@ ChestState ClientProtocol::recvChestState() {
     chest.open = ensure(baseProtocol.recv_u8()) != 0;
     chest.slots = recvSlots();
     return chest;
+}
+
+CommunityState ClientProtocol::recvCommunityState() {
+    CommunityState state{};
+    uint16_t bundle_count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < bundle_count; ++i) {
+        BundleState bundle{};
+        bundle.id = static_cast<BundleId>(ensure(baseProtocol.recv_u8()));
+        bundle.completed = ensure(baseProtocol.recv_u8()) != 0;
+        uint16_t item_count = ensure(baseProtocol.recv_u16());
+        for (uint16_t j = 0; j < item_count; ++j) {
+            BundleRequirement req{};
+            req.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
+            req.quantity = ensure(baseProtocol.recv_u16());
+            bundle.items.push_back(req);
+        }
+        bundle.minGold = ensure(baseProtocol.recv_u32());
+        state.bundles.push_back(std::move(bundle));
+    }
+    state.combat.skeletonStreak = ensure(baseProtocol.recv_u8());
+    state.combat.skeletonTarget = ensure(baseProtocol.recv_u8());
+    state.combat.vampirePair = ensure(baseProtocol.recv_u8()) != 0;
+    state.combat.orcGroup = ensure(baseProtocol.recv_u8()) != 0;
+    state.combat.skullSurvived = ensure(baseProtocol.recv_u8()) != 0;
+    return state;
+}
+
+RewardParcelState ClientProtocol::recvRewardParcelState() {
+    RewardParcelState parcel{};
+    parcel.present = ensure(baseProtocol.recv_u8()) != 0;
+    parcel.areaId = ensure(baseProtocol.recv_string());
+    parcel.x = ensure(baseProtocol.recv_u16());
+    parcel.y = ensure(baseProtocol.recv_u16());
+    return parcel;
 }

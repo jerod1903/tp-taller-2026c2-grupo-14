@@ -199,12 +199,32 @@ protected:
             recv_cabin_state_body();
         } else if (tag == static_cast<uint8_t>(GameMsg::InteractionSpots)) {
             recv_interaction_spots_body();
+        } else if (tag == static_cast<uint8_t>(GameMsg::CommunityState)) {
+            recv_community_state_body();
         } else {
             return false;
         }
         return true;
     }
 
+   // Decodifica lo que manda ServerProtocol::send_community_state, sin el tag, y lo descarta.
+    void recv_community_state_body() {
+        uint16_t bundles = client->recv_u16().value_or(0);
+        for (uint16_t i = 0; i < bundles; ++i) {
+            client->recv_u8();  // id
+            client->recv_u8();  // completed
+            uint16_t items = client->recv_u16().value_or(0);
+            for (uint16_t j = 0; j < items; ++j) {
+                client->recv_u8();   // item
+                client->recv_u16();  // quantity
+            }
+            client->recv_u32();  // minGold
+        }
+        for (int field = 0; field < 5; ++field) {
+            client->recv_u8();  // CombatProgress (5 u8)
+        }
+    }
+         
     // Decodifica lo que manda ServerProtocol::send_farm_state, sin el tag, y lo descarta.
     void recv_farm_state_body() {
         client->recv_string();
@@ -374,7 +394,7 @@ protected:
         ASSERT_TRUE(client->send_u8(static_cast<uint8_t>(GameOp::LeaveGame)));
     }
 
-    // Descarta lo que estaba en camino hasta el GameEnded y devuelve su motivo.
+       // Descarta lo que estaba en camino hasta el GameEnded y devuelve su motivo.
     std::optional<EndReason> recv_game_ended() {
         std::optional<uint8_t> tag;
         while ((tag = client->recv_u8()) && skip_message(*tag)) {}

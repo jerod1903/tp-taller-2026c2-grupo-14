@@ -163,13 +163,25 @@ bool World::attack(Player& player, const Position& cell) {
     if (enemy == nullptr) {
         return false;
     }
+    const bool was_alive = enemy->is_alive();
     //  Pase de las monedas del enemigo a quien le pegó
     std::optional<int> gold = player.strike(*enemy);
     if (!gold) {
         return false;  // todavía no puede pegar
     }
     player.add_gold(*gold);
+    if (was_alive && !enemy->is_alive()) {
+        pending_kills.push_back(EnemyKill{player.get_id(), enemy->entity_type(),
+                                          enemy->level_depth(), enemy->pair_id(),
+                                          enemy->group_id(), enemy->get_id()});
+    }
     return true;
+}
+
+std::vector<World::EnemyKill> World::drain_kills() {
+    std::vector<EnemyKill> kills;
+    kills.swap(pending_kills);
+    return kills;
 }
 
 Movement& World::get_movement() { return movement; }
@@ -236,4 +248,16 @@ bool World::update(float dt) {
     }
     farm->update_time(clock.get_minute_of_day());
     return day_over;
+}
+
+
+void World::add_pending_reward(uint32_t mask) {
+    for (const auto* group: {&players, &away}) {
+        for (const auto& [player_id, player]: *group) {
+            player->add_pending(mask);
+        }
+    }
+    for (auto& [player_id, saved_player]: stored) {
+        saved_player.pending |= mask;
+    }
 }

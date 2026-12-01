@@ -35,6 +35,7 @@ Interfaz::Interfaz():
         hoja_cultivos(renderer, RUTA_HOJA_CULTIVOS),
         hoja_minerales(renderer, RUTA_HOJA_MINERALES),
         icono_regadera(renderer, RUTA_ICONO_REGADERA),
+        textura_paquete(renderer, RUTA_PAQUETE_RECOMPENSA),
         aspectos{{EntityType::Player, {&FORMATO_PERSONAJE, {}}},
                  {EntityType::Cow, {&FORMATO_VACA, {capa_animal(hoja_vaca, FORMATO_VACA)}}},
                  {EntityType::Chicken,
@@ -49,9 +50,10 @@ Interfaz::Interfaz():
         menu_pausa(renderer, fuente, fuente_titulo),
         pantalla_fin_del_dia(renderer, fuente, fuente_titulo),
         pantalla_juego_completado(renderer, fuente, fuente_titulo),
+        panel_comunidad(renderer, fuente, fuente_titulo),
         hud(renderer),
         lector(ventana, renderer, controlador_sonidos, menu_pausa, pantalla_fin_del_dia,
-               pantalla_juego_completado, panel_cofre, mapa_general),
+               pantalla_juego_completado, panel_cofre, panel_comunidad, mapa_general),
         globo(renderer),
         transicion(DURACION_TRANSICION) {
     for (const auto& [item, ruta]: RUTAS_ICONOS) {
@@ -300,6 +302,10 @@ std::vector<std::string> Interfaz::nombres_jugadores(const EstadoJuego& estado) 
 }
 
 void Interfaz::dibujar_pantallas(const EstadoJuego& estado) {
+    if (panel_comunidad.abierto()) {
+        panel_comunidad.dibujar(renderer, renderer.GetOutputSize(), estado.comunidad,
+                                escala_interfaz);
+    }
     if (estado.fin_del_dia) {
         pantalla_fin_del_dia.dibujar(renderer, renderer.GetOutputSize(), *estado.fin_del_dia,
                                      estado.listo_para_manana);
@@ -504,6 +510,9 @@ void Interfaz::dibujar_area(const EstadoJuego& estado, const EntidadGrafica& pro
     if (es_granja) {
         agregar_granja(estado.granja, sprites);
     }
+    if (estado.paquete_recompensa.present && estado.paquete_recompensa.areaId == area) {
+        agregar_paquete_recompensa(estado.paquete_recompensa, sprites);
+    }
     if (es_mina) {
         agregar_mina(estado.mina.at(area), sprites);
     }
@@ -635,4 +644,16 @@ void Interfaz::dibujar_avisos(const FarmState& granja, const SDL2pp::Rect& camar
     for (const FarmTile& celda: granja.tiles) {
         dibujar_aviso(celda, camara);
     }
+}
+
+void Interfaz::agregar_paquete_recompensa(const RewardParcelState& paquete,
+                                          std::vector<Sprite>& sprites) {
+    if (!paquete.present) {
+        return;
+    }
+    SDL2pp::Point tamano = textura_paquete.GetSize();
+    SDL2pp::Point esquina(paquete.x * TAMANO_TILE + (TAMANO_TILE - tamano.x) / 2,
+                          paquete.y * TAMANO_TILE + (TAMANO_TILE - tamano.y) / 2);
+    sprites.push_back(Sprite{&textura_paquete, SDL2pp::Rect(SDL2pp::Point(0, 0), tamano),
+                             SDL2pp::Rect(esquina, tamano)});
 }

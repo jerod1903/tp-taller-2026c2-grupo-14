@@ -78,3 +78,13 @@ x = 16
 y = 8
 width = 1
 height = 1
+
+[[elements]]
+id = "community-center-combat"
+area = "community_center"
+type = "combat_bundle"
+layer = "structure"
+x = 8
+y = 4
+width = 1
+height = 1

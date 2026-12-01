@@ -4,11 +4,14 @@
 #include <utility>
 #include <vector>
 
+#include "server/consts.h"
+
 namespace {
 
 constexpr const char* COMMANDS = "Comandos: /consultar_catalogo, /comprar <producto> <cantidad>, "
                                  "/vender <producto> <cantidad>";
 constexpr const char* NOTHING = "nada por ahora";
+constexpr const char* SALE_HEADER = "¡Hoy en oferta! ";
 constexpr char PLURAL = 's';
 
 const Offer* find_exact(const std::vector<Offer>& offers, const std::string& name) {
@@ -30,13 +33,14 @@ const Offer* find(const std::vector<Offer>& offers, const std::string& name) {
 }
 
 // "vaca (80), gallina (20)", o NOTHING si no hay ninguna.
-std::string list(const std::vector<Offer>& offers) {
+std::string list(const std::vector<Offer>& offers, int multiplier, int divisor) {
     if (offers.empty()) {
         return NOTHING;
     }
     std::string text;
     for (const Offer& offer: offers) {
-        text += (text.empty() ? "" : ", ") + offer.name + " (" + std::to_string(offer.price) + ")";
+        const int price = offer.price * multiplier / divisor;
+        text += (text.empty() ? "" : ", ") + offer.name + " (" + std::to_string(price) + ")";
     }
     return text;
 }
@@ -61,6 +65,9 @@ const Offer* Merchant::find_bought(const std::string& name) const { return find(
 
 std::string Merchant::greeting() const { return "¡Hola! Soy " + name + ". " + COMMANDS; }
 
-std::string Merchant::catalog() const {
-    return "Vendo: " + list(sells) + ". Compro: " + list(buys) + ".";
+std::string Merchant::catalog(bool sale) const {
+    const int sell_divisor = sale ? ServerConstants::SALE_BUY_DIVISOR : 1;
+    const int buy_multiplier = sale ? ServerConstants::SALE_SELL_MULTIPLIER : 1;
+    return std::string(sale ? SALE_HEADER : "") + "Vendo: " + list(sells, 1, sell_divisor) +
+           ". Compro: " + list(buys, buy_multiplier, 1) + ".";
 }

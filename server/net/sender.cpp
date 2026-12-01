@@ -56,8 +56,14 @@ bool Sender::send(const GameMessage& message) {
     if (std::holds_alternative<GameCompleted>(message)) {
         return protocol.send_game_completed();
     }
+    if (const CommunityState* community = std::get_if<CommunityState>(&message)) {
+        return protocol.send_community_state(*community);
+    }
     if (const InteractionSpots* spots = std::get_if<InteractionSpots>(&message)) {
         return protocol.send_interaction_spots(*spots);
+    }
+    if (const RewardParcelState* parcel = std::get_if<RewardParcelState>(&message)) {
+        return protocol.send_reward_parcel(*parcel);
     }
     return protocol.send_snapshot(std::get<Snapshot>(message));
 }

@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <random>
+#include <atomic>
 
 #include "server/config/server_config.h"
 #include "server/game/characters/enemies/orc.h"
@@ -23,8 +24,15 @@ void OrcSpawner::spawn(DungeonLevel& level) const {
     if (!first) {
         return;
     }
-    level.spawn(std::make_unique<Orc>(level.new_enemy_id(), *first, level, level.get_visitors(),
-                                      level.new_seed()));
+
+    static std::atomic<uint32_t> next_group_id{1};
+    const uint32_t gid = next_group_id.fetch_add(1, std::memory_order_relaxed);
+
+    auto leader = std::make_unique<Orc>(level.new_enemy_id(), *first, level, level.get_visitors(),
+                                        level.new_seed());
+    leader->set_group_id(gid);
+    level.spawn(std::move(leader));
+
     for (int i = 1; i < size; ++i) {
         std::optional<Position> cell = level.spawn_cell([&first](const Position& pos) {
             return std::max(std::abs(pos.x - first->x), std::abs(pos.y - first->y)) <= GROUP_SPREAD;
@@ -32,7 +40,9 @@ void OrcSpawner::spawn(DungeonLevel& level) const {
         if (!cell) {
             return;
         }
-        level.spawn(std::make_unique<Orc>(level.new_enemy_id(), *cell, level, level.get_visitors(),
-                                          level.new_seed()));
+        auto member = std::make_unique<Orc>(level.new_enemy_id(), *cell, level,
+                                            level.get_visitors(), level.new_seed());
+        member->set_group_id(gid);
+        level.spawn(std::move(member));
     }
 }

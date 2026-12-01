@@ -18,6 +18,7 @@
 #include "client/gui/calculadores/calculador_camara.h"
 #include "client/gui/chat/fuente.h"
 #include "client/gui/chat/panel_chat.h"
+#include "client/gui/comunidad/panel_comunidad.h"
 #include "client/gui/fin-del-dia/pantalla_fin_del_dia.h"
 #include "client/gui/hud/hud.h"
 #include "client/gui/inventario/barra_inventario.h"
@@ -61,6 +62,8 @@ private:
     void agregar_camas(const std::string& area, std::vector<Sprite>& sprites);
     void agregar_muebles(const std::vector<PlacedDecoration>& muebles, std::vector<Sprite>& sprites);
     void agregar_granja(const FarmState& granja, std::vector<Sprite>& sprites);
+    void agregar_paquete_recompensa(const RewardParcelState& paquete,
+                                    std::vector<Sprite>& sprites);
     void agregar_mina(const DungeonState& nivel, std::vector<Sprite>& sprites);
     void agregar_entidades(const std::string& area, std::chrono::steady_clock::time_point ahora,
                            std::vector<Sprite>& sprites);
@@ -92,6 +95,7 @@ private:
     SDL2pp::Texture hoja_cultivos;
     SDL2pp::Texture hoja_minerales;
     SDL2pp::Texture icono_regadera;
+    SDL2pp::Texture textura_paquete;
     std::map<EntityType, Aspecto> aspectos;
     // Las que tienen una hoja por pose (HOJAS_POR_POSE): se dibujan con la de lo que estén
     // haciendo. Las texturas van por ruta.
@@ -125,6 +129,7 @@ private:
     PantallaJuegoCompletado pantalla_juego_completado;
     // Si se está mostrando (se decide al dibujar, con el estado)
     bool juego_completado_abierto = false;
+    PanelComunidad panel_comunidad;
     Hud hud;
     LectorEntrada lector;
     Globo globo;

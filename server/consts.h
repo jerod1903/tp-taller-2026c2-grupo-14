@@ -31,6 +31,9 @@ public:
     // Cantidad de slots del inventario de un cofre.
     static constexpr uint8_t CHEST_SIZE = 30;
 
+    // Cantidad de semillas que se entrega el centro comunitario
+    static constexpr uint8_t REWARD_PACK = 4;
+
     static constexpr const char* MAP_REQUIREMENTS = TALLER_MAPS_DIR "/config/map_requirements.toml";
 
     // Chat: "@nombre texto" es un mensaje privado para ese personaje.
@@ -61,6 +64,11 @@ public:
     static constexpr const char* DECORATION_CHEST_IN_USE = "Alguien está usando ese cofre";
     static constexpr const char* DECORATION_CHEST_NOT_EMPTY = "Vaciá el cofre antes de levantarlo";
     static constexpr const char* DECORATION_NO_ROOM = "No te entra en el inventario";
+    static constexpr const char* REWARD_PARCEL_NO_ROOM = "No te entra en el inventario";
+    static constexpr const char* REWARD_PARCEL_PARTIAL =
+            "Recogiste parte del paquete; queda resto por falta de espacio";
+    static constexpr const char* MONEY_SALE_DAY =
+            "¡Hoy el mercado tiene 50% de descuento y paga el doble por lo que vendas!";
     // Hasta dónde se indica que se puede usar una puerta y una cama, en décimas de casilla de
     // centro a centro. La puerta: la celda del jugador o una de las 4 de al lado
     // (Movement::enter_portal).
@@ -77,6 +85,8 @@ public:
             {ItemQuality::Excellent, 2.0f},  {ItemQuality::Incredible, 4.0f},
             {ItemQuality::Perfect, 8.0f},
     };
+    static constexpr int SALE_BUY_DIVISOR = 2;
+    static constexpr int SALE_SELL_MULTIPLIER = 2;
 };
 
 #endif  // SERVER_CONSTANTS_H
