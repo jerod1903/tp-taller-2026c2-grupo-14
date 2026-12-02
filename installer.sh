@@ -57,14 +57,9 @@ DEPENDENCIES=(
 )
 
 # Corre un paso con su salida al log (y a la pantalla con --verbose). Si falla, muestra el final de
-# la salida y corta, salvo con --soft, que solo avisa. No se puede llamar dentro de un if o un ||:
-# ahí bash ignora el set -e de adentro y un comando que falla no cortaría el paso.
+# la salida y corta. No se puede llamar dentro de un if o un ||: ahí bash ignora el set -e de
+# adentro y un comando que falla no cortaría el paso.
 run_step() {
-    local soft=false
-    if [ "$1" = --soft ]; then
-        soft=true
-        shift
-    fi
     STEP=$((STEP + 1))
     local title="[$STEP/$TOTAL_STEPS] $1" step="$2" start=$SECONDS status from
     printf '\n==> %s\n' "$title" >> "$LOG"
@@ -88,10 +83,6 @@ run_step() {
         return
     fi
     [ "$VERBOSE" = true ] || echo "falló"
-    if [ "$soft" = true ]; then
-        TESTS_FAILED=true
-        return
-    fi
     if [ "$VERBOSE" = false ]; then
         echo
         tail -n +"$from" "$LOG" | tail -n 30
@@ -336,10 +327,7 @@ main() {
     fi
     run_step "Bajando el código ($BRANCH)" download_source
     run_step "Compilando los tests" build_tests
-    # PROVISORIO: un test que falla no corta la instalación, se avisa al final. Volver a cortar
-    # (sacar el --soft) cuando pasen todos.
-    TESTS_FAILED=false
-    run_step --soft "Corriendo los tests" run_tests
+    run_step "Corriendo los tests" run_tests
     run_step "Compilando el servidor, el cliente y el editor" build_programs
     run_step "Instalando" install_programs
     run_step "Agregando al menú de aplicaciones" write_menu_entries
@@ -352,9 +340,6 @@ main() {
         *":$BIN:"*) ;;
         *) echo "Ojo: ~/.local/bin no está en tu PATH; agregalo para correrlos por nombre." ;;
     esac
-    if [ "$TESTS_FAILED" = true ]; then
-        echo "Ojo: fallaron tests (ver \"Corriendo los tests\" en $LOG)."
-    fi
     if [ "${#kept[@]}" -gt 0 ]; then
         echo "Ojo: quedaron tus configs de antes en $config_dir (${kept[*]}). Si les faltan valores"
         echo "nuevos, borralas y volvé a correr el instalador."
