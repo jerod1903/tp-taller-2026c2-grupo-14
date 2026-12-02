@@ -398,6 +398,14 @@ ServerConfig::Mining read_mining(const toml::table& root) {
     if (gold_min_depth < 0) {
         throw std::runtime_error(std::string(FILE_NAME) + ": 'gold_min_depth' can't be negative");
     }
+    int chests_per_level = mining.requiredInt("chests_per_level");
+    int chest_gold_min = mining.requiredInt("chest_gold_min");
+    int chest_gold_max = mining.requiredInt("chest_gold_max");
+    if (chests_per_level < 0 || chest_gold_min < 0 || chest_gold_min > chest_gold_max) {
+        throw std::runtime_error(std::string(FILE_NAME) +
+                                 ": [mining] needs chests_per_level >= 0 and "
+                                 "0 <= chest_gold_min <= chest_gold_max");
+    }
     return ServerConfig::Mining{ores_per_level,
                                 chance(mining, "lapis_break_chance"),
                                 chance(mining, "silver_orc_chance"),
@@ -405,7 +413,11 @@ ServerConfig::Mining read_mining(const toml::table& root) {
                                 read_ore(root, "coal"),
                                 read_ore(root, "lapis"),
                                 read_ore(root, "silver"),
-                                read_ore(root, "gold")};
+                                read_ore(root, "gold"),
+                                chests_per_level,
+                                chance(mining, "chest_chance"),
+                                chest_gold_min,
+                                chest_gold_max};
 }
 
 ServerConfig::Community read_community(const toml::table& root) {

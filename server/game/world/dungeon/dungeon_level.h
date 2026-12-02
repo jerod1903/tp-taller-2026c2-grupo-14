@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -57,6 +58,9 @@ public:
     // nullptr si en esa celda no hay ninguno.
     OreNode* ore_at(const Position& pos);
     void remove_ore(const Position& pos);
+
+    const std::set<Position>& get_chests() const;
+    std::optional<int> open_chest(const Position& pos);
 
     uint32_t new_group_id();
     bool has_skull() const;
@@ -118,10 +122,12 @@ private:
     void remove_gone_enemies();
 
     std::map<Position, OreNode> ores;
+    std::set<Position> chests;
 
     // Pone los minerales de server_config.toml en celdas libres, lejos de los portales. El oro solo
     // desde gold_min_depth.
     void populate_ores();
+    void populate_chests();
 
     uint32_t groups_made = 1;
 };

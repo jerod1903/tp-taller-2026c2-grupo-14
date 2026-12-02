@@ -221,6 +221,10 @@ struct ServerConfig {
         OreSpec lapis;
         OreSpec silver;
         OreSpec gold;
+        int chests_per_level;
+        float chest_chance;
+        int chest_gold_min;
+        int chest_gold_max;
 
         const OreSpec& of(ItemType ore) const;
     };

@@ -291,6 +291,11 @@ protected:
             client->recv_u16();
             client->recv_u8();
         }
+        uint16_t chests = client->recv_u16().value_or(0);
+        for (uint16_t i = 0; i < chests; ++i) {
+            client->recv_u16();
+            client->recv_u16();
+        }
     }
 
     // Decodifica del lado del cliente lo que manda ServerProtocol::send_snapshot, sin el tag.
