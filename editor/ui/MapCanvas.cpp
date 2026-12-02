@@ -1,4 +1,4 @@
-#include "editor/MapCanvas.h"
+#include "editor/ui/MapCanvas.h"
 
 #include <QBrush>
 #include <QColor>
@@ -17,9 +17,9 @@
 #include <vector>
 
 #include "common/map/MapSprites.h"
-#include "editor/MapEditing.h"
-#include "editor/MapHelper.h"
-#include "editor/MineHelper.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/helpers/MineHelper.h"
+#include "editor/model/MapEditing.h"
 #include "editor/tools/Tool.h"
 
 namespace maps = stardew::maps;

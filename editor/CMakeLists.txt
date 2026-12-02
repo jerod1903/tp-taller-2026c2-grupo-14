@@ -2,25 +2,25 @@ target_sources(taller_editor
     PRIVATE
     # .cpp files
     main.cpp
-    Areas.cpp
-    BlockPalette.cpp
-    MapCanvas.cpp
+    model/Areas.cpp
+    ui/BlockPalette.cpp
+    ui/MapCanvas.cpp
     EditorWindow.cpp
-    ElementHelper.cpp
-    Elements.cpp
-    GameDialog.cpp
-    Guidelines.cpp
-    MapEditing.cpp
-    MapHelper.cpp
-    MapEditorScreen.cpp
-    Messages.cpp
-    Mine.cpp
-    MineHelper.cpp
-    NameDialog.cpp
-    NewMap.cpp
-    Passages.cpp
-    SizeDialog.cpp
-    SpriteSheets.cpp
+    helpers/ElementHelper.cpp
+    model/Elements.cpp
+    ui/GameDialog.cpp
+    model/Guidelines.cpp
+    model/MapEditing.cpp
+    helpers/MapHelper.cpp
+    ui/MapEditorScreen.cpp
+    ui/Messages.cpp
+    model/Mine.cpp
+    helpers/MineHelper.cpp
+    ui/NameDialog.cpp
+    model/NewMap.cpp
+    model/Passages.cpp
+    ui/SizeDialog.cpp
+    ui/SpriteSheets.cpp
     tools/AreaTool.cpp
     tools/EntranceTool.cpp
     tools/PaintTool.cpp
@@ -34,25 +34,25 @@ target_sources(taller_editor
     ${CMAKE_SOURCE_DIR}/client/menu/resources/menu.qrc
     PUBLIC
     # .h files
-    Areas.h
-    BlockPalette.h
-    MapCanvas.h
+    model/Areas.h
+    ui/BlockPalette.h
+    ui/MapCanvas.h
     EditorWindow.h
-    ElementHelper.h
-    Elements.h
-    GameDialog.h
-    Guidelines.h
-    MapEditing.h
-    MapHelper.h
-    MapEditorScreen.h
-    Messages.h
-    Mine.h
-    MineHelper.h
-    NameDialog.h
-    NewMap.h
-    Passages.h
-    SizeDialog.h
-    SpriteSheets.h
+    helpers/ElementHelper.h
+    model/Elements.h
+    ui/GameDialog.h
+    model/Guidelines.h
+    model/MapEditing.h
+    helpers/MapHelper.h
+    ui/MapEditorScreen.h
+    ui/Messages.h
+    model/Mine.h
+    helpers/MineHelper.h
+    ui/NameDialog.h
+    model/NewMap.h
+    model/Passages.h
+    ui/SizeDialog.h
+    ui/SpriteSheets.h
     tools/AreaTool.h
     tools/EntranceTool.h
     tools/Ghost.h

@@ -1,12 +1,12 @@
-#include "editor/Elements.h"
+#include "editor/model/Elements.h"
 
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "editor/ElementHelper.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/ElementHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 namespace maps = stardew::maps;
 

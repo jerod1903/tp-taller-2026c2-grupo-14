@@ -1,4 +1,4 @@
-#include "editor/GameDialog.h"
+#include "editor/ui/GameDialog.h"
 
 #include <QFrame>
 #include <QGridLayout>

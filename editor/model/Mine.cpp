@@ -1,4 +1,4 @@
-#include "editor/Mine.h"
+#include "editor/model/Mine.h"
 
 #include <algorithm>
 #include <numeric>
@@ -6,10 +6,10 @@
 #include <string>
 #include <vector>
 
-#include "editor/ElementHelper.h"
-#include "editor/Elements.h"
-#include "editor/MapHelper.h"
-#include "editor/MineHelper.h"
+#include "editor/helpers/ElementHelper.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/helpers/MineHelper.h"
+#include "editor/model/Elements.h"
 
 namespace maps = stardew::maps;
 

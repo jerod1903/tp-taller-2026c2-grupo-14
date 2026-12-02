@@ -8,8 +8,8 @@
 #include <vector>
 
 #include "common/map/MapDefinition.h"
-#include "editor/SpriteSheets.h"
 #include "editor/tools/Ghost.h"
+#include "editor/ui/SpriteSheets.h"
 
 class QGraphicsItem;
 class QGraphicsPixmapItem;

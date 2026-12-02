@@ -5,7 +5,7 @@
 
 #include "common/map/MapDefinition.h"
 #include "common/map/MapRequirements.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 // Consultas sobre los elementos del mapa. Ninguna cambia el mapa.
 

@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "common/map/MapDefinition.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 // Corre esas areas (dx, dy) en el mapa general. Sus casillas, elementos y transiciones van en
 // coordenadas del area, asi que viajan con ella: solo cambia su posicion. Antes quita los pasajes

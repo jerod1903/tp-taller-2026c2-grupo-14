@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "editor/MapEditing.h"
+#include "editor/model/MapEditing.h"
 
 namespace maps = stardew::maps;
 

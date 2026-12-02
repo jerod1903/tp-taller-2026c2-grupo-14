@@ -94,11 +94,11 @@ bool inconsciente(const EstadoJuego& estado, uint32_t player_id) {
 }
 
 std::optional<ItemType> item_en_mano(const EstadoJuego& estado, uint32_t player_id) {
-    const InventoryState& inventario = estado.inventario;
-    if (player_id != estado.id_propio || inventario.selectedSlot >= inventario.slots.size()) {
+    const PlayerState* jugador = buscar_jugador(estado, player_id);
+    if (!jugador || jugador->heldItem == ItemType::Empty) {
         return std::nullopt;
     }
-    return inventario.slots[inventario.selectedSlot].item;
+    return jugador->heldItem;
 }
 
 bool esta_mas_atras(const Sprite& a, const Sprite& b) { return a.base() < b.base(); }

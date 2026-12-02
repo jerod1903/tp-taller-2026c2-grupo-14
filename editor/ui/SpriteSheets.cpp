@@ -1,4 +1,4 @@
-#include "editor/SpriteSheets.h"
+#include "editor/ui/SpriteSheets.h"
 
 #include <QPainter>
 #include <QString>

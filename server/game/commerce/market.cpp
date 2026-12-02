@@ -140,9 +140,7 @@ TradeReply Market::buy(Player& player, const Merchant& merchant, const std::stri
             return reply(merchant, "No entran más en tu granja");
         }
         player.spend_gold(total);
-        for (int i = 0; i < quantity; ++i) {
-            farm.add_animal(*kind, animal_spawn);
-        }
+        add_animals(*kind, quantity);
         return reply(merchant, "¡Listo! Ya están en tu granja");
     }
     ItemType item = std::get<ItemType>(offer->goods);
@@ -195,6 +193,14 @@ void Market::grant_animal(Player& player, AnimalKind kind) {
     int price = kind == AnimalKind::Cow ? server_config().animals.cow.price :
                                           server_config().animals.chicken.price;
     player.add_gold(price);
+}
+
+int Market::add_animals(AnimalKind kind, int quantity) {
+    int added = 0;
+    while (added < quantity && farm.add_animal(kind, animal_spawn)) {
+        ++added;
+    }
+    return added;
 }
 
 void Market::schedule_sale() { sale_tomorrow = true; }

@@ -1,4 +1,4 @@
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 #include <algorithm>
 #include <string>

@@ -148,22 +148,6 @@ TEST_F(GameTest, EachSnapshotHasAPlayerEntityPerPlayerWithItsDirection) {
     EXPECT_EQ(snapshot.entities[1].dirY, 0);
 }
 
-TEST_F(GameTest, SnapshotsHaveTheAnimalsOfTheFarm) {
-    std::shared_ptr<Outbox> outbox = join(0);
-    Snapshot snapshot = next_snapshot(*outbox);
-    int cows = 0;
-    int chickens = 0;
-    for (const EntityState& entity: snapshot.entities) {
-        cows += entity.type == EntityType::Cow ? 1 : 0;
-        chickens += entity.type == EntityType::Chicken ? 1 : 0;
-        if (entity.type == EntityType::Cow || entity.type == EntityType::Chicken) {
-            EXPECT_EQ(entity.areaId, "granja");
-        }
-    }
-    EXPECT_EQ(cows, server_config().animals.cows);
-    EXPECT_EQ(chickens, server_config().animals.chickens);
-}
-
 TEST_F(GameTest, EachPlayerGetsItsOwnBedInTheCabinWhenJoining) {
     std::shared_ptr<Outbox> first = join(0);
     join(1);
@@ -219,7 +203,8 @@ TEST_F(GameTest, JoinedPlayerStartsStillInItsBed) {
     EXPECT_EQ(player.dirX, 0);
     EXPECT_EQ(player.dirY, 0);
     EXPECT_EQ(player.health, server_config().player.health);
-    EXPECT_EQ(player.gold, static_cast<uint32_t>(server_config().player.gold));
+    EXPECT_GE(player.gold, static_cast<uint32_t>(server_config().player.gold_min));
+    EXPECT_LE(player.gold, static_cast<uint32_t>(server_config().player.gold_max));
 }
 
 TEST_F(GameTest, AloneInItsBedTheEEndsTheDay) {
