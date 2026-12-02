@@ -7,6 +7,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -115,11 +116,13 @@ void DungeonLevel::update(float dt) {
 void DungeonLevel::repopulate() {
     remove_enemies();
     remove_traps();
-    if (!ores.empty()) {
+    if (!ores.empty() || !chests.empty()) {
         ores.clear();
+        chests.clear();
         changed = true;
     }
     populate_ores();
+    populate_chests();
     TrapSpawner().spawn(*this);
     // Más profundo, más grupos
     const int groups = 1 + depth / server_config().enemies.levels_per_group;
@@ -136,7 +139,7 @@ bool DungeonLevel::has_skull() const {
 
 
 bool DungeonLevel::is_walkable(const Position& pos) const {
-    return Location::is_walkable(pos) && ores.find(pos) == ores.end();
+    return Location::is_walkable(pos) && !ores.contains(pos) && !chests.contains(pos);
 }
 
 const std::map<Position, DungeonLevel::OreNode>& DungeonLevel::get_ores() const { return ores; }
@@ -148,6 +151,33 @@ DungeonLevel::OreNode* DungeonLevel::ore_at(const Position& pos) {
 
 void DungeonLevel::remove_ore(const Position& pos) {
     if (ores.erase(pos) > 0) {
+        changed = true;
+    }
+}
+
+const std::set<Position>& DungeonLevel::get_chests() const { return chests; }
+
+std::optional<int> DungeonLevel::open_chest(const Position& pos) {
+    if (chests.erase(pos) == 0) {
+        return std::nullopt;
+    }
+    changed = true;
+    const ServerConfig::Mining& mining = server_config().mining;
+    return std::uniform_int_distribution<int>(mining.chest_gold_min, mining.chest_gold_max)(rng);
+}
+
+void DungeonLevel::populate_chests() {
+    const ServerConfig::Mining& mining = server_config().mining;
+    for (int i = 0; i < mining.chests_per_level; ++i) {
+        if (std::uniform_real_distribution<float>(0.0f, 1.0f)(rng) >= mining.chest_chance) {
+            continue;
+        }
+        std::optional<Position> cell = random_free_cell(
+                rng, [this](const Position& pos) { return far_from_portals(pos); });
+        if (!cell) {
+            return;
+        }
+        chests.insert(*cell);
         changed = true;
     }
 }

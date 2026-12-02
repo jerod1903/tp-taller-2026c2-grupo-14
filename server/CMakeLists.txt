@@ -33,7 +33,6 @@ target_sources(taller_server
     game/cheats/add_gold_cheat.cpp
     game/cheats/lose_gold_cheat.cpp
     game/cheats/sleep_cheat.cpp
-    game/cheats/finish_cheat.cpp
     game/interactions/outcome.cpp
     game/interactions/interaction.cpp
     game/interactions/milk.cpp
@@ -111,7 +110,9 @@ target_sources(taller_server
     game/interactions/donate_to_bundle.cpp
     game/cheats/bundle_cheat.cpp
     game/cheats/animal_cheat.cpp
+    game/cheats/stat_cheat.cpp
     game/interactions/pick_up_parcel.cpp
+    game/interactions/open_treasure_chest.cpp
     PUBLIC
     # .h files
     consts.h
@@ -146,8 +147,8 @@ target_sources(taller_server
     game/cheats/add_gold_cheat.h
     game/cheats/lose_gold_cheat.h
     game/cheats/sleep_cheat.h
-    game/cheats/finish_cheat.h
     game/cheats/animal_cheat.h
+    game/cheats/stat_cheat.h
     game/interactions/outcome.h
     game/interactions/interaction.h
     game/interactions/milk.h
@@ -240,4 +241,5 @@ target_sources(taller_server
     game/interactions/donate_to_bundle.h
     game/cheats/bundle_cheat.h
     game/interactions/pick_up_parcel.h
+    game/interactions/open_treasure_chest.h
     )

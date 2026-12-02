@@ -120,11 +120,11 @@ target_sources(taller_tests
     ../server/game/cheats/cheat.cpp
     ../server/game/cheats/bundle_cheat.cpp
     ../server/game/cheats/animal_cheat.cpp
+    ../server/game/cheats/stat_cheat.cpp
     ../server/game/cheats/seeds_cheat.cpp
     ../server/game/cheats/add_gold_cheat.cpp
     ../server/game/cheats/lose_gold_cheat.cpp
     ../server/game/cheats/sleep_cheat.cpp
-    ../server/game/cheats/finish_cheat.cpp
     ../server/game/interactions/outcome.cpp
     ../server/game/interactions/interaction.cpp
     ../server/game/interactions/milk.cpp
@@ -156,6 +156,7 @@ target_sources(taller_tests
     ../server/game/community/combat_tracker.cpp
     ../server/game/interactions/donate_to_bundle.cpp
     ../server/game/interactions/pick_up_parcel.cpp
+    ../server/game/interactions/open_treasure_chest.cpp
     # Código del cliente bajo test (sin Qt)
     ../client/config/client_config.cpp
     ../client/network/ClientProtocol.cpp

@@ -6,7 +6,7 @@
 # se abre en una (para pedir la contraseña de sudo y mostrar cómo va).
 #
 # 1. Instala las dependencias del sistema con apt (pide la contraseña de sudo una sola vez).
-# 2. Baja el código de la rama develop.
+# 2. Baja el código de la rama main.
 # 3. Compila y corre los tests.
 # 4. Compila el servidor, el cliente y el editor.
 # 5. Copia los binarios a ~/.local/bin, Assets/ y maps/ a ~/.local/share/stardew-valley-g14/ y las
@@ -21,7 +21,7 @@
 # Uso:
 #   doble click en installer.sh (la primera vez: click derecho, "Permitir ejecutar")
 #   bash installer.sh [--skip-deps] [--verbose]
-#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/installer.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/installer.sh | bash
 #     --skip-deps  no instala dependencias (no usa sudo): para cuando ya están.
 #     --verbose    muestra la salida de cada paso.
 
@@ -29,7 +29,7 @@ set -euo pipefail
 
 NAME="stardew-valley-g14"
 REPO_URL="https://github.com/jerod1903/tp-taller-2026c2-grupo-14.git"
-BRANCH="develop"
+BRANCH="main"
 JOBS="$(nproc)"
 BIN="$HOME/.local/bin"
 DATA="$HOME/.local/share/$NAME"
@@ -57,14 +57,9 @@ DEPENDENCIES=(
 )
 
 # Corre un paso con su salida al log (y a la pantalla con --verbose). Si falla, muestra el final de
-# la salida y corta, salvo con --soft, que solo avisa. No se puede llamar dentro de un if o un ||:
-# ahí bash ignora el set -e de adentro y un comando que falla no cortaría el paso.
+# la salida y corta. No se puede llamar dentro de un if o un ||: ahí bash ignora el set -e de
+# adentro y un comando que falla no cortaría el paso.
 run_step() {
-    local soft=false
-    if [ "$1" = --soft ]; then
-        soft=true
-        shift
-    fi
     STEP=$((STEP + 1))
     local title="[$STEP/$TOTAL_STEPS] $1" step="$2" start=$SECONDS status from
     printf '\n==> %s\n' "$title" >> "$LOG"
@@ -88,10 +83,6 @@ run_step() {
         return
     fi
     [ "$VERBOSE" = true ] || echo "falló"
-    if [ "$soft" = true ]; then
-        TESTS_FAILED=true
-        return
-    fi
     if [ "$VERBOSE" = false ]; then
         echo
         tail -n +"$from" "$LOG" | tail -n 30
@@ -122,7 +113,7 @@ build_tests() {
 }
 
 run_tests() {
-    timeout 300 "$WORK/build-tests/taller_tests" --gtest_brief=1
+    "$WORK/build-tests/taller_tests" --gtest_brief=1
 }
 
 # SDL sin su backend de PipeWire, que no compila con algunas versiones: el sonido sale por
@@ -336,10 +327,7 @@ main() {
     fi
     run_step "Bajando el código ($BRANCH)" download_source
     run_step "Compilando los tests" build_tests
-    # PROVISORIO: un test que falla no corta la instalación, se avisa al final. Volver a cortar
-    # (sacar el --soft) cuando pasen todos.
-    TESTS_FAILED=false
-    run_step --soft "Corriendo los tests" run_tests
+    run_step "Corriendo los tests" run_tests
     run_step "Compilando el servidor, el cliente y el editor" build_programs
     run_step "Instalando" install_programs
     run_step "Agregando al menú de aplicaciones" write_menu_entries
@@ -352,9 +340,6 @@ main() {
         *":$BIN:"*) ;;
         *) echo "Ojo: ~/.local/bin no está en tu PATH; agregalo para correrlos por nombre." ;;
     esac
-    if [ "$TESTS_FAILED" = true ]; then
-        echo "Ojo: fallaron tests (ver \"Corriendo los tests\" en $LOG)."
-    fi
     if [ "${#kept[@]}" -gt 0 ]; then
         echo "Ojo: quedaron tus configs de antes en $config_dir (${kept[*]}). Si les faltan valores"
         echo "nuevos, borralas y volvé a correr el instalador."

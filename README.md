@@ -25,7 +25,7 @@ Cada target se puede activar o desactivar con las opciones de CMake `TALLER_CLIE
 
 ## Instalación
 
-En Ubuntu 24.04 alcanza con el archivo `installer.sh`, sin el resto del código: se le hace doble click (la primera vez, click derecho y "Permitir ejecutar") y se abre en una terminal. Baja el juego de la rama `develop` a una carpeta temporal, instala las dependencias (pide la contraseña de sudo), compila, corre los tests, instala, deja los accesos en el Escritorio y borra la carpeta.
+En Ubuntu 24.04 alcanza con el archivo `installer.sh`, sin el resto del código: se le hace doble click (la primera vez, click derecho y "Permitir ejecutar") y se abre en una terminal. Baja el juego de la rama `main` a una carpeta temporal, instala las dependencias (pide la contraseña de sudo), compila, corre los tests, instala, deja los accesos en el Escritorio y borra la carpeta.
 
 También se puede correr desde una terminal, bajado o directo de GitHub:
 
@@ -34,7 +34,7 @@ bash installer.sh
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/installer.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/installer.sh | bash
 ```
 
 Con `--skip-deps` hace lo mismo sin instalar dependencias ni usar sudo (para cuando ya están): `bash installer.sh --skip-deps`, o `| bash -s -- --skip-deps` con curl.
@@ -42,7 +42,7 @@ Con `--skip-deps` hace lo mismo sin instalar dependencias ni usar sudo (para cua
 Para desinstalar (borra lo instalado y los accesos del Escritorio, salvo las partidas guardadas):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/uninstall.sh | bash
 ```
 
 Queda instalado:
@@ -69,8 +69,12 @@ Se escriben en el chat de la partida (Enter para abrirlo). Le llegan solo al que
 | `$add_gold [cantidad]` | Suma esa cantidad de oro. Sin cantidad, la de `add_gold` en `[cheats]` de `server_config.toml`. |
 | `$lose_gold [cantidad]` | Resta esa cantidad de oro. Sin cantidad, la de `lose_gold` en `[cheats]`. |
 | `$seeds [cantidad]` | Da esa cantidad de semillas de cada cultivo, las que entren en el inventario. Sin cantidad, la de `seeds` en `[cheats]`. |
+| `$max_health` | Llena la vida. |
+| `$max_energy` | Llena la energía. |
 | `$sleep` | Termina el día en el acto, como si fueran las 2:00: aparece la votación para pasar al día siguiente. |
-| `$finish` | Provisorio: completa el juego como si se terminara el centro comunitario. Todos los conectados ven la pantalla de felicitación; la partida sigue. |
+| `$bundle <set>` | Completa ese set del centro comunitario para todos, con su premio: `crops` (o `cultivos`), `metals` (`metales`), `animals` (`animales`), `money` (`dinero`) o `combat` (`combate`, `pelea`). Con `all` completa los que falten; al completarse todos aparece la pantalla de felicitación. |
+| `$cow [cantidad]` | Agrega esa cantidad de vacas a la granja, hasta el tope. Sin cantidad, una. |
+| `$chicken [cantidad]` | Agrega esa cantidad de gallinas a la granja, hasta el tope. Sin cantidad, una. |
 
 ## Compilación y ejecución
 

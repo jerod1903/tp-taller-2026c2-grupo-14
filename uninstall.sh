@@ -5,7 +5,7 @@
 # el log de la instalación. Las dependencias del sistema quedan instaladas.
 #
 # Se corre suelto, sin el código:
-#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/uninstall.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/uninstall.sh | bash
 
 set -euo pipefail
 
