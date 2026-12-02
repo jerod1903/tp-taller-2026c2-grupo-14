@@ -29,6 +29,8 @@ public:
     // Sube la vida y la energía máximas en esa fracción (0.25 -> +25%) y suma esa mejora a
     // las actuales.
     void boost_max_stats(float fraction);
+    void set_health(int amount);
+    void set_energy(int amount);
 
     // Le suma oro (un cheat; más adelante, vender).
     void add_gold(int amount);

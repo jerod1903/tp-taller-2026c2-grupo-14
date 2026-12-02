@@ -111,6 +111,7 @@ target_sources(taller_server
     game/interactions/donate_to_bundle.cpp
     game/cheats/bundle_cheat.cpp
     game/cheats/animal_cheat.cpp
+    game/cheats/stat_cheat.cpp
     game/interactions/pick_up_parcel.cpp
     PUBLIC
     # .h files
@@ -148,6 +149,7 @@ target_sources(taller_server
     game/cheats/sleep_cheat.h
     game/cheats/finish_cheat.h
     game/cheats/animal_cheat.h
+    game/cheats/stat_cheat.h
     game/interactions/outcome.h
     game/interactions/interaction.h
     game/interactions/milk.h

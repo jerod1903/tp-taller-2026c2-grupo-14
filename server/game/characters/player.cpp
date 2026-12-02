@@ -50,6 +50,10 @@ void Player::boost_max_stats(float fraction) {
     energy += extra_energy;
 }
 
+void Player::set_health(int amount) { health = std::max(0, amount); }
+
+void Player::set_energy(int amount) { energy = std::max(0, amount); }
+
 void Player::add_gold(int amount) { gold = std::max(0, gold + amount); }
 
 void Player::spend_energy(int amount) { energy = std::max(0, energy - amount); }
