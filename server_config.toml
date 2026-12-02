@@ -6,12 +6,13 @@ tick_rate = 30           # ticks por segundo
 outbox_size = 64         # mensajes pendientes por jugador; con la outbox llena se descartan snapshots
 
 [time]
-day_speed = "rapido"      # "lento" (21 min reales por dia), "medio" (14) o "rapido" (7)
+day_speed = "medio"       # "lento" (21 min reales por dia), "medio" (14) o "rapido" (7)
 
 [player]
 health = 100
 energy = 100
-gold = 500
+gold_min = 0             # el oro inicial de cada jugador sale al azar entre gold_min y gold_max
+gold_max = 100
 speed = 4.0              # celdas por segundo
 tired_energy = 0.1       # con esta fracción de su energía o menos camina a mitad de velocidad
 bad_night_recovery = 0.5 # fracción de vida y energía con la que despierta si no durmió en su cama
