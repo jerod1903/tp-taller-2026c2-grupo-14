@@ -5,6 +5,7 @@
 #include <string>
 
 #include "common/game_dto.h"
+#include "server/game/characters/animals/animal_kind.h"
 #include "server/game/characters/player.h"
 #include "server/game/world/position.h"
 
@@ -23,6 +24,7 @@ public:
     virtual std::optional<ChatMessage> talk(Player& player, const Position& cell) = 0;
     // Un comando "/..." para el comerciante con el que habla. Si no habla con nadie, un aviso.
     virtual TradeReply trade(Player& player, const std::string& command) = 0;
+    virtual int add_animals(AnimalKind kind, int quantity) = 0;
 
     virtual ~PlayerCommerce() = default;
 };

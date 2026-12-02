@@ -146,11 +146,7 @@ ServerConfig::Species read_species(const toml::table& root, const std::string& n
 
 ServerConfig::Animals read_animals(const toml::table& root) {
     TomlTableReader animals = section(root, "animals");
-    ServerConfig::Animals read{animals.requiredInt("cows"),
-                               animals.requiredInt("chickens"),
-                               animals.requiredInt("offset_x"),
-                               animals.requiredInt("offset_y"),
-                               positive(animals.requiredInt("health"), "health"),
+    ServerConfig::Animals read{positive(animals.requiredInt("health"), "health"),
                                positive(required_float(animals, "speed"), "speed"),
                                positive(required_float(animals, "min_walk"), "min_walk"),
                                positive(required_float(animals, "max_walk"), "max_walk"),
