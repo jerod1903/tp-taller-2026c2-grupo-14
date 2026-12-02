@@ -66,6 +66,7 @@ TEST_F(ServerProtocolTest, SnapshotGoesWithTickAndTheStateOfEachPlayer) {
     EXPECT_EQ(client->recv_u32(), std::optional<uint32_t>(500));
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));    // consciente
     EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));    // fuera de su cama
+    EXPECT_EQ(client->recv_u8(), std::optional<uint8_t>(0));    // nada en la mano
     EXPECT_EQ(client->recv_u16(), std::optional<uint16_t>(0));  // sin entidades
 }
 
