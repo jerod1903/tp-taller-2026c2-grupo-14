@@ -72,7 +72,9 @@ Se escriben en el chat de la partida (Enter para abrirlo). Le llegan solo al que
 | `$max_health` | Llena la vida. |
 | `$max_energy` | Llena la energía. |
 | `$sleep` | Termina el día en el acto, como si fueran las 2:00: aparece la votación para pasar al día siguiente. |
-| `$finish` | Provisorio: completa el juego como si se terminara el centro comunitario. Todos los conectados ven la pantalla de felicitación; la partida sigue. |
+| `$bundle <set>` | Completa ese set del centro comunitario para todos, con su premio: `crops` (o `cultivos`), `metals` (`metales`), `animals` (`animales`), `money` (`dinero`) o `combat` (`combate`, `pelea`). Con `all` completa los que falten; al completarse todos aparece la pantalla de felicitación. |
+| `$cow [cantidad]` | Agrega esa cantidad de vacas a la granja, hasta el tope. Sin cantidad, una. |
+| `$chicken [cantidad]` | Agrega esa cantidad de gallinas a la granja, hasta el tope. Sin cantidad, una. |
 
 ## Compilación y ejecución
 
