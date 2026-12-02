@@ -119,6 +119,7 @@ target_sources(taller_tests
     ../server/game/cheats/cheat.cpp
     ../server/game/cheats/cheat.cpp
     ../server/game/cheats/bundle_cheat.cpp
+    ../server/game/cheats/animal_cheat.cpp
     ../server/game/cheats/seeds_cheat.cpp
     ../server/game/cheats/add_gold_cheat.cpp
     ../server/game/cheats/lose_gold_cheat.cpp

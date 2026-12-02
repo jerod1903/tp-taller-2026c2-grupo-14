@@ -118,6 +118,8 @@ public:
         return trade_reply;
     }
 
+    int add_animals(AnimalKind, int quantity) override { return quantity; }
+
     // Sin cofres: los clicks siguen de largo hasta la herramienta.
     std::optional<ChestState> open(Player&) override { return std::nullopt; }
 

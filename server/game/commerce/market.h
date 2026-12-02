@@ -21,6 +21,7 @@ public:
 
     std::optional<ChatMessage> talk(Player& player, const Position& cell) override;
     TradeReply trade(Player& player, const std::string& command) override;
+    int add_animals(AnimalKind kind, int quantity) override;
 
     // nullptr si no hay ninguno con ese nombre.
     const Merchant* find_merchant(const std::string& name) const;
