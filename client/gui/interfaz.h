@@ -94,6 +94,7 @@ private:
     SDL2pp::Texture hoja_gallina;
     SDL2pp::Texture hoja_cultivos;
     SDL2pp::Texture hoja_minerales;
+    SDL2pp::Texture cofre_abandonado;
     SDL2pp::Texture icono_regadera;
     SDL2pp::Texture textura_paquete;
     std::map<EntityType, Aspecto> aspectos;

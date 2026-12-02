@@ -34,6 +34,7 @@ Interfaz::Interfaz():
         hoja_gallina(renderer, RUTA_HOJA_GALLINA),
         hoja_cultivos(renderer, RUTA_HOJA_CULTIVOS),
         hoja_minerales(renderer, RUTA_HOJA_MINERALES),
+        cofre_abandonado(renderer, RUTA_COFRE_ABANDONADO),
         icono_regadera(renderer, RUTA_ICONO_REGADERA),
         textura_paquete(renderer, RUTA_PAQUETE_RECOMPENSA),
         aspectos{{EntityType::Player, {&FORMATO_PERSONAJE, {}}},
@@ -594,6 +595,13 @@ void Interfaz::agregar_mina(const DungeonState& nivel, std::vector<Sprite>& spri
         if (std::optional<Sprite> sprite = sprite_objeto(objeto)) {
             sprites.push_back(*sprite);
         }
+    }
+    for (const AbandonedChest& cofre: nivel.chests) {
+        SDL2pp::Rect destino(cofre.x * TAMANO_TILE, cofre.y * TAMANO_TILE, TAMANO_TILE,
+                             TAMANO_TILE);
+        sprites.push_back(Sprite{&cofre_abandonado,
+                                 SDL2pp::Rect(SDL2pp::Point(0, 0), cofre_abandonado.GetSize()),
+                                 destino});
     }
 }
 

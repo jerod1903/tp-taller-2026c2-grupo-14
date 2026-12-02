@@ -411,6 +411,13 @@ DungeonState ClientProtocol::recvDungeonState() {
         item.item = static_cast<ItemType>(ensure(baseProtocol.recv_u8()));
         dungeon.items.push_back(item);
     }
+    uint16_t chest_count = ensure(baseProtocol.recv_u16());
+    for (uint16_t i = 0; i < chest_count; ++i) {
+        AbandonedChest cofre{};
+        cofre.x = ensure(baseProtocol.recv_u16());
+        cofre.y = ensure(baseProtocol.recv_u16());
+        dungeon.chests.push_back(cofre);
+    }
     return dungeon;
 }
 
