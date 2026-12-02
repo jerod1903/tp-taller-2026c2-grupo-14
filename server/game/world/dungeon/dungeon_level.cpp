@@ -34,10 +34,10 @@ struct OreWeightCurve {
 };
 
 constexpr std::array<OreWeightCurve, 4> ORE_CURVES = {{
-        {ItemType::Coal, 55.0, 10.0},
-        {ItemType::Lapis, 30.0, 25.0},
-        {ItemType::Silver, 15.0, 40.0},
-        {ItemType::GoldOre, 10.0, 25.0},
+        {ItemType::Coal, 55.0, 40.0},
+        {ItemType::Lapis, 30.0, 30.0},
+        {ItemType::Silver, 15.0, 22.0},
+        {ItemType::GoldOre, 3.0, 8.0},
 }};
 
 double weight_for(const OreWeightCurve& curve, int depth, int gold_min_depth) {

@@ -203,7 +203,8 @@ TEST_F(GameTest, JoinedPlayerStartsStillInItsBed) {
     EXPECT_EQ(player.dirX, 0);
     EXPECT_EQ(player.dirY, 0);
     EXPECT_EQ(player.health, server_config().player.health);
-    EXPECT_EQ(player.gold, static_cast<uint32_t>(server_config().player.gold));
+    EXPECT_GE(player.gold, static_cast<uint32_t>(server_config().player.gold_min));
+    EXPECT_LE(player.gold, static_cast<uint32_t>(server_config().player.gold_max));
 }
 
 TEST_F(GameTest, AloneInItsBedTheEEndsTheDay) {
