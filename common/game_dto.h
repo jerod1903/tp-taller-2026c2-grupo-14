@@ -91,6 +91,7 @@ struct PlayerState {
     uint32_t gold;
     bool unconscious = false;  // sin energía o sin vida: tirado donde cayó hasta el día siguiente
     bool inBed = false;  // parado en su propia cama: si sigue ahí a las 2:00, se recupera entero
+    ItemType heldItem = ItemType::Empty;  // lo que tiene elegido en el inventario
 
     bool operator==(const PlayerState&) const = default;
 };

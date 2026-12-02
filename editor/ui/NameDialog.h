@@ -3,7 +3,7 @@
 #include <QString>
 
 #include "common/map/MapRequirements.h"
-#include "editor/GameDialog.h"
+#include "editor/ui/GameDialog.h"
 
 class QLineEdit;
 

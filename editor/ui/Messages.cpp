@@ -1,4 +1,4 @@
-#include "editor/Messages.h"
+#include "editor/ui/Messages.h"
 
 #include <QPushButton>
 

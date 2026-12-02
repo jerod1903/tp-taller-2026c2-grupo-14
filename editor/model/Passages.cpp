@@ -1,4 +1,4 @@
-#include "editor/Passages.h"
+#include "editor/model/Passages.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "editor/ElementHelper.h"
-#include "editor/Elements.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/ElementHelper.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/model/Elements.h"
 
 namespace maps = stardew::maps;
 

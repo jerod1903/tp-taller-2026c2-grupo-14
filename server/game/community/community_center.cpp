@@ -412,21 +412,29 @@ void CommunityCenter::on_enemy_killed(const World::EnemyKill& kill) {
     if (player == nullptr) {
         return;
     }
-    if (combat.on_kill(*player, kill, world.get_dungeon())) {
-        send_state(kill.killer_id);
+    if (!combat.on_kill(*player, kill, world.get_dungeon())) {
+        return;
     }
-    if (!is_completed(BundleId::Combat) && combat.is_done(kill.killer_id)) {
+    if (!is_completed(BundleId::Combat) && combat.is_done()) {
         complete_combat(*player);
+        return;
+    }
+    for (const auto& entry: world.get_players()) {
+        send_state(entry.first);
     }
 }
 
 void CommunityCenter::update_combat() {
     for (const auto& [player_id, player]: world.get_players()) {
-        if (combat.update_player(*player, world.get_dungeon())) {
-            send_state(player_id);
+        if (!combat.update_player(*player, world.get_dungeon())) {
+            continue;
         }
-        if (!is_completed(BundleId::Combat) && combat.is_done(player_id)) {
+        if (!is_completed(BundleId::Combat) && combat.is_done()) {
             complete_combat(*player);
+            return;
+        }
+        for (const auto& entry: world.get_players()) {
+            send_state(entry.first);
         }
     }
 }

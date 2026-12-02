@@ -3,7 +3,7 @@
 #include <optional>
 
 #include "common/map/MapDefinition.h"
-#include "editor/Mine.h"
+#include "editor/model/Mine.h"
 #include "editor/tools/PlaceTool.h"
 
 class MapEditing;

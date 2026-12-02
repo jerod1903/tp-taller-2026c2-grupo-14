@@ -1,4 +1,4 @@
-#include "editor/MapEditorScreen.h"
+#include "editor/ui/MapEditorScreen.h"
 
 #include <QButtonGroup>
 #include <QHBoxLayout>
@@ -16,13 +16,13 @@
 
 #include "client/menu/components/MenuButton.h"
 #include "client/menu/styles/StyleManager.h"
-#include "editor/BlockPalette.h"
-#include "editor/MapCanvas.h"
-#include "editor/MapHelper.h"
-#include "editor/Messages.h"
-#include "editor/MineHelper.h"
-#include "editor/NewMap.h"
-#include "editor/SizeDialog.h"
+#include "editor/helpers/MapHelper.h"
+#include "editor/helpers/MineHelper.h"
+#include "editor/model/NewMap.h"
+#include "editor/ui/BlockPalette.h"
+#include "editor/ui/MapCanvas.h"
+#include "editor/ui/Messages.h"
+#include "editor/ui/SizeDialog.h"
 
 namespace maps = stardew::maps;
 

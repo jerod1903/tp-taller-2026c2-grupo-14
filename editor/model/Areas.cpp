@@ -1,11 +1,11 @@
-#include "editor/Areas.h"
+#include "editor/model/Areas.h"
 
 #include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "editor/Passages.h"
+#include "editor/model/Passages.h"
 
 namespace maps = stardew::maps;
 

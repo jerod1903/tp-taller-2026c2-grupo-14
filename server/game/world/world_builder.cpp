@@ -364,21 +364,6 @@ std::unique_ptr<World> build_world(const maps::MapDefinition& map) {
 
     // Los portales van al final: apuntan a Locations que tienen que existir.
     add_portals(map, locations);
-    Position spawn = spawn_of(map, farm_area, *farm);
-    // Provisorio, hasta que se compren a Marnie: en fila, un poco mas abajo del animal_spawn (o ahi
-    // mismo si esa celda no se puede pisar).
-    int next = 0;
-    auto add_animal = [&](AnimalKind kind) {
-        Position pos{spawn.x + server_config().animals.offset_x + next++,
-                     spawn.y + server_config().animals.offset_y};
-        farm->add_animal(kind, farm->is_walkable(pos) ? pos : spawn);
-    };
-    for (int i = 0; i < server_config().animals.cows; ++i) {
-        add_animal(AnimalKind::Cow);
-    }
-    for (int i = 0; i < server_config().animals.chickens; ++i) {
-        add_animal(AnimalKind::Chicken);
-    }
     return std::make_unique<World>(std::move(farm), std::move(town), std::move(dungeon));
 }
 

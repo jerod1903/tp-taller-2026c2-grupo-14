@@ -4,7 +4,7 @@
 
 #include "common/map/MapDefinition.h"
 #include "common/map/MapRequirements.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 
 // Crea los pisos que piden las reglas (mina-1, mina-2...), todos de ese tamano, debajo de las areas
 // que ya hay y en filas de cinco. Cada piso tiene pared en el borde y piso adentro, la salida

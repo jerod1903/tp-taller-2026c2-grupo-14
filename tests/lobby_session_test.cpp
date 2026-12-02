@@ -314,6 +314,7 @@ protected:
             player.gold = client->recv_u32().value_or(0);
             player.unconscious = client->recv_u8().value_or(0) != 0;
             player.inBed = client->recv_u8().value_or(0) != 0;
+            player.heldItem = static_cast<ItemType>(client->recv_u8().value_or(0));
             snapshot.players.push_back(player);
         }
         uint16_t entity_count = client->recv_u16().value_or(0);

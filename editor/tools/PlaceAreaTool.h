@@ -4,7 +4,7 @@
 #include <optional>
 
 #include "common/map/MapDefinition.h"
-#include "editor/MapHelper.h"
+#include "editor/helpers/MapHelper.h"
 #include "editor/tools/Ghost.h"
 #include "editor/tools/Tool.h"
 

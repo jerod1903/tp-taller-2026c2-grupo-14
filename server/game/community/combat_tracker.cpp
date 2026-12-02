@@ -18,15 +18,12 @@ CombatProgress CombatTracker::PlayerState::to_dto() const {
                           skull_survived};
 }
 
-bool CombatTracker::PlayerState::all_done() const {
-    return (skeleton_done || skeleton_streak >= SKELETON_STREAK_TARGET) && vampire_pair &&
-           orc_group && skull_survived;
-}
-
 bool CombatTracker::on_kill(Player& player, const World::EnemyKill& kill, Dungeon& dungeon) {
-    PlayerState& state = states[player.get_id()];
+    const uint32_t player_id = player.get_id();
+    PlayerState& state = states[player_id];
+    const CombatProgress before = progress_for(player_id);
+
     sync_room(player, state, dungeon);
-    const CombatProgress before = state.to_dto();
 
     switch (kill.enemy_type) {
         case EntityType::Skeleton: {
@@ -66,24 +63,53 @@ bool CombatTracker::on_kill(Player& player, const World::EnemyKill& kill, Dungeo
             break;
     }
 
-    return state.to_dto() != before;
+    return progress_for(player_id) != before;
 }
 
 bool CombatTracker::update_player(Player& player, Dungeon& dungeon) {
-    PlayerState& state = states[player.get_id()];
-    const CombatProgress before = state.to_dto();
+    const uint32_t player_id = player.get_id();
+    PlayerState& state = states[player_id];
+    const CombatProgress before = progress_for(player_id);
+
     sync_room(player, state, dungeon);
-    return state.to_dto() != before;
+
+    return progress_for(player_id) != before;
 }
 
 CombatProgress CombatTracker::progress_for(uint32_t player_id) const {
+    CombatProgress dto{};
     auto it = states.find(player_id);
-    return it != states.end() ? it->second.to_dto() : CombatProgress{};
+    if (it != states.end()) {
+        dto = it->second.to_dto();
+    }
+    add_team_progress(dto);
+    return dto;
 }
 
-bool CombatTracker::is_done(uint32_t player_id) const {
-    auto it = states.find(player_id);
-    return it != states.end() && it->second.all_done();
+bool CombatTracker::is_done() const {
+    CombatProgress team{};
+    add_team_progress(team);
+    return team.skeletonStreak >= SKELETON_STREAK_TARGET && team.vampirePair && team.orcGroup &&
+           team.skullSurvived;
+}
+
+void CombatTracker::add_team_progress(CombatProgress& dto) const {
+    for (const auto& entry: states) {
+        const PlayerState& st = entry.second;
+        if (st.skeleton_done) {
+            dto.skeletonStreak = SKELETON_STREAK_TARGET;
+            dto.skeletonTarget = SKELETON_STREAK_TARGET;
+        }
+        if (st.vampire_pair) {
+            dto.vampirePair = true;
+        }
+        if (st.orc_group) {
+            dto.orcGroup = true;
+        }
+        if (st.skull_survived) {
+            dto.skullSurvived = true;
+        }
+    }
 }
 
 void CombatTracker::sync_room(const Player& player, PlayerState& state, Dungeon& dungeon) {

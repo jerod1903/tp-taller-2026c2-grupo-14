@@ -33,7 +33,7 @@ std::optional<EndReason> GameLoop::ejecutar() {
     try {
         while (corriendo) {
             auto inicio = std::chrono::steady_clock::now();
-            if (limite_salida && inicio > *limite_salida) {  // por si no llega ga GameEnded
+            if (limite_salida && inicio > *limite_salida) {  // por si no llega GameEnded
                 return std::nullopt;
             }
             procesar_entrada(interfaz.leer_entrada());
