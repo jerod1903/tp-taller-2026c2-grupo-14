@@ -115,6 +115,7 @@ struct SavedGame {
     uint32_t completed_bundles = 0;  // máscara de BundleId
     std::map<uint32_t, SavedCombat> combat = {};
     std::map<std::string, uint32_t> catalog_starts = {};
+    bool sale_today = false;
 
     bool operator==(const SavedGame&) const = default;
 };

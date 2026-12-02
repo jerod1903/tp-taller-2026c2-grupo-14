@@ -36,6 +36,8 @@ public:
     bool start_new_day();
     std::map<std::string, uint32_t> saved_catalogs() const;
     void restore_catalogs(const std::map<std::string, uint32_t>& starts);
+    bool saved_sale() const;
+    void restore_sale(bool today);
 
 private:
     const Location& location;

@@ -299,6 +299,7 @@ toml::table saved_game_to_toml(const SavedGame& game) {
         }
         saved.insert("catalog_starts", std::move(catalogs));
     }
+    saved.insert("sale_today", game.sale_today);
     return saved;
 }
 
@@ -338,5 +339,6 @@ SavedGame saved_game_from_toml(const toml::table& table) {
         saved.catalog_starts[catalog.requiredValue<std::string>("merchant")] =
                 static_cast<uint32_t>(catalog.requiredInt("start"));
     });
+    saved.sale_today = game.optionalValue<bool>("sale_today").value_or(false);
     return saved;
 }

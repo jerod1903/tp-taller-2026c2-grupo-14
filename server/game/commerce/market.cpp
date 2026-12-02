@@ -234,6 +234,10 @@ std::map<std::string, uint32_t> Market::saved_catalogs() const {
     return starts;
 }
 
+bool Market::saved_sale() const { return sale_today; }
+
+void Market::restore_sale(bool today) { sale_today = today; }
+
 void Market::restore_catalogs(const std::map<std::string, uint32_t>& starts) {
     for (Merchant& merchant: merchants) {
         auto it = starts.find(merchant.get_name());
