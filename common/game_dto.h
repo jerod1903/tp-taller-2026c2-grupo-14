@@ -307,7 +307,6 @@ struct OreDeposit {
     bool operator==(const OreDeposit&) const = default;
 };
 
-// Un cofre abandonado en la mina, sin abrir: al abrirlo con la E da oro y desaparece.
 struct AbandonedChest {
     uint16_t x;
     uint16_t y;

@@ -288,9 +288,9 @@ ores_per_level = 3         # cuantos minerales aparecen en cada nivel
 lapis_break_chance = 0.15  # al picarlo se rompe y no da producto
 silver_orc_chance = 0.10   # al obtenerla se avecina una manada de orcos
 gold_min_depth = 4         # el oro solo aparece desde la 5ta sala (el nivel de entrada es el 0)
-chests_per_level = 1       # cuántos cofres abandonados puede haber en cada nivel
-chest_chance = 0.5         # probabilidad de que aparezca cada uno
-chest_gold_min = 20        # oro que da al abrirlo, al azar entre chest_gold_min y chest_gold_max
+chests_per_level = 1
+chest_chance = 0.5
+chest_gold_min = 20
 chest_gold_max = 60
 
 [ores.coal]
