@@ -83,7 +83,8 @@ ServerConfig::Player read_player(const toml::table& root) {
     ServerConfig::Player read{
             positive(player.requiredInt("health"), "health"),
             positive(player.requiredInt("energy"), "energy"),
-            player.requiredInt("gold"),
+            player.requiredInt("gold_min"),
+            player.requiredInt("gold_max"),
             positive(required_float(player, "speed"), "speed"),
             positive(required_float(player, "tired_energy"), "tired_energy"),
             positive(required_float(player, "bad_night_recovery"), "bad_night_recovery"),

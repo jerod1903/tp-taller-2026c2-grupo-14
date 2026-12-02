@@ -18,7 +18,8 @@ struct ServerConfig {
     struct Player {
         int health;
         int energy;
-        int gold;
+        int gold_min;  // el oro inicial sale al azar entre gold_min y gold_max
+        int gold_max;
         float speed;         // celdas por segundo
         float tired_energy;  // fracción de la energía desde la que camina a mitad de velocidad
         float bad_night_recovery;  // fracción de vida y energía al despertar si no durmió en su

@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <map>
 #include <memory>
+#include <random>
 #include <string>
 #include <utility>
 #include <vector>
@@ -51,9 +52,11 @@ void World::spawn_player(uint32_t player_id, std::string name) {
         players[player_id] = std::move(player);
     } else {
         const ServerConfig::Player& stats = server_config().player;
+        static thread_local std::mt19937 rng{std::random_device{}()};
+        int gold = std::uniform_int_distribution<int>(stats.gold_min, stats.gold_max)(rng);
         auto player = std::make_unique<Player>(player_id, cell_of(spawn.point), spawn.location,
-                                               std::move(name), stats.health, stats.speed,
-                                               stats.gold, stats.energy);
+                                               std::move(name), stats.health, stats.speed, gold,
+                                               stats.energy);
         player->place_at(spawn.point);
         auto stored_player = stored.find(player_id);
         if (stored_player != stored.end()) {
