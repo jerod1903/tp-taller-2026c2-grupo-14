@@ -112,6 +112,7 @@ target_sources(taller_server
     game/cheats/bundle_cheat.cpp
     game/cheats/animal_cheat.cpp
     game/interactions/pick_up_parcel.cpp
+    game/interactions/open_treasure_chest.cpp
     PUBLIC
     # .h files
     consts.h
@@ -240,4 +241,5 @@ target_sources(taller_server
     game/interactions/donate_to_bundle.h
     game/cheats/bundle_cheat.h
     game/interactions/pick_up_parcel.h
+    game/interactions/open_treasure_chest.h
     )

@@ -282,10 +282,16 @@ bool ServerProtocol::send_dungeon_state(const DungeonState& dungeon) {
                                   baseProtocol.send_u8(ore.hitsTaken);
                        }) &&
            send_count(dungeon.items.size()) &&
-           std::all_of(dungeon.items.begin(), dungeon.items.end(), [this](const GroundItem& item) {
-               return baseProtocol.send_u16(item.x) && baseProtocol.send_u16(item.y) &&
-                      baseProtocol.send_u8(static_cast<uint8_t>(item.item));
-           });
+           std::all_of(dungeon.items.begin(), dungeon.items.end(),
+                       [this](const GroundItem& item) {
+                           return baseProtocol.send_u16(item.x) && baseProtocol.send_u16(item.y) &&
+                                  baseProtocol.send_u8(static_cast<uint8_t>(item.item));
+                       }) &&
+           send_count(dungeon.chests.size()) &&
+           std::all_of(dungeon.chests.begin(), dungeon.chests.end(),
+                       [this](const AbandonedChest& chest) {
+                           return baseProtocol.send_u16(chest.x) && baseProtocol.send_u16(chest.y);
+                       });
 }
 
 bool ServerProtocol::send_day_ended(const DayEnded& day) {

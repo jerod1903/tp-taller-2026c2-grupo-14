@@ -182,6 +182,10 @@ DungeonState SnapshotBuilder::dungeon_state(const DungeonLevel& level) {
         state.items.push_back(
                 GroundItem{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y), item});
     }
+    for (const Position& pos: level.get_chests()) {
+        state.chests.push_back(
+                AbandonedChest{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)});
+    }
     return state;
 }
 
