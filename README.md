@@ -25,7 +25,7 @@ Cada target se puede activar o desactivar con las opciones de CMake `TALLER_CLIE
 
 ## Instalación
 
-En Ubuntu 24.04 alcanza con el archivo `installer.sh`, sin el resto del código: se le hace doble click (la primera vez, click derecho y "Permitir ejecutar") y se abre en una terminal. Baja el juego de la rama `develop` a una carpeta temporal, instala las dependencias (pide la contraseña de sudo), compila, corre los tests, instala, deja los accesos en el Escritorio y borra la carpeta.
+En Ubuntu 24.04 alcanza con el archivo `installer.sh`, sin el resto del código: se le hace doble click (la primera vez, click derecho y "Permitir ejecutar") y se abre en una terminal. Baja el juego de la rama `main` a una carpeta temporal, instala las dependencias (pide la contraseña de sudo), compila, corre los tests, instala, deja los accesos en el Escritorio y borra la carpeta.
 
 También se puede correr desde una terminal, bajado o directo de GitHub:
 
@@ -34,7 +34,7 @@ bash installer.sh
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/installer.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/installer.sh | bash
 ```
 
 Con `--skip-deps` hace lo mismo sin instalar dependencias ni usar sudo (para cuando ya están): `bash installer.sh --skip-deps`, o `| bash -s -- --skip-deps` con curl.
@@ -42,7 +42,7 @@ Con `--skip-deps` hace lo mismo sin instalar dependencias ni usar sudo (para cua
 Para desinstalar (borra lo instalado y los accesos del Escritorio, salvo las partidas guardadas):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/uninstall.sh | bash
 ```
 
 Queda instalado:

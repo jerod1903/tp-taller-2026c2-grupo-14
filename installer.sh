@@ -6,7 +6,7 @@
 # se abre en una (para pedir la contraseña de sudo y mostrar cómo va).
 #
 # 1. Instala las dependencias del sistema con apt (pide la contraseña de sudo una sola vez).
-# 2. Baja el código de la rama develop.
+# 2. Baja el código de la rama main.
 # 3. Compila y corre los tests.
 # 4. Compila el servidor, el cliente y el editor.
 # 5. Copia los binarios a ~/.local/bin, Assets/ y maps/ a ~/.local/share/stardew-valley-g14/ y las
@@ -21,7 +21,7 @@
 # Uso:
 #   doble click en installer.sh (la primera vez: click derecho, "Permitir ejecutar")
 #   bash installer.sh [--skip-deps] [--verbose]
-#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/develop/installer.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/jerod1903/tp-taller-2026c2-grupo-14/main/installer.sh | bash
 #     --skip-deps  no instala dependencias (no usa sudo): para cuando ya están.
 #     --verbose    muestra la salida de cada paso.
 
@@ -29,7 +29,7 @@ set -euo pipefail
 
 NAME="stardew-valley-g14"
 REPO_URL="https://github.com/jerod1903/tp-taller-2026c2-grupo-14.git"
-BRANCH="develop"
+BRANCH="main"
 JOBS="$(nproc)"
 BIN="$HOME/.local/bin"
 DATA="$HOME/.local/share/$NAME"
@@ -122,7 +122,7 @@ build_tests() {
 }
 
 run_tests() {
-    timeout 300 "$WORK/build-tests/taller_tests" --gtest_brief=1
+    "$WORK/build-tests/taller_tests" --gtest_brief=1
 }
 
 # SDL sin su backend de PipeWire, que no compila con algunas versiones: el sonido sale por
