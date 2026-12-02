@@ -57,11 +57,6 @@ struct ServerConfig {
         int production_days;  // cada cuántos días da su producto
     };
     struct Animals {
-        int cows;
-        int chickens;
-        // Donde arranca la fila de animales, respecto de donde aparece el jugador
-        int offset_x;
-        int offset_y;
         int health;
         float speed;     // celdas por segundo
         float min_walk;  // segundos
