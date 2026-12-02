@@ -221,6 +221,10 @@ struct ServerConfig {
         OreSpec lapis;
         OreSpec silver;
         OreSpec gold;
+        int chests_per_level;  // cofres abandonados que puede haber por nivel
+        float chest_chance;    // probabilidad de que aparezca cada uno
+        int chest_gold_min;    // oro que da al abrirlo, al azar entre min y max
+        int chest_gold_max;
 
         const OreSpec& of(ItemType ore) const;
     };

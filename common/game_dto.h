@@ -307,10 +307,19 @@ struct OreDeposit {
     bool operator==(const OreDeposit&) const = default;
 };
 
+// Un cofre abandonado en la mina, sin abrir: al abrirlo con la E da oro y desaparece.
+struct AbandonedChest {
+    uint16_t x;
+    uint16_t y;
+
+    bool operator==(const AbandonedChest&) const = default;
+};
+
 struct DungeonState {
     std::string areaId;
     std::vector<OreDeposit> ores = {};
     std::vector<GroundItem> items = {};
+    std::vector<AbandonedChest> chests = {};
 
     bool operator==(const DungeonState&) const = default;
 };
