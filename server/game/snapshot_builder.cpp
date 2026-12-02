@@ -35,7 +35,8 @@ PlayerState state_of(uint32_t player_id, const Player& player, const Cabin& cabi
                        static_cast<uint16_t>(player.get_energy()),
                        static_cast<uint32_t>(player.get_gold()),
                        player.is_unconscious(),
-                       cabin.is_in_bed(player)};
+                       cabin.is_in_bed(player),
+                       player.selected_item()};
 }
 
 EntityState entity_of(uint32_t player_id, const Player& player) {
