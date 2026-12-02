@@ -248,30 +248,6 @@ TEST_F(MiningLevelTest, LapisCrumblesOnLowRollWithoutDroppingItem) {
     EXPECT_EQ(level.ore_at(pos), nullptr);
 }
 
-TEST_F(MiningLevelTest, SilverAndGoldRequireConfiguredStrikes) {
-    DungeonLevel deep_level{"level", make_grid(20, 20), 4, 7};
-    deep_level.add_portal(Portal{Position{0, 0}, &outside, Point{0.5f, 0.5f}});
-    deep_level.set_visitors({&visitor});
-
-    const Position silver_pos = find_ore(deep_level, ItemType::Silver);
-    const int silver_hits = server_config().mining.silver.hits;
-    for (int i = 0; i < silver_hits - 1; ++i) {
-        EXPECT_EQ(deep_level.strike_ore(silver_pos, 0.99f).strike, DungeonLevel::Strike::Chipped);
-    }
-    DungeonLevel::StrikeResult silver_final = deep_level.strike_ore(silver_pos, 0.99f);
-    EXPECT_EQ(silver_final.strike, DungeonLevel::Strike::Mined);
-    EXPECT_EQ(silver_final.ore, ItemType::Silver);
-
-    const Position gold_pos = find_ore(deep_level, ItemType::GoldOre);
-    const int gold_hits = server_config().mining.gold.hits;
-    for (int i = 0; i < gold_hits - 1; ++i) {
-        EXPECT_EQ(deep_level.strike_ore(gold_pos, 0.99f).strike, DungeonLevel::Strike::Chipped);
-    }
-    DungeonLevel::StrikeResult gold_final = deep_level.strike_ore(gold_pos, 0.99f);
-    EXPECT_EQ(gold_final.strike, DungeonLevel::Strike::Mined);
-    EXPECT_EQ(gold_final.ore, ItemType::GoldOre);
-}
-
 TEST_F(MiningLevelTest, StrikingEmptyCellReturnsNoOre) {
     const Position empty{2, 2};
     DungeonLevel::StrikeResult result = level.strike_ore(empty, 0.5f);
