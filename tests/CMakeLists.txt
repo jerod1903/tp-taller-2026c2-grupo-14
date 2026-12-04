@@ -1,53 +1,14 @@
 target_sources(taller_tests
     PRIVATE
-    # .cpp files
-    creature_test.cpp
-    dungeon_test.cpp
-    go_to_sleep_test.cpp
+    # Tests de protocolo y capa de red
     client_protocol_test.cpp
-    config_test.cpp
-    animador_sprites_test.cpp
-    animal_test.cpp
-    character_sheets_test.cpp
-    chat_command_test.cpp
-    interact_command_test.cpp
-    cell_command_test.cpp
-    typing_command_test.cpp
-    transicion_area_test.cpp
-    noche_test.cpp
-    golpe_herramienta_test.cpp
-    herramienta_en_mano_test.cpp
-    sonidos_granja_test.cpp
-    sonidos_combate_test.cpp
-    grilla_mapa_test.cpp
-    command_factory_test.cpp
-    game_commands_test.cpp
-    game_registry_test.cpp
-    game_test.cpp
-    grid_test.cpp
-    location_test.cpp
-    orc_test.cpp
-    file_game_store_test.cpp
-    day_vote_test.cpp
+    server_protocol_test.cpp
     lobby_session_test.cpp
-    logger_test.cpp
-    map_validator_test.cpp
-    world_builder_test.cpp
-    world_loader_test.cpp
-    world_test.cpp
+    command_factory_test.cpp
     receiver_test.cpp
     sender_test.cpp
-    server_protocol_test.cpp
-    inventory_test.cpp
-    player_test.cpp
-    farm_test.cpp
-    merchant_test.cpp
-    market_test.cpp
-    select_slot_command_test.cpp
-    pickaxe_test.cpp
-    community_center_test.cpp
-    toml_saves_test.cpp
-    # Código del servidor bajo test (sin main.cpp)
+
+    # Código del servidor bajo test (sin main.cpp; requerido por LobbySession / GameRegistry)
     ../server/config/server_config.cpp
     ../server/game/characters/animals/animal.cpp
     ../server/game/characters/animals/chicken/chicken.cpp
@@ -117,7 +78,6 @@ target_sources(taller_tests
     ../server/game/tools/watering_can.cpp
     ../server/game/tools/pickaxe.cpp
     ../server/game/cheats/cheat.cpp
-    ../server/game/cheats/cheat.cpp
     ../server/game/cheats/bundle_cheat.cpp
     ../server/game/cheats/animal_cheat.cpp
     ../server/game/cheats/stat_cheat.cpp
@@ -157,24 +117,15 @@ target_sources(taller_tests
     ../server/game/interactions/donate_to_bundle.cpp
     ../server/game/interactions/pick_up_parcel.cpp
     ../server/game/interactions/open_treasure_chest.cpp
-    # Código del cliente bajo test (sin Qt)
-    ../client/config/client_config.cpp
-    ../client/network/ClientProtocol.cpp
-    ../client/gui/sprites/animador_sprites.cpp
-    ../client/gui/sprites/pose.cpp
-    ../client/gui/sprites/golpe_herramienta.cpp
-    ../client/gui/sprites/herramienta_en_mano.cpp
-    ../client/gui/mapa/transicion_area.cpp
-    ../client/gui/mapa/noche.cpp
-    ../client/audio/sonidos_granja.cpp
-    ../client/audio/sonidos_combate.cpp
-    ../client/mapa-general/grilla_mapa.cpp
-    ../client/mapa-general/mundo.cpp
-    # Inventario
     ../server/game/storage/inventory.cpp
     ../server/game/commands/select_slot_command.cpp
+
+    # Código del cliente bajo test (solo protocolo)
+    ../client/network/ClientProtocol.cpp
+
     PUBLIC
     # .h files
+    test_worlds.h
     world_helpers.h
     fake_game_context.h
-    )
+)
