@@ -139,7 +139,7 @@ protected:
         EXPECT_EQ(player_id.value_or(UINT32_MAX), GameRegistry::OWNER_PLAYER_ID);
         return game_id.value_or(0);
     }
-    
+
     void send_load_game(uint32_t game_id) {
         send_op(LobbyOp::LoadGame);
         ASSERT_TRUE(client->send_u32(game_id));
@@ -487,8 +487,8 @@ TEST_F(LobbySessionTest, CreateGameBeforeLoginClosesConnection) {
 }
 
 TEST_F(LobbySessionTest, EnableMultiplayerBeforeLoginClosesConnection) {
-  send_op(LobbyOp::EnableMultiplayer);
-  expect_server_closed();
+    send_op(LobbyOp::EnableMultiplayer);
+    expect_server_closed();
 }
 
-} // namespace
+}  // namespace
